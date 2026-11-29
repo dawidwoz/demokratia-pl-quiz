@@ -537,27 +537,27 @@ Bring the privacy policy and terms to version 2 so they describe saved results u
 
 #### Automated
 
-- [x] 1.1 API tests pass: `npm run test:api`
-- [x] 1.2 Store unit tests cover the cap, ownership, age filter and malformed-row cases: `node --test api/test/results-store.test.js`
-- [x] 1.3 Opt-in DB test passes against a scratch database: `node --test api/test/results-store.db.test.js` with `AUTH_DB_TEST=1`
+- [x] 1.1 API tests pass: `npm run test:api` — f50547f
+- [x] 1.2 Store unit tests cover the cap, ownership, age filter and malformed-row cases: `node --test api/test/results-store.test.js` — f50547f
+- [x] 1.3 Opt-in DB test passes against a scratch database: `node --test api/test/results-store.db.test.js` with `AUTH_DB_TEST=1` — f50547f
 
 #### Manual
 
-- [x] 1.4 Migration 0012 applies cleanly to a local scratch DB in PowerShell
-- [x] 1.5 `SHOW CREATE TABLE saved_results` shows the CASCADE FK to users only and no FK to quizzes
+- [x] 1.4 Migration 0012 applies cleanly to a local scratch DB in PowerShell — f50547f
+- [x] 1.5 `SHOW CREATE TABLE saved_results` shows the CASCADE FK to users only and no FK to quizzes — f50547f
 
 ### Phase 2: API
 
 #### Automated
 
-- [ ] 2.1 All tests pass (app + api): `npm test`
-- [ ] 2.2 Results service and routes tests pass: `node --test api/test/results-service.test.js api/test/results-routes.test.js`
-- [ ] 2.3 Existing anonymous result tests still pass unchanged: `node --test api/test/handler.test.js`
+- [x] 2.1 All tests pass (app + api): `npm test`
+- [x] 2.2 Results service and routes tests pass: `node --test api/test/results-service.test.js api/test/results-routes.test.js`
+- [x] 2.3 Existing anonymous result tests still pass unchanged: `node --test api/test/handler.test.js`
 
 #### Manual
 
-- [ ] 2.4 Locally, a same-origin `POST /api/results` saves and `GET /api/results` returns it; without the cookie both return 401
-- [ ] 2.5 The API console shows no answers or emails while saving, listing and deleting
+- [x] 2.4 Locally, a same-origin `POST /api/results` saves and `GET /api/results` returns it; without the cookie both return 401
+- [x] 2.5 The API console shows no answers or emails while saving, listing and deleting
 
 ### Phase 3: Front end
 

@@ -15,6 +15,9 @@ const authStore = require('./auth-store');
 const { createMailer } = require('./mailer');
 const { createAuthService } = require('./auth-service');
 const { createAuthRoutes } = require('./auth-routes');
+const resultsStore = require('./results-store');
+const { createResultsService } = require('./results-service');
+const { createResultsRoutes } = require('./results-routes');
 
 // Accounts: SQL store, SMTP mailer and the in-memory limiters are wired here; mail settings are read
 // from the environment when a mail is sent, so a missing SMTP variable never stops the API starting.
@@ -23,7 +26,13 @@ const auth = createAuthRoutes({
   env: process.env,
 });
 
-const server = http.createServer(createHandler({ data: quizData, ping, auth }));
+// Saved results of logged-in users: the caller comes from the auth module's session lookup.
+const results = createResultsRoutes({
+  service: createResultsService({ store: resultsStore, data: quizData }),
+  currentUser: auth.currentUser,
+});
+
+const server = http.createServer(createHandler({ data: quizData, ping, auth, results }));
 
 // Bound slow or stalled clients: a whole request must arrive within 30 s (Node's default is 300 s).
 server.requestTimeout = 30000;

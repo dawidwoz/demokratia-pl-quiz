@@ -74,4 +74,23 @@ function computeResult({ questions, parties, answers }) {
   return { status: 'ok', answered, total, parties: results };
 }
 
-module.exports = { computeResult, STANCES };
+// computeResult() parties -> what the result shows: id, name, rounded percent (half up; null = no
+// data) and counted, sorted by percent (null last), then by name in Polish order. Shared by the
+// anonymous result endpoint and saved results, so both show exactly the same numbers.
+function formatParties(parties, names) {
+  return parties
+    .map((party) => ({
+      id: party.id,
+      name: names.get(party.id),
+      percent: party.fraction === null ? null : Math.round(party.fraction * 100),
+      counted: party.counted,
+    }))
+    .sort((a, b) => {
+      if (a.percent === null && b.percent !== null) return 1;
+      if (a.percent !== null && b.percent === null) return -1;
+      if (a.percent !== b.percent) return b.percent - a.percent;
+      return a.name.localeCompare(b.name, 'pl');
+    });
+}
+
+module.exports = { computeResult, formatParties, STANCES };

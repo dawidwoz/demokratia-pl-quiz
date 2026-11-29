@@ -7,7 +7,7 @@
 // POST body of /api/quizzes/:id/result; nothing in this file logs a request body, and error logs
 // carry short codes only.
 
-const { computeResult } = require('./scoring');
+const { computeResult, formatParties } = require('./scoring');
 const { parseAnswers, InvalidRequestError } = require('./validate');
 const { MAX_BODY_BYTES, PayloadTooLargeError, sendJson, readJsonBody } = require('./http');
 
@@ -40,26 +40,11 @@ function sendUnavailable(res, error) {
   return sendJson(res, 503, { status: 'error', code: 'unavailable' });
 }
 
-function formatParties(parties, names) {
-  return parties
-    .map((party) => ({
-      id: party.id,
-      name: names.get(party.id),
-      percent: party.fraction === null ? null : Math.round(party.fraction * 100),
-      counted: party.counted,
-    }))
-    .sort((a, b) => {
-      if (a.percent === null && b.percent !== null) return 1;
-      if (a.percent !== null && b.percent === null) return -1;
-      if (a.percent !== b.percent) return b.percent - a.percent;
-      return a.name.localeCompare(b.name, 'pl');
-    });
-}
-
-// deps: { data: { listQuizzes, getQuiz, getScoringData }, ping, auth }
+// deps: { data: { listQuizzes, getQuiz, getScoringData }, ping, auth, results }
 // `auth` (optional, see auth-routes.js) serves /api/auth/*; without it those paths are a plain 404.
-// The quiz routes never use it: anonymous quiz-taking has no account or session code in its path.
-function createHandler({ data, ping, auth }) {
+// `results` (optional, see results-routes.js) serves /api/results*, a logged-in user's saved results.
+// The quiz routes never use either: anonymous quiz-taking has no account or session code in its path.
+function createHandler({ data, ping, auth, results }) {
   async function healthDb(res) {
     try {
       await ping();
@@ -180,6 +165,9 @@ function createHandler({ data, ping, auth }) {
       if (req.method === 'POST' && resultMatch)
         return await postResult(req, res, Number(resultMatch[1]));
 
+      if (results && /^\/api\/results(\/|$)/.test(pathname)) {
+        return await results.handle(req, res, pathname);
+      }
       if (auth && pathname.startsWith('/api/auth/')) return await auth.handle(req, res, pathname);
 
       return sendJson(res, 404, { status: 'not_found' });

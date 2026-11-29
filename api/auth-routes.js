@@ -143,7 +143,13 @@ function createAuthRoutes({ service, env = process.env }) {
     }
   }
 
-  return { handle };
+  // The logged-in caller ({ id, email }) or null, for routes outside /api/auth (results-routes.js).
+  // Same cookie parsing and session rules as /api/auth/me; never sets or clears the cookie.
+  function currentUser(req) {
+    return service.currentUser(readSessionToken(req));
+  }
+
+  return { handle, currentUser };
 }
 
 module.exports = { createAuthRoutes, isSameOriginRequest, clientIp };

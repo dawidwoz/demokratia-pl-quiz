@@ -563,27 +563,27 @@ Bring the privacy policy and terms to version 2 so they describe saved results u
 
 #### Automated
 
-- [x] 3.1 App tests pass: `npm run test:app`
-- [x] 3.2 Production build succeeds: `npm run build`
-- [x] 3.3 Formatting is clean on changed files: `npx prettier --check src/app`
+- [x] 3.1 App tests pass: `npm run test:app` — b91dd9a
+- [x] 3.2 Production build succeeds: `npm run build` — b91dd9a
+- [x] 3.3 Formatting is clean on changed files: `npx prettier --check src/app` — b91dd9a
 
 #### Manual
 
-- [x] 3.4 A logged-in user can consent, save, open "Moje wyniki", open the detail, and delete it
-- [x] 3.5 An anonymous user sees the login hint and no save button
-- [x] 3.6 After 10 saves of one quiz the warning appears and the 11th save removes the oldest
-- [x] 3.7 An expired session at save shows "Sesja wygasła" and the header switches to logged-out links
-- [x] 3.8 Pages are usable on a narrow mobile viewport
+- [x] 3.4 A logged-in user can consent, save, open "Moje wyniki", open the detail, and delete it — b91dd9a
+- [x] 3.5 An anonymous user sees the login hint and no save button — b91dd9a
+- [x] 3.6 After 10 saves of one quiz the warning appears and the 11th save removes the oldest — b91dd9a
+- [x] 3.7 An expired session at save shows "Sesja wygasła" and the header switches to logged-out links — b91dd9a
+- [x] 3.8 Pages are usable on a narrow mobile viewport — b91dd9a
 
 ### Phase 4: Legal texts and docs
 
 #### Automated
 
-- [ ] 4.1 All tests pass: `npm test`
-- [ ] 4.2 Legal config equality test passes: `node --test api/test/legal-config.test.js`
-- [ ] 4.3 The go-live guard fails while `LEGAL_REVIEWED` is false: `node scripts/check-go-live.mjs` exits non-zero
+- [x] 4.1 All tests pass: `npm test`
+- [x] 4.2 Legal config equality test passes: `node --test api/test/legal-config.test.js`
+- [x] 4.3 The go-live guard fails while `LEGAL_REVIEWED` is false: `node scripts/check-go-live.mjs` exits non-zero
 
 #### Manual
 
-- [ ] 4.4 Owner reviews the version 2 texts, confirms consent wording and `EFFECTIVE_DATE`, sets `LEGAL_REVIEWED = true`, and the guard passes
-- [ ] 4.5 `/polityka-prywatnosci` and `/regulamin` render the new sections
+- [x] 4.4 Owner reviews the version 2 texts, confirms consent wording and `EFFECTIVE_DATE`, sets `LEGAL_REVIEWED = true`, and the guard passes
+- [x] 4.5 `/polityka-prywatnosci` and `/regulamin` render the new sections

@@ -45,6 +45,13 @@ describe('Terms', () => {
     expect(text()).toContain('Odpowiedzi nie są zapisywane');
   });
 
+  it('describes saving a result: with consent, private, deletable, for 365 days', () => {
+    const body = text().replace(/\s+/g, ' ');
+    expect(body).toContain('zapisać wynik quizu na koncie, jeśli wyrazisz na to zgodę');
+    expect(body).toContain('widzisz tylko Ty i możesz go usunąć na stronie „Moje wyniki”');
+    expect(body).toContain('przez 365 dni');
+  });
+
   it('says results are informational and not electoral advice', () => {
     expect(text()).toContain('nie jest rekomendacją wyborczą');
   });

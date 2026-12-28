@@ -28,7 +28,7 @@ module.exports = {
 
   // Version of the Regulamin / Polityka Prywatności the user accepted at registration. Keep equal to
   // TERMS_VERSION in src/app/legal/legal.config.ts.
-  TERMS_VERSION: '1',
+  TERMS_VERSION: '2',
 
   // scrypt: N=2^15, r=8, p=3 is one of OWASP's listed equivalents of the N=2^17 minimum (about 32 MiB
   // per hash). maxmem must exceed Node's 32 MiB default check of 128 * N * r.

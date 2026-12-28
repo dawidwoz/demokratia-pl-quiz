@@ -537,53 +537,53 @@ Bring the privacy policy and terms to version 2 so they describe saved results u
 
 #### Automated
 
-- [x] 1.1 API tests pass: `npm run test:api` — f50547f
-- [x] 1.2 Store unit tests cover the cap, ownership, age filter and malformed-row cases: `node --test api/test/results-store.test.js` — f50547f
-- [x] 1.3 Opt-in DB test passes against a scratch database: `node --test api/test/results-store.db.test.js` with `AUTH_DB_TEST=1` — f50547f
+- [x] 1.1 API tests pass: `npm run test:api` — cf2982a
+- [x] 1.2 Store unit tests cover the cap, ownership, age filter and malformed-row cases: `node --test api/test/results-store.test.js` — cf2982a
+- [x] 1.3 Opt-in DB test passes against a scratch database: `node --test api/test/results-store.db.test.js` with `AUTH_DB_TEST=1` — cf2982a
 
 #### Manual
 
-- [x] 1.4 Migration 0012 applies cleanly to a local scratch DB in PowerShell — f50547f
-- [x] 1.5 `SHOW CREATE TABLE saved_results` shows the CASCADE FK to users only and no FK to quizzes — f50547f
+- [x] 1.4 Migration 0012 applies cleanly to a local scratch DB in PowerShell — cf2982a
+- [x] 1.5 `SHOW CREATE TABLE saved_results` shows the CASCADE FK to users only and no FK to quizzes — cf2982a
 
 ### Phase 2: API
 
 #### Automated
 
-- [x] 2.1 All tests pass (app + api): `npm test` — cde1af2
-- [x] 2.2 Results service and routes tests pass: `node --test api/test/results-service.test.js api/test/results-routes.test.js` — cde1af2
-- [x] 2.3 Existing anonymous result tests still pass unchanged: `node --test api/test/handler.test.js` — cde1af2
+- [x] 2.1 All tests pass (app + api): `npm test` — cf2982a
+- [x] 2.2 Results service and routes tests pass: `node --test api/test/results-service.test.js api/test/results-routes.test.js` — cf2982a
+- [x] 2.3 Existing anonymous result tests still pass unchanged: `node --test api/test/handler.test.js` — cf2982a
 
 #### Manual
 
-- [x] 2.4 Locally, a same-origin `POST /api/results` saves and `GET /api/results` returns it; without the cookie both return 401 — cde1af2
-- [x] 2.5 The API console shows no answers or emails while saving, listing and deleting — cde1af2
+- [x] 2.4 Locally, a same-origin `POST /api/results` saves and `GET /api/results` returns it; without the cookie both return 401 — cf2982a
+- [x] 2.5 The API console shows no answers or emails while saving, listing and deleting — cf2982a
 
 ### Phase 3: Front end
 
 #### Automated
 
-- [x] 3.1 App tests pass: `npm run test:app` — b91dd9a
-- [x] 3.2 Production build succeeds: `npm run build` — b91dd9a
-- [x] 3.3 Formatting is clean on changed files: `npx prettier --check src/app` — b91dd9a
+- [x] 3.1 App tests pass: `npm run test:app` — cf2982a
+- [x] 3.2 Production build succeeds: `npm run build` — cf2982a
+- [x] 3.3 Formatting is clean on changed files: `npx prettier --check src/app` — cf2982a
 
 #### Manual
 
-- [x] 3.4 A logged-in user can consent, save, open "Moje wyniki", open the detail, and delete it — b91dd9a
-- [x] 3.5 An anonymous user sees the login hint and no save button — b91dd9a
-- [x] 3.6 After 10 saves of one quiz the warning appears and the 11th save removes the oldest — b91dd9a
-- [x] 3.7 An expired session at save shows "Sesja wygasła" and the header switches to logged-out links — b91dd9a
-- [x] 3.8 Pages are usable on a narrow mobile viewport — b91dd9a
+- [x] 3.4 A logged-in user can consent, save, open "Moje wyniki", open the detail, and delete it — cf2982a
+- [x] 3.5 An anonymous user sees the login hint and no save button — cf2982a
+- [x] 3.6 After 10 saves of one quiz the warning appears and the 11th save removes the oldest — cf2982a
+- [x] 3.7 An expired session at save shows "Sesja wygasła" and the header switches to logged-out links — cf2982a
+- [x] 3.8 Pages are usable on a narrow mobile viewport — cf2982a
 
 ### Phase 4: Legal texts and docs
 
 #### Automated
 
-- [x] 4.1 All tests pass: `npm test` — d06985c
-- [x] 4.2 Legal config equality test passes: `node --test api/test/legal-config.test.js` — d06985c
-- [x] 4.3 The go-live guard fails while `LEGAL_REVIEWED` is false: `node scripts/check-go-live.mjs` exits non-zero — d06985c
+- [x] 4.1 All tests pass: `npm test` — cf2982a
+- [x] 4.2 Legal config equality test passes: `node --test api/test/legal-config.test.js` — cf2982a
+- [x] 4.3 The go-live guard fails while `LEGAL_REVIEWED` is false: `node scripts/check-go-live.mjs` exits non-zero — cf2982a
 
 #### Manual
 
-- [x] 4.4 Owner reviews the version 2 texts, confirms consent wording and `EFFECTIVE_DATE`, sets `LEGAL_REVIEWED = true`, and the guard passes — d06985c
-- [x] 4.5 `/polityka-prywatnosci` and `/regulamin` render the new sections — d06985c
+- [x] 4.4 Owner reviews the version 2 texts, confirms consent wording and `EFFECTIVE_DATE`, sets `LEGAL_REVIEWED = true`, and the guard passes — cf2982a
+- [x] 4.5 `/polityka-prywatnosci` and `/regulamin` render the new sections — cf2982a

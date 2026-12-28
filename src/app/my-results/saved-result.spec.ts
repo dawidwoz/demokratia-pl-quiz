@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 
 import { environment } from '../../environments/environment';
 import { watchStorageWrites } from '../../testing/storage-watch';
+import { AuthState } from '../auth/auth-state';
 import { SavedResult } from '../quiz.models';
 import { SavedResultPage } from './saved-result';
 
@@ -21,9 +22,12 @@ const saved: SavedResult = {
   ],
 };
 
+const jan = { id: 3, email: 'jan@example.com' };
+
 describe('SavedResultPage', () => {
   let fixture: ComponentFixture<SavedResultPage>;
   let http: HttpTestingController;
+  let auth: AuthState;
   let el: HTMLElement;
   let storage: ReturnType<typeof watchStorageWrites>;
   const url = (id: number) => `${environment.apiBaseUrl}/results/${id}`;
@@ -42,6 +46,9 @@ describe('SavedResultPage', () => {
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
+    auth = TestBed.inject(AuthState);
+    auth.user.set(jan);
+    auth.ready.set(true);
     fixture = TestBed.createComponent(SavedResultPage);
     el = fixture.nativeElement;
     fixture.componentRef.setInput('id', '7');
@@ -79,6 +86,7 @@ describe('SavedResultPage', () => {
 
   it('asks the visitor to log in on 401', () => {
     http.expectOne(url(7)).flush({}, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne(`${environment.apiBaseUrl}/auth/me`).flush({ user: null });
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="login-required"]')).not.toBeNull();
   });
@@ -99,8 +107,42 @@ describe('SavedResultPage', () => {
     click('[data-action="delete"]');
     http.expectNone(url(7));
     click('[data-action="confirm-delete"]');
-    http.expectOne({ method: 'DELETE', url: url(7) }).flush({ status: 'ok' });
+    const request = http.expectOne({ method: 'DELETE', url: url(7) });
+    expect(request.request.headers.get('X-Quiz-User')).toBe('3');
+    expect(el.querySelector<HTMLButtonElement>('[data-action="cancel-delete"]')?.disabled).toBe(
+      true,
+    );
+    request.flush({ status: 'ok' });
     expect(navigate).toHaveBeenCalledWith('/moje-wyniki');
+  });
+
+  it('clears the result as soon as nobody is signed in', () => {
+    http.expectOne(url(7)).flush({ result: saved });
+    fixture.detectChanges();
+    auth.user.set(null);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('[data-testid="party"]')).toHaveLength(0);
+    expect(el.querySelector('[data-testid="login-required"]')).not.toBeNull();
+  });
+
+  it('says the result was NOT deleted when another account turned out to be signed in', () => {
+    http.expectOne(url(7)).flush({ result: saved });
+    fixture.detectChanges();
+    click('[data-action="delete"]');
+    click('[data-action="confirm-delete"]');
+    http
+      .expectOne(url(7))
+      .flush({ status: 'error', code: 'account_changed' }, { status: 409, statusText: 'Conflict' });
+    http
+      .expectOne(`${environment.apiBaseUrl}/auth/me`)
+      .flush({ user: { id: 4, email: 'ewa@example.com' } });
+    fixture.detectChanges();
+    http.expectOne(url(7)).flush({ status: 'not_found' }, { status: 404, statusText: 'NF' });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="account-changed"]')?.textContent).toContain(
+      'Wynik nie został usunięty',
+    );
+    expect(el.querySelectorAll('[data-testid="party"]')).toHaveLength(0);
   });
 
   it('keeps the result and shows an error when deleting fails', () => {

@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 
 import { environment } from '../../environments/environment';
 import { watchStorageWrites } from '../../testing/storage-watch';
+import { AuthState } from '../auth/auth-state';
 import { PartyResult, SavedResult } from '../quiz.models';
 import { MyResults } from './my-results';
 import { topParties } from './top-parties';
@@ -26,6 +27,9 @@ const saved = (id: number, parties: PartyResult[], quizTitle = 'Sejm X kadencji'
   parties,
 });
 
+const jan = { id: 3, email: 'jan@example.com' };
+const ewa = { id: 4, email: 'ewa@example.com' };
+
 describe('topParties', () => {
   it('returns every party tied at the top, in stored order', () => {
     expect(topParties([party(2, 'Beta', 70), party(1, 'Alfa', 70), party(3, 'Gamma', 40)])).toEqual(
@@ -46,9 +50,11 @@ describe('topParties', () => {
 describe('MyResults', () => {
   let fixture: ComponentFixture<MyResults>;
   let http: HttpTestingController;
+  let auth: AuthState;
   let el: HTMLElement;
   let storage: ReturnType<typeof watchStorageWrites>;
   const url = `${environment.apiBaseUrl}/results`;
+  const meUrl = `${environment.apiBaseUrl}/auth/me`;
 
   const click = (selector: string, root: ParentNode = el) => {
     const target = root.querySelector<HTMLElement>(selector);
@@ -65,6 +71,9 @@ describe('MyResults', () => {
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
+    auth = TestBed.inject(AuthState);
+    auth.user.set(jan);
+    auth.ready.set(true);
     fixture = TestBed.createComponent(MyResults);
     el = fixture.nativeElement;
     fixture.detectChanges();
@@ -118,6 +127,7 @@ describe('MyResults', () => {
 
   it('asks the visitor to log in when the API answers 401', () => {
     http.expectOne(url).flush({}, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne(meUrl).flush({ user: null }); // so the header shows it too
     fixture.detectChanges();
     const notice = el.querySelector('[data-testid="login-required"]');
     expect(notice?.textContent).toContain('Zaloguj się, aby zobaczyć zapisane wyniki');
@@ -142,10 +152,51 @@ describe('MyResults', () => {
 
     click('[data-action="delete"]', items()[0]);
     click('[data-action="confirm-delete"]', items()[0]);
-    http.expectOne({ method: 'DELETE', url: `${url}/2` }).flush({ status: 'ok' });
+    const request = http.expectOne({ method: 'DELETE', url: `${url}/2` });
+    expect(request.request.headers.get('X-Quiz-User')).toBe('3');
+    // Too late to cancel, and no second deletion can start meanwhile.
+    for (const action of ['cancel-delete', 'delete']) {
+      expect(el.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)?.disabled).toBe(true);
+    }
+    request.flush({ status: 'ok' });
     fixture.detectChanges();
     expect(items()).toHaveLength(1);
     expect(items()[0].querySelector('.title')?.getAttribute('href')).toBe('/moje-wyniki/1');
+  });
+
+  it('clears the results as soon as nobody is signed in', () => {
+    flushList([saved(2, [party(1, 'Alfa', 50)])]);
+    auth.user.set(null);
+    fixture.detectChanges();
+    expect(items()).toHaveLength(0);
+    expect(el.querySelector('[data-testid="login-required"]')).not.toBeNull();
+  });
+
+  it('replaces the results when another account is signed in, and not for the same one', () => {
+    flushList([saved(2, [party(1, 'Alfa', 50)], 'Quiz Jana')]);
+    auth.user.set({ ...jan });
+    fixture.detectChanges();
+    http.expectNone(url);
+    auth.user.set(ewa);
+    fixture.detectChanges();
+    expect(el.textContent).not.toContain('Quiz Jana');
+    flushList([saved(9, [party(1, 'Alfa', 50)], 'Quiz Ewy')]);
+    expect(items()).toHaveLength(1);
+  });
+
+  it('says the result was NOT deleted when another account turned out to be signed in', () => {
+    flushList([saved(2, [party(1, 'Alfa', 50)])]);
+    click('[data-action="delete"]');
+    click('[data-action="confirm-delete"]');
+    http
+      .expectOne(`${url}/2`)
+      .flush({ status: 'error', code: 'account_changed' }, { status: 409, statusText: 'Conflict' });
+    http.expectOne(meUrl).flush({ user: ewa });
+    fixture.detectChanges();
+    flushList([]);
+    expect(el.querySelector('[data-testid="account-changed"]')?.textContent).toContain(
+      'Wynik nie został usunięty',
+    );
   });
 
   it('treats a result already gone (404) as deleted, and keeps it on a server error', () => {

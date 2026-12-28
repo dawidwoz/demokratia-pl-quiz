@@ -11,6 +11,7 @@ const { createPasswords } = require('../passwords');
 const { hashToken } = require('../tokens');
 const config = require('../auth-config');
 const { createFakeStore, createFakeMailer } = require('./support/fake-auth-store');
+const { fakeQuizData } = require('./support/fake-results-store');
 
 const FAST = { N: 1024, r: 8, p: 1, keylen: 32, saltBytes: 16, maxmem: 64 * 1024 * 1024 };
 const PASSWORD = 'correct horse battery';
@@ -26,11 +27,7 @@ async function withAuth(fn, { env = { AUTH_INSECURE_COOKIES: '1' }, withAuthRout
     passwords: createPasswords({ params: FAST }),
   });
   const auth = withAuthRoutes ? createAuthRoutes({ service, env }) : undefined;
-  const data = {
-    async listQuizzes() {
-      return [{ id: 1, title: 'Quiz', description: null, isSample: false, questionCount: 8 }];
-    },
-  };
+  const data = fakeQuizData();
   const server = http.createServer(createHandler({ data, ping: async () => {}, auth }));
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -389,12 +386,31 @@ test('without auth wired in, /api/auth/* is a plain 404 and the quiz routes are 
   );
 });
 
-test('with auth wired in, the anonymous quiz routes work with no cookie and no session lookup', async () => {
+test('with auth wired in, the quiz routes work with or without a session and never look it up', async () => {
   await withAuth(async (api) => {
-    const response = await api.get('/api/quizzes');
-    assert.equal(response.status, 200);
-    assert.equal(response.headers.get('set-cookie'), null);
-    assert.deepEqual(api.store.log, []);
+    await registerVerified(api);
+    const login = await api.post('/api/auth/login', {
+      email: 'jan@example.com',
+      password: PASSWORD,
+    });
+    // A live cookie on purpose: without one a lookup would leave no trace in the log.
+    for (const headers of [{}, { cookie: cookieHeader(sessionCookie(login)) }]) {
+      api.store.log.length = 0;
+      const responses = [
+        await api.get('/api/quizzes', headers),
+        await api.get('/api/quizzes/1', headers),
+        await api.post(
+          '/api/quizzes/1/result',
+          { answers: [1, 2].map((questionId) => ({ questionId, answer: 'za' })) },
+          headers,
+        ),
+      ];
+      for (const response of responses) {
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get('set-cookie'), null);
+      }
+      assert.deepEqual(api.store.log, []);
+    }
   });
 });
 

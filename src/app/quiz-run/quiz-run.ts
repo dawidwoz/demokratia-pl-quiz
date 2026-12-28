@@ -25,7 +25,7 @@ import {
   SubmittedAnswer,
 } from '../quiz.models';
 import { ResultsApi } from '../results-api';
-import { saveMessage } from '../results-messages';
+import { ACCOUNT_CHANGED, SESSION_EXPIRED, saveMessage } from '../results-messages';
 
 /**
  * Runs one quiz: one question per screen, then the result as another state of this component.
@@ -72,6 +72,8 @@ export class QuizRun {
   protected readonly saveError = signal<string | null>(null);
   /** How many results of this quiz the user has saved already; null until known (or unknown). */
   private readonly savedOfQuiz = signal<number | null>(null);
+  /** The user the save panel was last shown to. */
+  private panelUserId: number | null = null;
   protected readonly capReached = computed(() => (this.savedOfQuiz() ?? 0) >= MAX_SAVED_PER_QUIZ);
   protected readonly maxSaved = MAX_SAVED_PER_QUIZ;
 
@@ -134,7 +136,16 @@ export class QuizRun {
       const quiz = this.quiz();
       const shown = this.result() !== null;
       const user = this.auth.user();
-      if (quiz && shown && user) untracked(() => this.countSaved(quiz.id));
+      if (!quiz || !shown || !user) return;
+      untracked(() => {
+        // Another account now: consent and the saved state belonged to the previous one.
+        if (this.panelUserId !== null && this.panelUserId !== user.id) {
+          this.resetSave();
+          this.saveError.set(ACCOUNT_CHANGED);
+        }
+        this.panelUserId = user.id;
+        this.countSaved(quiz.id);
+      });
     });
     inject(DestroyRef).onDestroy(() => {
       this.loading?.unsubscribe();
@@ -167,9 +178,11 @@ export class QuizRun {
     });
   }
 
+  // While the result is being computed the answers must not change: the result shown, its details and a
+  // later save must all come from the same answers.
   protected choose(answer: Answer): void {
     const question = this.question();
-    if (!question) return;
+    if (!question || this.submitting()) return;
     this.answers.update((current) => ({ ...current, [question.id]: answer }));
     this.submitError.set(null);
     this.advance();
@@ -177,7 +190,7 @@ export class QuizRun {
 
   protected skip(): void {
     const question = this.question();
-    if (!question) return;
+    if (!question || this.submitting()) return;
     this.answers.update((current) => {
       const { [question.id]: _removed, ...rest } = current;
       return rest;
@@ -186,6 +199,7 @@ export class QuizRun {
   }
 
   protected back(): void {
+    if (this.submitting()) return;
     this.index.update((value) => Math.max(0, value - 1));
   }
 
@@ -224,12 +238,12 @@ export class QuizRun {
   /** Saves the result shown, with the consent the user just gave. */
   protected save(): void {
     const quiz = this.quiz();
-    if (!quiz || !this.result() || !this.consent() || this.saving() || this.savedId() !== null) {
-      return;
-    }
+    const user = this.auth.user();
+    if (!quiz || !user || !this.result() || !this.consent()) return;
+    if (this.saving() || this.savedId() !== null) return;
     this.saving.set(true);
     this.saveError.set(null);
-    this.saving$ = this.resultsApi.save(quiz.id, this.payload(quiz)).subscribe({
+    this.saving$ = this.resultsApi.save(quiz.id, this.payload(quiz), user.id).subscribe({
       next: (response) => {
         this.saving.set(false);
         this.savedId.set(response.result.id);
@@ -238,8 +252,8 @@ export class QuizRun {
         this.saving.set(false);
         const problem = readProblem(error);
         this.saveError.set(saveMessage(problem));
-        // The session ended (idle timeout): let the header and this page show the logged-out state.
-        if (problem.status === 401) this.auth.refresh();
+        // The session ended or belongs to someone else now: let the header and this page show it.
+        if (problem.status === 401 || problem.code === 'account_changed') this.auth.refresh();
       },
     });
   }
@@ -258,8 +272,14 @@ export class QuizRun {
     this.counting$ = this.resultsApi.list().subscribe({
       next: (response) =>
         this.savedOfQuiz.set(response.results.filter((item) => item.quizId === quizId).length),
-      // Unknown count: no warning, saving still works.
-      error: () => this.savedOfQuiz.set(null),
+      error: (error: unknown) => {
+        // The session ended while the quiz was being answered: say so now, not after the consent.
+        if (readProblem(error).status === 401) {
+          this.saveError.set(SESSION_EXPIRED);
+          this.auth.refresh();
+        }
+        // Otherwise the count stays unknown: no warning, saving still works.
+      },
     });
   }
 
@@ -271,6 +291,7 @@ export class QuizRun {
     this.savedId.set(null);
     this.saveError.set(null);
     this.savedOfQuiz.set(null);
+    this.panelUserId = null;
   }
 
   private advance(): void {

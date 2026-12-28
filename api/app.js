@@ -19,18 +19,24 @@ const resultsStore = require('./results-store');
 const { createResultsService } = require('./results-service');
 const { createResultsRoutes } = require('./results-routes');
 
+// Saved results of logged-in users. Their expired rows are also purged on registrations and logins, so
+// retention does not depend on someone opening their saved results.
+const resultsService = createResultsService({ store: resultsStore, data: quizData });
+
 // Accounts: SQL store, SMTP mailer and the in-memory limiters are wired here; mail settings are read
 // from the environment when a mail is sent, so a missing SMTP variable never stops the API starting.
 const auth = createAuthRoutes({
-  service: createAuthService({ store: authStore, mailer: createMailer(process.env), passwords }),
+  service: createAuthService({
+    store: authStore,
+    mailer: createMailer(process.env),
+    passwords,
+    onHousekeeping: resultsService.housekeep,
+  }),
   env: process.env,
 });
 
-// Saved results of logged-in users: the caller comes from the auth module's session lookup.
-const results = createResultsRoutes({
-  service: createResultsService({ store: resultsStore, data: quizData }),
-  currentUser: auth.currentUser,
-});
+// The caller of a results route comes from the auth module's session lookup.
+const results = createResultsRoutes({ service: resultsService, currentUser: auth.currentUser });
 
 const server = http.createServer(createHandler({ data: quizData, ping, auth, results }));
 

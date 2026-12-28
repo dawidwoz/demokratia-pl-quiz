@@ -1,4 +1,7 @@
 <section aria-labelledby="saved-result-heading">
+  @if (notice(); as message) {
+    <p class="notice error" role="alert" data-testid="account-changed">{{ message }}</p>
+  }
   @switch (state()) {
     @case ('loading') {
       <h1 id="saved-result-heading">Zapisany wynik</h1>
@@ -79,7 +82,13 @@
             >
               Usuń
             </button>
-            <button type="button" class="link" data-action="cancel-delete" (click)="cancelDelete()">
+            <button
+              type="button"
+              class="link"
+              data-action="cancel-delete"
+              [disabled]="deleting()"
+              (click)="cancelDelete()"
+            >
               Anuluj
             </button>
           } @else {

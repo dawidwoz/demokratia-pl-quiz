@@ -17,11 +17,12 @@ const { createFakeResultsStore, fakeQuizData } = require('./support/fake-results
 const FAST = { N: 1024, r: 8, p: 1, keylen: 32, saltBytes: 16, maxmem: 64 * 1024 * 1024 };
 const PASSWORD = 'correct horse battery';
 const ANSWERS = [1, 2, 3, 4].map((questionId) => ({ questionId, answer: 'za' }));
-const SAVE = { quizId: 1, answers: ANSWERS, consent: true };
+const SAVE = { quizId: 1, answers: ANSWERS, consent: true, consentVersion: '2' };
 
 // Real HTTP server on port 0 with the real handler, auth routes/service and results routes/service,
 // in-memory stores and a recording mailer. Requests default to what a browser sends from the same
-// origin. `login(email)` registers, verifies and logs in, and returns the Cookie header to send.
+// origin, with X-Quiz-User naming the user the cookie belongs to. `login(email)` registers, verifies and
+// logs in, and returns the Cookie header to send.
 async function withApi(fn) {
   const authStore = createFakeStore();
   const mailer = createFakeMailer();
@@ -41,12 +42,15 @@ async function withApi(fn) {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
 
+  const userIds = new Map(); // cookie -> user id
+
   function request(method, path, { body, headers = {} } = {}) {
     return fetch(`${base}${path}`, {
       method,
       headers: {
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         'Sec-Fetch-Site': 'same-origin',
+        ...(userIds.has(headers.cookie) ? { 'X-Quiz-User': userIds.get(headers.cookie) } : {}),
         ...headers,
       },
       body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
@@ -67,7 +71,9 @@ async function withApi(fn) {
       body: { email, password: PASSWORD },
     });
     assert.equal(response.status, 200);
-    return response.headers.get('set-cookie').split(';')[0];
+    const cookie = response.headers.get('set-cookie').split(';')[0];
+    userIds.set(cookie, String((await response.json()).user.id));
+    return cookie;
   }
 
   const api = { request, login, authStore, resultsStore, data };
@@ -136,7 +142,7 @@ test('the saved percents equal what the anonymous result endpoint shows for the 
     ).json();
     const saved = await (
       await api.request('POST', '/api/results', {
-        body: { quizId: 1, answers, consent: true },
+        body: { ...SAVE, answers },
         headers: { cookie },
       })
     ).json();
@@ -233,6 +239,38 @@ test('POST and DELETE from another origin are 403 before the session is checked'
     });
     assert.equal(anonymous.status, 403, 'CSRF is checked before the login');
     assert.equal(api.resultsStore.saved.length, 0);
+  });
+});
+
+test('POST and DELETE from a page showing another user are 409 and change nothing', async () => {
+  await withApi(async (api) => {
+    const jan = await api.login('jan@example.com');
+    const ewa = await api.login('ewa@example.com');
+    const id = (
+      await (
+        await api.request('POST', '/api/results', { body: SAVE, headers: { cookie: ewa } })
+      ).json()
+    ).result.id;
+    const janId = String(api.authStore.userByEmail('jan@example.com').id);
+    for (const shown of [janId, '', 'abc']) {
+      const headers = { cookie: ewa, 'X-Quiz-User': shown };
+      for (const [method, path, body] of [
+        ['POST', '/api/results', SAVE],
+        ['DELETE', `/api/results/${id}`],
+      ]) {
+        const response = await api.request(method, path, { body, headers });
+        assert.deepEqual([response.status, (await response.json()).code], [409, 'account_changed']);
+      }
+    }
+    assert.equal(api.resultsStore.saved.length, 1);
+    assert.ok(api.resultsStore.rows.has(id));
+    // The header is not authentication: naming the owner does not open their result.
+    const ewaId = String(api.authStore.userByEmail('ewa@example.com').id);
+    const forged = await api.request('DELETE', `/api/results/${id}`, {
+      headers: { cookie: jan, 'X-Quiz-User': ewaId },
+    });
+    assert.equal(forged.status, 409);
+    assert.ok(api.resultsStore.rows.has(id));
   });
 });
 
@@ -368,15 +406,18 @@ test('every results response is no-store, including errors', async () => {
 
 // ------------------------------------------------------------ anonymity contract
 
-test('with results wired in, the anonymous quiz routes still do no session lookup or storage', async () => {
+test('with results wired in, the quiz routes do no session lookup or storage, even with a session cookie', async () => {
   await withApi(async (api) => {
-    await api.login();
+    // A live cookie on purpose: without one a lookup would leave no trace in the log.
+    const headers = { cookie: await api.login() };
     api.authStore.log.length = 0;
-    const list = await api.request('GET', '/api/quizzes');
+    const list = await api.request('GET', '/api/quizzes', { headers });
+    const quiz = await api.request('GET', '/api/quizzes/1', { headers });
     const result = await api.request('POST', '/api/quizzes/1/result', {
       body: { answers: ANSWERS },
+      headers,
     });
-    assert.deepEqual([list.status, result.status], [200, 200]);
+    assert.deepEqual([list.status, quiz.status, result.status], [200, 200, 200]);
     assert.equal(result.headers.get('set-cookie'), null);
     assert.deepEqual(api.authStore.log, []);
     assert.deepEqual(api.resultsStore.log, []);

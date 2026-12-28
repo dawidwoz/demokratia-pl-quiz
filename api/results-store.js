@@ -12,7 +12,10 @@ const config = require('./results-config');
 
 // A result is visible while it is younger than RETENTION_DAYS, whether or not the purge has run.
 const NOT_EXPIRED = 'created_at > DATE_SUB(NOW(), INTERVAL ? DAY)';
-const COLUMNS = 'id, quiz_id, quiz_title, answered, total, parties_json, created_at';
+// The save time travels as epoch seconds: a TIMESTAMP string would be read in Node's own time zone, which
+// need not be the database's.
+const COLUMNS =
+  'id, quiz_id, quiz_title, answered, total, parties_json, UNIX_TIMESTAMP(created_at) AS saved_at';
 
 function isParty(value) {
   return (
@@ -38,13 +41,13 @@ function toSavedResult(row) {
     return null;
   }
   if (!Array.isArray(parties) || !parties.every(isParty)) return null;
-  const savedAt = row.created_at instanceof Date ? row.created_at : new Date(row.created_at);
-  if (Number.isNaN(savedAt.getTime())) return null;
+  const seconds = Number(row.saved_at); // a string or a number, depending on the server
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
   return {
     id: row.id,
     quizId: row.quiz_id,
     quizTitle: row.quiz_title,
-    savedAt: savedAt.toISOString(),
+    savedAt: new Date(seconds * 1000).toISOString(),
     answered: row.answered,
     total: row.total,
     parties: parties.map(({ id, name, percent, counted }) => ({ id, name, percent, counted })),
@@ -53,7 +56,8 @@ function toSavedResult(row) {
 
 // Saves one result and keeps only the MAX_PER_QUIZ newest (highest id) of this user's results for
 // this quiz. The user row is locked first, so two saves of one user run one after the other and can
-// never leave more than MAX_PER_QUIZ rows. -> the new id.
+// never leave more than MAX_PER_QUIZ rows. -> the SavedResult, read back before the commit: if that read
+// fails the save is rolled back, so an error never hides a stored result.
 async function saveResult({ userId, quizId, quizTitle, answered, total, parties, consentVersion }) {
   // Only these four fields per party are stored, whatever else the caller's objects carry.
   const partiesJson = JSON.stringify(
@@ -80,7 +84,14 @@ async function saveResult({ userId, quizId, quizTitle, answered, total, parties,
         boundary[0].id,
       ]);
     }
-    return inserted.insertId;
+    const [rows] = await tx.query(`SELECT ${COLUMNS} FROM saved_results WHERE id = ?`, [
+      inserted.insertId,
+    ]);
+    const saved = rows.length > 0 ? toSavedResult(rows[0]) : null;
+    if (!saved) {
+      throw Object.assign(new Error('saved result unreadable'), { code: 'SAVED_UNREADABLE' });
+    }
+    return saved;
   });
 }
 

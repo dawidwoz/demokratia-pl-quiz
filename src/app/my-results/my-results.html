@@ -5,6 +5,9 @@
     10 ostatnich dla każdego quizu.
   </p>
 
+  @if (notice(); as message) {
+    <p class="notice error" role="alert" data-testid="account-changed">{{ message }}</p>
+  }
   @switch (state()) {
     @case ('loading') {
       <p class="meta" role="status">Wczytywanie…</p>
@@ -57,6 +60,7 @@
                   type="button"
                   class="link"
                   data-action="cancel-delete"
+                  [disabled]="deleting() !== null"
                   (click)="cancelDelete()"
                 >
                   Anuluj
@@ -67,6 +71,7 @@
                   type="button"
                   class="link"
                   data-action="delete"
+                  [disabled]="deleting() !== null"
                   (click)="askDelete(item.id)"
                 >
                   Usuń

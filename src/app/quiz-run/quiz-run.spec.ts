@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 
 import { environment } from '../../environments/environment';
 import { AuthState } from '../auth/auth-state';
+import { TERMS_VERSION } from '../legal/legal.config';
 import { Quiz, QuizResult, SavedResult } from '../quiz.models';
 import { QuizRun } from './quiz-run';
 
@@ -270,6 +271,28 @@ describe('QuizRun', () => {
     });
   });
 
+  it('ignores answer, skip and back while the result is being computed', () => {
+    answerThreeSkipRest();
+    click('[data-action="back"]');
+    answer('za');
+    answer('za'); // the last question
+    click('[data-action="submit"]');
+    const request = http.expectOne(`${environment.apiBaseUrl}/quizzes/1/result`);
+    const buttons = ['[data-answer="przeciw"]', '[data-action="skip"]', '[data-action="back"]'];
+    for (const selector of buttons) {
+      const button = el.querySelector<HTMLButtonElement>(selector);
+      expect(button?.disabled).toBe(true);
+      // The guard must hold even for a click that got in before the button was disabled.
+      button!.disabled = false;
+      button!.click();
+      fixture.detectChanges();
+    }
+    request.flush(result);
+    fixture.detectChanges();
+    const last = Array.from(el.querySelectorAll('[data-testid="question-details"]')).at(-1);
+    expect(last?.textContent).toContain('Twoja odpowiedź: Za');
+  });
+
   it('shows an explanation when the API answers 422', () => {
     answerThreeSkipRest();
     click('[data-action="back"]');
@@ -408,7 +431,9 @@ describe('QuizRun', () => {
           { questionId: 7, answer: 'za' },
         ],
         consent: true,
+        consentVersion: TERMS_VERSION,
       });
+      expect(req.request.headers.get('X-Quiz-User')).toBe('3');
       req.flush({ result: saved(42) });
       fixture.detectChanges();
 
@@ -459,6 +484,65 @@ describe('QuizRun', () => {
       );
       expect(panel()).toBeNull();
       expect(el.querySelector('[data-testid="save-hint"]')).not.toBeNull();
+    });
+
+    it('says the session expired before the user consents, when the count already gets 401', () => {
+      signIn();
+      showResult();
+      http.expectOne(resultsUrl).flush({}, { status: 401, statusText: 'Unauthorized' });
+      http.expectOne(`${environment.apiBaseUrl}/auth/me`).flush({ user: null });
+      fixture.detectChanges();
+      expect(panel()).toBeNull();
+      expect(el.querySelector('[data-testid="save-error"]')?.textContent).toContain(
+        'Sesja wygasła',
+      );
+    });
+
+    it('drops the consent and says so when another account is signed in', () => {
+      signIn();
+      showResult();
+      http.expectOne(resultsUrl).flush(savedList(0));
+      fixture.detectChanges();
+      tickConsent();
+      click('[data-action="save"]');
+      http
+        .expectOne({ method: 'POST', url: resultsUrl })
+        .flush(
+          { status: 'error', code: 'account_changed' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      http
+        .expectOne(`${environment.apiBaseUrl}/auth/me`)
+        .flush({ user: { id: 4, email: 'ewa@example.com' } });
+      fixture.detectChanges();
+      http.expectOne({ method: 'GET', url: resultsUrl }).flush(savedList(0));
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="save-error"]')?.textContent).toContain(
+        'zalogowano inne konto',
+      );
+      expect(el.querySelector<HTMLInputElement>('[data-testid="save-consent"]')?.checked).toBe(
+        false,
+      );
+      expect(saveButton()?.disabled).toBe(true);
+    });
+
+    it('asks to reload when the policy changed since the page was opened', () => {
+      signIn();
+      showResult();
+      http.expectOne(resultsUrl).flush(savedList(0));
+      fixture.detectChanges();
+      tickConsent();
+      click('[data-action="save"]');
+      http
+        .expectOne({ method: 'POST', url: resultsUrl })
+        .flush(
+          { status: 'error', code: 'consent_outdated' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="save-error"]')?.textContent).toContain(
+        'Polityka Prywatności zmieniła się',
+      );
     });
 
     it('shows a generic message when the server fails, and keeps the panel', () => {

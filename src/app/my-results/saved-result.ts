@@ -4,16 +4,18 @@ import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { genericMessage, readProblem } from '../auth/auth-messages';
+import { AuthState } from '../auth/auth-state';
 import { SavedResult } from '../quiz.models';
 import { ResultsApi } from '../results-api';
-import { LOGIN_REQUIRED } from '../results-messages';
+import { LOGIN_REQUIRED, NOT_DELETED } from '../results-messages';
 
 type State = 'loading' | 'ready' | 'unauthenticated' | 'not-found' | 'error';
 
 /**
  * One saved result of the logged-in user: every party with its percent and the number of questions
  * it is based on. A saved result keeps only these scores (no answers, no stances), so there is no
- * "why" section, and the quiz content may have changed since it was saved.
+ * "why" section, and the quiz content may have changed since it was saved. Like the list, the page
+ * follows the signed-in user.
  */
 @Component({
   selector: 'app-saved-result',
@@ -24,6 +26,7 @@ type State = 'loading' | 'ready' | 'unauthenticated' | 'not-found' | 'error';
 export class SavedResultPage {
   private readonly api = inject(ResultsApi);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthState);
   private loading: Subscription | null = null;
   private deleting$: Subscription | null = null;
 
@@ -33,15 +36,20 @@ export class SavedResultPage {
   protected readonly state = signal<State>('loading');
   protected readonly result = signal<SavedResult | null>(null);
   protected readonly error = signal<string | null>(null);
+  /** Stays up while the page switches to another account. */
+  protected readonly notice = signal<string | null>(null);
   protected readonly confirming = signal(false);
   protected readonly deleting = signal(false);
   protected readonly loginRequired = LOGIN_REQUIRED;
 
   constructor() {
-    // The component is reused when only the id changes, so reload whenever it does.
+    // The component is reused when only the id changes, so reload whenever it does, and also when
+    // someone else is signed in.
     effect(() => {
       this.id();
-      untracked(() => this.load());
+      if (!this.auth.ready()) return;
+      const user = this.auth.user();
+      untracked(() => (user ? this.load() : this.signedOut()));
     });
     inject(DestroyRef).onDestroy(() => {
       this.loading?.unsubscribe();
@@ -50,12 +58,7 @@ export class SavedResultPage {
   }
 
   protected load(): void {
-    this.loading?.unsubscribe();
-    this.deleting$?.unsubscribe();
-    this.result.set(null);
-    this.error.set(null);
-    this.confirming.set(false);
-    this.deleting.set(false);
+    this.clear();
     const id = Number(this.id());
     if (!Number.isInteger(id) || id < 1) {
       this.state.set('not-found');
@@ -69,7 +72,7 @@ export class SavedResultPage {
       },
       error: (error: unknown) => {
         const problem = readProblem(error);
-        if (problem.status === 401) this.state.set('unauthenticated');
+        if (problem.status === 401) this.sessionEnded();
         else if (problem.status === 404) this.state.set('not-found');
         else {
           this.error.set(genericMessage(problem));
@@ -81,18 +84,21 @@ export class SavedResultPage {
 
   protected askDelete(): void {
     this.error.set(null);
+    this.notice.set(null);
     this.confirming.set(true);
   }
 
   protected cancelDelete(): void {
+    if (this.deleting()) return; // too late to stop it
     this.confirming.set(false);
   }
 
   protected confirmDelete(): void {
     const result = this.result();
-    if (!result || this.deleting()) return;
+    const user = this.auth.user();
+    if (!result || !user || this.deleting()) return;
     this.deleting.set(true);
-    this.deleting$ = this.api.remove(result.id).subscribe({
+    this.deleting$ = this.api.remove(result.id, user.id).subscribe({
       next: () => void this.router.navigateByUrl('/moje-wyniki'),
       error: (error: unknown) => {
         const problem = readProblem(error);
@@ -103,12 +109,34 @@ export class SavedResultPage {
           void this.router.navigateByUrl('/moje-wyniki');
           return;
         }
-        if (problem.status === 401) {
-          this.state.set('unauthenticated');
+        if (problem.status === 401) return this.sessionEnded();
+        if (problem.code === 'account_changed') {
+          this.notice.set(NOT_DELETED);
+          this.auth.refresh(); // the page then reloads for whoever is signed in now
           return;
         }
         this.error.set(genericMessage(problem));
       },
     });
+  }
+
+  /** Drops everything that belonged to the user shown so far. */
+  private clear(): void {
+    this.loading?.unsubscribe();
+    this.deleting$?.unsubscribe();
+    this.result.set(null);
+    this.error.set(null);
+    this.confirming.set(false);
+    this.deleting.set(false);
+  }
+
+  private signedOut(): void {
+    this.clear();
+    this.state.set('unauthenticated');
+  }
+
+  private sessionEnded(): void {
+    this.signedOut();
+    this.auth.refresh(); // so the header shows it too
   }
 }

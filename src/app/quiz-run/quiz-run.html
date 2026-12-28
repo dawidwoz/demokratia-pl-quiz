@@ -193,12 +193,19 @@
             [class.selected]="selected() === option"
             [attr.aria-pressed]="selected() === option"
             [attr.data-answer]="option"
+            [disabled]="submitting()"
             (click)="choose(option)"
           >
             {{ labels[option] }}
           </button>
         }
-        <button type="button" class="button ghost" data-action="skip" (click)="skip()">
+        <button
+          type="button"
+          class="button ghost"
+          data-action="skip"
+          [disabled]="submitting()"
+          (click)="skip()"
+        >
           Pomiń
         </button>
       </div>
@@ -208,7 +215,7 @@
           type="button"
           class="button"
           data-action="back"
-          [disabled]="index() === 0"
+          [disabled]="index() === 0 || submitting()"
           (click)="back()"
         >
           Wstecz

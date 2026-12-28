@@ -66,7 +66,7 @@ function createFakeResultsStore() {
         .filter((row) => row.userId === input.userId && row.quizId === input.quizId)
         .sort((a, b) => b.id - a.id);
       for (const row of mine.slice(config.MAX_PER_QUIZ)) rows.delete(row.id);
-      return id;
+      return view(rows.get(id));
     },
     async listResults(userId) {
       record('listResults');
@@ -115,6 +115,10 @@ function fakeQuizData() {
       return [
         { id: 1, title: 'Quiz testowy', description: null, isSample: false, questionCount: 4 },
       ];
+    },
+    async getQuiz(id) {
+      if (id !== 1) return null;
+      return { id: 1, title: 'Quiz testowy', isSample: false, questions: [], parties: [] };
     },
     async getScoringData(id) {
       this.calls += 1;

@@ -52,10 +52,16 @@ function row(overrides = {}) {
     answered: 8,
     total: 20,
     parties_json: JSON.stringify(PARTIES),
-    created_at: new Date('2026-11-29T10:00:00Z'),
+    saved_at: Date.parse('2026-11-29T10:00:00Z') / 1000,
     ...overrides,
   };
 }
+
+// Answers of the database while the user is below the cap (no boundary row).
+const belowCap = (sql) => {
+  if (sql.startsWith('INSERT')) return [{ insertId: 1 }];
+  return [sql.includes('UNIX_TIMESTAMP(created_at)') ? [row({ id: 1 })] : []];
+};
 
 const INPUT = {
   userId: 3,
@@ -71,11 +77,13 @@ test('saveResult() locks the user, inserts, then trims to the newest MAX_PER_QUI
   const statements = stubTransaction((sql) => {
     if (sql.startsWith('INSERT')) return [{ insertId: 77 }];
     if (sql.startsWith('SELECT id FROM saved_results')) return [[{ id: 60 }]];
+    if (sql.includes('UNIX_TIMESTAMP(created_at)')) return [[row({ id: 77 })]];
     return [[]];
   });
-  const id = await store.saveResult(INPUT);
-  assert.equal(id, 77);
-  assert.equal(statements.length, 4);
+  const saved = await store.saveResult(INPUT);
+  assert.deepEqual([saved.id, saved.parties], [77, PARTIES]);
+  assert.equal(statements.length, 5);
+  assert.deepEqual(statements[4].params, [77], 'read back inside the transaction');
   assert.match(statements[0].sql, /^SELECT id FROM users WHERE id = \? FOR UPDATE$/);
   assert.deepEqual(statements[0].params, [3]);
   assert.match(statements[1].sql, /^INSERT INTO saved_results/);
@@ -98,11 +106,9 @@ test('saveResult() locks the user, inserts, then trims to the newest MAX_PER_QUI
 });
 
 test('saveResult() deletes nothing while the user has fewer than MAX_PER_QUIZ results of the quiz', async () => {
-  const statements = stubTransaction((sql) =>
-    sql.startsWith('INSERT') ? [{ insertId: 1 }] : [[]],
-  );
+  const statements = stubTransaction(belowCap);
   await store.saveResult(INPUT);
-  assert.equal(statements.length, 3);
+  assert.equal(statements.length, 4);
   assert.equal(
     statements.some((statement) => statement.sql.startsWith('DELETE')),
     false,
@@ -110,14 +116,31 @@ test('saveResult() deletes nothing while the user has fewer than MAX_PER_QUIZ re
 });
 
 test('saveResult() stores only id, name, percent and counted for each party', async () => {
-  const statements = stubTransaction((sql) =>
-    sql.startsWith('INSERT') ? [{ insertId: 1 }] : [[]],
-  );
+  const statements = stubTransaction(belowCap);
   await store.saveResult({
     ...INPUT,
     parties: [{ ...PARTIES[0], answers: { 1: 'za' }, fraction: 0.7 }],
   });
   assert.equal(statements[1].params[5], JSON.stringify([PARTIES[0]]));
+});
+
+test('saveResult() fails, so the transaction rolls back, when the row cannot be read back', async () => {
+  const readBack = (rows) => (sql) => {
+    if (sql.startsWith('INSERT')) return [{ insertId: 1 }];
+    return [sql.includes('UNIX_TIMESTAMP(created_at)') ? rows : []];
+  };
+  for (const rows of [[], [row({ parties_json: '[' })]]) {
+    stubTransaction(readBack(rows));
+    await assert.rejects(store.saveResult(INPUT), (error) => error.code === 'SAVED_UNREADABLE');
+  }
+});
+
+test('the save time is read as epoch seconds, as a number or a string, never as a local date', async () => {
+  for (const saved_at of [1764410400, '1764410400']) {
+    stub({ query: async () => [[row({ saved_at })]] });
+    assert.equal((await store.getResult(3, 5)).savedAt, '2025-11-29T10:00:00.000Z');
+  }
+  assert.match(calls[0].query, /UNIX_TIMESTAMP\(created_at\) AS saved_at/);
 });
 
 test('listResults() filters by user and age and maps rows newest first', async () => {
@@ -155,7 +178,7 @@ test('listResults() skips rows whose stored parties or date are unusable', async
           parties_json: JSON.stringify([{ id: 101, name: 'A', percent: 140, counted: 1 }]),
         }),
         row({ id: 4, parties_json: JSON.stringify([{ id: 101, name: 'A', percent: 50 }]) }),
-        row({ id: 5, created_at: 'never' }),
+        row({ id: 5, saved_at: null }),
         row({ id: 6 }),
       ],
     ],

@@ -53,6 +53,7 @@ function createAuthService({
   tokens = defaultTokens,
   config = defaultConfig,
   now = Date.now,
+  onHousekeeping = () => {},
 }) {
   const limits = config.LIMITS;
   const limiters = {
@@ -65,12 +66,14 @@ function createAuthService({
 
   let lastPurge = 0;
   // Housekeeping at most once an hour, triggered by register/login and never awaited by the caller.
+  // `onHousekeeping` lets another module clean up on the same trigger (saved results, see app.js).
   function maybePurge() {
     if (now() - lastPurge < PURGE_INTERVAL_MS) return;
     lastPurge = now();
     store.purgeExpired().catch((error) => {
       console.error(`auth housekeeping failed: ${errorCode(error)}`);
     });
+    onHousekeeping();
   }
 
   async function issueToken(userId, purpose, ttlSeconds) {

@@ -38,8 +38,8 @@ async function newUser(email) {
   return id;
 }
 
-function save(userId, quizId = QUIZ, percent = 50) {
-  return store.saveResult({
+async function save(userId, quizId = QUIZ, percent = 50) {
+  const saved = await store.saveResult({
     userId,
     quizId,
     quizTitle: 'Quiz testowy',
@@ -48,6 +48,7 @@ function save(userId, quizId = QUIZ, percent = 50) {
     parties: [{ id: 1, name: 'Partia A', percent, counted: 8 }],
     consentVersion: '2',
   });
+  return saved.id;
 }
 
 async function count(where = '1 = 1', params = []) {
@@ -89,7 +90,9 @@ test('a saved result reads back with its snapshot, newest first', { skip }, asyn
   assert.equal(results[1].quizTitle, 'Quiz testowy');
   assert.deepEqual(results[1].parties, [{ id: 1, name: 'Partia A', percent: 40, counted: 8 }]);
   assert.equal(results[0].parties[0].percent, null);
-  assert.ok(!Number.isNaN(Date.parse(results[0].savedAt)));
+  // Catches a time-zone shift (at least 30 min) between Node and the database.
+  const offBy = Math.abs(Date.now() - Date.parse(results[0].savedAt));
+  assert.ok(offBy < 5 * 60 * 1000, `savedAt is ${Math.round(offBy / 60000)} min off`);
   assert.equal((await store.getResult(userId, first)).id, first);
 });
 

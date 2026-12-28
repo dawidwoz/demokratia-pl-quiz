@@ -98,6 +98,25 @@ describe('App', () => {
     expect(auth.user()).toEqual({ id: 3, email: 'jan@example.com' });
   });
 
+  it('asks who is signed in when a signed-in visitor comes back to the tab, once at a time', () => {
+    const meUrl = `${environment.apiBaseUrl}/auth/me`;
+    window.dispatchEvent(new Event('focus'));
+    http.expectNone(meUrl); // anonymous visitors cause no request
+
+    auth.user.set({ id: 3, email: 'jan@example.com' });
+    auth.ready.set(true);
+    fixture.detectChanges();
+    window.dispatchEvent(new Event('focus'));
+    window.dispatchEvent(new Event('focus'));
+    http.expectOne(meUrl).flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(auth.user()?.id).toBe(3); // a failed check is not a logout
+
+    window.dispatchEvent(new Event('focus'));
+    http.expectOne(meUrl).flush({ user: { id: 4, email: 'ewa@example.com' } });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="user-email"]')?.textContent).toContain('ewa@');
+  });
+
   it('links to the Regulamin and the Polityka Prywatności in the footer', () => {
     const hrefs = Array.from(el.querySelectorAll('.site-footer a')).map((a) =>
       a.getAttribute('href'),

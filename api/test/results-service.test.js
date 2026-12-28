@@ -11,7 +11,7 @@ const USER = { id: 7, email: 'jan@example.com' };
 const OTHER = { id: 8, email: 'ewa@example.com' };
 
 const ANSWERS = [1, 2, 3, 4].map((questionId) => ({ questionId, answer: 'za' }));
-const BODY = { quizId: 1, answers: ANSWERS, consent: true };
+const BODY = { quizId: 1, answers: ANSWERS, consent: true, consentVersion: '2' };
 
 function setup(overrides = {}) {
   const store = createFakeResultsStore();
@@ -73,6 +73,7 @@ test('save: percents equal the anonymous formula for partial and mixed answers',
   const result = await env.service.save(USER, {
     quizId: 1,
     consent: true,
+    consentVersion: '2',
     answers: [
       { questionId: 1, answer: 'za' },
       { questionId: 2, answer: 'wstrzymuje' },
@@ -102,6 +103,24 @@ test('save: without explicit consent nothing is computed or stored', async () =>
   }
   assert.equal(env.data.calls, 0);
   assert.equal(env.store.saved.length, 0);
+});
+
+test('save: consent given under another policy version is 409 and nothing is stored', async () => {
+  const env = setup();
+  for (const consentVersion of ['1', '3', 2, undefined]) {
+    const result = await env.service.save(USER, { ...BODY, consentVersion });
+    assert.deepEqual([result.status, result.body.code], [409, 'consent_outdated']);
+  }
+  assert.equal(env.data.calls, 0);
+  assert.equal(env.store.saved.length, 0);
+});
+
+test('save: answers from the saved row itself, with no second read that could fail', async () => {
+  const env = setup();
+  env.store.getResult = async () => {
+    throw Object.assign(new Error('x'), { code: 'PROTOCOL_SEQUENCE_TIMEOUT' });
+  };
+  assert.equal((await env.service.save(USER, BODY)).status, 201);
 });
 
 test('save: malformed bodies are 400 invalid_request', async () => {
@@ -165,7 +184,7 @@ test('save: invalid quiz data in the database is an error with a fixed code, not
     },
   });
   await assert.rejects(
-    env.service.save(USER, { quizId: 1, consent: true, answers: [ANSWERS[0]] }),
+    env.service.save(USER, { ...BODY, answers: [ANSWERS[0]] }),
     (error) => error.code === 'INVALID_QUIZ_DATA',
   );
 });

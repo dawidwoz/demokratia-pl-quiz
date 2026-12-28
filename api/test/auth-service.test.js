@@ -547,6 +547,17 @@ test('me: a failing idle-timer refresh does not log the visitor out', async () =
   assert.equal(result.body.user.email, 'jan@example.com');
 });
 
+test('housekeeping: registrations and logins also trigger the other module, at most once an hour', async () => {
+  let runs = 0;
+  const env = setup({ onHousekeeping: () => (runs += 1) });
+  await registerAndVerify(env);
+  await login(env);
+  assert.equal(runs, 1);
+  env.clock.advance(60 * 60 * 1000);
+  await login(env);
+  assert.equal(runs, 2);
+});
+
 test('currentUser: the user of a live session of a verified account, otherwise null', async () => {
   const env = setup();
   const user = await registerAndVerify(env);

@@ -8,7 +8,7 @@
 // The logic lives in results-service.js; the caller is found with the auth module's currentUser(req),
 // so the session rules are the same as for /api/auth/me. Every response is `Cache-Control: no-store`.
 // Checks run before the body is read, in this order: route, same-origin (POST/DELETE, see
-// auth-routes.js for the CSRF rules), logged in. Nothing here logs a body, an answer, an email or a
+// auth-routes.js for the CSRF rules), logged in, same user (POST/DELETE). Nothing here logs a body, an answer, an email or a
 // cookie; errors log a short code only.
 
 const { sendJson, readJsonBody, PayloadTooLargeError } = require('./http');
@@ -18,6 +18,10 @@ const { isSameOriginRequest } = require('./auth-routes');
 const PATH = /^\/api\/results(?:\/([1-9]\d{0,8}))?$/;
 const COLLECTION = { GET: 'list', POST: 'save' };
 const ITEM = { GET: 'get', DELETE: 'remove' };
+
+// POST and DELETE name the user the page is showing. Tabs share one session cookie, so after someone else
+// logs in in another tab an old page would otherwise save into, or fail to delete from, the wrong account.
+const USER_HEADER = 'x-quiz-user';
 
 function errorCode(error) {
   return typeof error?.code === 'string' ? error.code : 'UNKNOWN';
@@ -44,7 +48,8 @@ function createResultsRoutes({ service, currentUser }) {
     if (!name) return sendJson(res, 404, { status: 'not_found' });
 
     const hasBody = req.method === 'POST';
-    if ((req.method === 'POST' || req.method === 'DELETE') && !isSameOriginRequest(req)) {
+    const changesState = req.method === 'POST' || req.method === 'DELETE';
+    if (changesState && !isSameOriginRequest(req)) {
       dropBody(req, res);
       return sendJson(res, 403, { status: 'error', code: 'csrf_rejected' });
     }
@@ -59,6 +64,10 @@ function createResultsRoutes({ service, currentUser }) {
     if (!user) {
       if (hasBody) dropBody(req, res);
       return sendJson(res, 401, { status: 'error', code: 'unauthenticated' });
+    }
+    if (changesState && req.headers[USER_HEADER] !== String(user.id)) {
+      if (hasBody) dropBody(req, res);
+      return sendJson(res, 409, { status: 'error', code: 'account_changed' });
     }
 
     let body = null;

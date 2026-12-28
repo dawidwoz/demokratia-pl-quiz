@@ -6,7 +6,8 @@
 // where `user` is the logged-in caller ({ id, email }), and returns { status, body }.
 //
 // Privacy rules, enforced here:
-//  - a save needs explicit consent (`consent: true`), recorded per row as the policy version;
+//  - a save needs explicit consent (`consent: true`) given under the current policy version
+//    (`consentVersion`), which is recorded per row;
 //  - the result is recomputed on the server from the answers in the save request; the answers are
 //    used for that and dropped, never stored, returned or logged; only party percents are saved;
 //  - a result someone else owns is reported exactly like a missing one (404);
@@ -41,7 +42,8 @@ function createResultsService({
   const savesPerUser = createLimiter({ ...config.LIMITS.savesPerUser, now });
 
   let lastPurge = 0;
-  // Housekeeping at most once per PURGE_INTERVAL_MS, triggered by results requests and never awaited.
+  // Housekeeping at most once per PURGE_INTERVAL_MS, never awaited. Triggered by results requests and,
+  // through the auth service's own housekeeping (see app.js), by registrations and logins.
   // Reads filter by age themselves, so an expired result is hidden even before this runs.
   function maybePurge() {
     if (now() - lastPurge < config.PURGE_INTERVAL_MS) return;
@@ -55,6 +57,8 @@ function createResultsService({
     maybePurge();
     if (!isObject(body)) return invalidRequest();
     if (body.consent !== true) return failure(422, 'consent_required');
+    // The consent must be for the text in force: a page left open across a deploy shows an older one.
+    if (body.consentVersion !== consentVersion) return failure(409, 'consent_outdated');
     if (!Number.isInteger(body.quizId) || body.quizId < 1) return invalidRequest();
     if (!savesPerUser.hit(String(user.id))) return failure(429, 'rate_limited');
 
@@ -91,7 +95,7 @@ function createResultsService({
     }
 
     const names = new Map(scoring.parties.map((party) => [party.id, party.name]));
-    const id = await store.saveResult({
+    const saved = await store.saveResult({
       userId: user.id,
       quizId: body.quizId,
       quizTitle: scoring.title,
@@ -100,8 +104,6 @@ function createResultsService({
       parties: formatParties(result.parties, names),
       consentVersion,
     });
-    const saved = await store.getResult(user.id, id);
-    if (!saved) throw Object.assign(new Error('saved result missing'), { code: 'SAVED_MISSING' });
     return reply(201, { result: saved });
   }
 
@@ -121,7 +123,7 @@ function createResultsService({
     return (await store.deleteResult(user.id, id)) ? reply(200, { status: 'ok' }) : notFound();
   }
 
-  return { save, list, get, remove };
+  return { save, list, get, remove, housekeep: maybePurge };
 }
 
 module.exports = { createResultsService };

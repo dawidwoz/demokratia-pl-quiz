@@ -579,11 +579,11 @@ Bring the privacy policy and terms to version 2 so they describe saved results u
 
 #### Automated
 
-- [x] 4.1 All tests pass: `npm test`
-- [x] 4.2 Legal config equality test passes: `node --test api/test/legal-config.test.js`
-- [x] 4.3 The go-live guard fails while `LEGAL_REVIEWED` is false: `node scripts/check-go-live.mjs` exits non-zero
+- [x] 4.1 All tests pass: `npm test` — d06985c
+- [x] 4.2 Legal config equality test passes: `node --test api/test/legal-config.test.js` — d06985c
+- [x] 4.3 The go-live guard fails while `LEGAL_REVIEWED` is false: `node scripts/check-go-live.mjs` exits non-zero — d06985c
 
 #### Manual
 
-- [x] 4.4 Owner reviews the version 2 texts, confirms consent wording and `EFFECTIVE_DATE`, sets `LEGAL_REVIEWED = true`, and the guard passes
-- [x] 4.5 `/polityka-prywatnosci` and `/regulamin` render the new sections
+- [x] 4.4 Owner reviews the version 2 texts, confirms consent wording and `EFFECTIVE_DATE`, sets `LEGAL_REVIEWED = true`, and the guard passes — d06985c
+- [x] 4.5 `/polityka-prywatnosci` and `/regulamin` render the new sections — d06985c

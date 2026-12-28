@@ -1,0 +1,116 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+
+import { environment } from '../../environments/environment';
+import { watchStorageWrites } from '../../testing/storage-watch';
+import { SavedResult } from '../quiz.models';
+import { SavedResultPage } from './saved-result';
+
+const saved: SavedResult = {
+  id: 7,
+  quizId: 101,
+  quizTitle: 'Sejm X kadencji',
+  savedAt: '2026-11-29T10:00:00.000Z',
+  answered: 12,
+  total: 20,
+  parties: [
+    { id: 1, name: 'Alfa', percent: 75, counted: 12 },
+    { id: 2, name: 'Beta', percent: null, counted: 0 },
+  ],
+};
+
+describe('SavedResultPage', () => {
+  let fixture: ComponentFixture<SavedResultPage>;
+  let http: HttpTestingController;
+  let el: HTMLElement;
+  let storage: ReturnType<typeof watchStorageWrites>;
+  const url = (id: number) => `${environment.apiBaseUrl}/results/${id}`;
+
+  const click = (selector: string) => {
+    const target = el.querySelector<HTMLElement>(selector);
+    if (!target) throw new Error(`no element for ${selector}`);
+    target.click();
+    fixture.detectChanges();
+  };
+
+  beforeEach(() => {
+    storage = watchStorageWrites();
+    TestBed.configureTestingModule({
+      imports: [SavedResultPage],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(SavedResultPage);
+    el = fixture.nativeElement;
+    fixture.componentRef.setInput('id', '7');
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    http.verify();
+    expect(storage.writes()).toBe(0);
+    storage.restore();
+  });
+
+  it('shows every party with its percent or "brak danych" and what it is based on', () => {
+    http.expectOne(url(7)).flush({ result: saved });
+    fixture.detectChanges();
+    expect(el.querySelector('h1')?.textContent).toContain('Sejm X kadencji');
+    expect(el.textContent).toContain('29.11.2026');
+    const parties = Array.from(el.querySelectorAll('[data-testid="party"]'));
+    expect(parties).toHaveLength(2);
+    expect(parties[0].textContent).toContain('75%');
+    expect(parties[0].textContent).toContain('na podstawie 12 z 12 pytań');
+    expect(parties[1].textContent).toContain('brak danych');
+    expect(el.querySelector('[data-testid="snapshot-note"]')?.textContent).toContain(
+      'Twoich odpowiedzi nie przechowujemy',
+    );
+  });
+
+  it('says the result was not found on 404, with a way back', () => {
+    http.expectOne(url(7)).flush({ status: 'not_found' }, { status: 404, statusText: 'NF' });
+    fixture.detectChanges();
+    const notice = el.querySelector('[data-testid="not-found"]');
+    expect(notice?.textContent).toContain('Nie znaleziono wyniku');
+    expect(notice?.querySelector('a[href="/moje-wyniki"]')).not.toBeNull();
+  });
+
+  it('asks the visitor to log in on 401', () => {
+    http.expectOne(url(7)).flush({}, { status: 401, statusText: 'Unauthorized' });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="login-required"]')).not.toBeNull();
+  });
+
+  it('reloads when only the route id changes', () => {
+    http.expectOne(url(7)).flush({ result: saved });
+    fixture.componentRef.setInput('id', '8');
+    fixture.detectChanges();
+    http.expectOne(url(8)).flush({ result: { ...saved, id: 8, quizTitle: 'Inny quiz' } });
+    fixture.detectChanges();
+    expect(el.querySelector('h1')?.textContent).toContain('Inny quiz');
+  });
+
+  it('deletes after confirmation and goes back to the list', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    http.expectOne(url(7)).flush({ result: saved });
+    fixture.detectChanges();
+    click('[data-action="delete"]');
+    http.expectNone(url(7));
+    click('[data-action="confirm-delete"]');
+    http.expectOne({ method: 'DELETE', url: url(7) }).flush({ status: 'ok' });
+    expect(navigate).toHaveBeenCalledWith('/moje-wyniki');
+  });
+
+  it('keeps the result and shows an error when deleting fails', () => {
+    http.expectOne(url(7)).flush({ result: saved });
+    fixture.detectChanges();
+    click('[data-action="delete"]');
+    click('[data-action="confirm-delete"]');
+    http.expectOne(url(7)).flush({}, { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="delete-error"]')).not.toBeNull();
+    expect(el.querySelectorAll('[data-testid="party"]')).toHaveLength(2);
+  });
+});

@@ -550,30 +550,30 @@ Bring the privacy policy and terms to version 2 so they describe saved results u
 
 #### Automated
 
-- [x] 2.1 All tests pass (app + api): `npm test`
-- [x] 2.2 Results service and routes tests pass: `node --test api/test/results-service.test.js api/test/results-routes.test.js`
-- [x] 2.3 Existing anonymous result tests still pass unchanged: `node --test api/test/handler.test.js`
+- [x] 2.1 All tests pass (app + api): `npm test` — cde1af2
+- [x] 2.2 Results service and routes tests pass: `node --test api/test/results-service.test.js api/test/results-routes.test.js` — cde1af2
+- [x] 2.3 Existing anonymous result tests still pass unchanged: `node --test api/test/handler.test.js` — cde1af2
 
 #### Manual
 
-- [x] 2.4 Locally, a same-origin `POST /api/results` saves and `GET /api/results` returns it; without the cookie both return 401
-- [x] 2.5 The API console shows no answers or emails while saving, listing and deleting
+- [x] 2.4 Locally, a same-origin `POST /api/results` saves and `GET /api/results` returns it; without the cookie both return 401 — cde1af2
+- [x] 2.5 The API console shows no answers or emails while saving, listing and deleting — cde1af2
 
 ### Phase 3: Front end
 
 #### Automated
 
-- [ ] 3.1 App tests pass: `npm run test:app`
-- [ ] 3.2 Production build succeeds: `npm run build`
-- [ ] 3.3 Formatting is clean on changed files: `npx prettier --check src/app`
+- [x] 3.1 App tests pass: `npm run test:app`
+- [x] 3.2 Production build succeeds: `npm run build`
+- [x] 3.3 Formatting is clean on changed files: `npx prettier --check src/app`
 
 #### Manual
 
-- [ ] 3.4 A logged-in user can consent, save, open "Moje wyniki", open the detail, and delete it
-- [ ] 3.5 An anonymous user sees the login hint and no save button
-- [ ] 3.6 After 10 saves of one quiz the warning appears and the 11th save removes the oldest
-- [ ] 3.7 An expired session at save shows "Sesja wygasła" and the header switches to logged-out links
-- [ ] 3.8 Pages are usable on a narrow mobile viewport
+- [x] 3.4 A logged-in user can consent, save, open "Moje wyniki", open the detail, and delete it
+- [x] 3.5 An anonymous user sees the login hint and no save button
+- [x] 3.6 After 10 saves of one quiz the warning appears and the 11th save removes the oldest
+- [x] 3.7 An expired session at save shows "Sesja wygasła" and the header switches to logged-out links
+- [x] 3.8 Pages are usable on a narrow mobile viewport
 
 ### Phase 4: Legal texts and docs
 

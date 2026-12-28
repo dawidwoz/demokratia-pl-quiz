@@ -13,13 +13,28 @@ import {
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
+import { readProblem } from '../auth/auth-messages';
+import { AuthState } from '../auth/auth-state';
 import { QuizApi } from '../quiz-api';
-import { ANSWER_LABELS, Answer, Quiz, QuizResult } from '../quiz.models';
+import {
+  ANSWER_LABELS,
+  Answer,
+  MAX_SAVED_PER_QUIZ,
+  Quiz,
+  QuizResult,
+  SubmittedAnswer,
+} from '../quiz.models';
+import { ResultsApi } from '../results-api';
+import { saveMessage } from '../results-messages';
 
 /**
  * Runs one quiz: one question per screen, then the result as another state of this component.
  * Answers live only in the `answers` signal. They are never written to the URL, router state or
  * browser storage (PRD: anonymous answers leave no trace).
+ *
+ * A logged-in user may save the result shown, after ticking the consent box: the answers are sent
+ * once more, in the POST body, so the server can recompute the result, and the server stores only
+ * the party percents (never the answers).
  */
 @Component({
   selector: 'app-quiz-run',
@@ -29,8 +44,12 @@ import { ANSWER_LABELS, Answer, Quiz, QuizResult } from '../quiz.models';
 })
 export class QuizRun {
   private readonly api = inject(QuizApi);
+  private readonly resultsApi = inject(ResultsApi);
+  protected readonly auth = inject(AuthState);
   private loading: Subscription | null = null;
   private submitting$: Subscription | null = null;
+  private saving$: Subscription | null = null;
+  private counting$: Subscription | null = null;
 
   /** Route parameter `id` (bound via withComponentInputBinding). */
   readonly id = input.required<string>();
@@ -45,6 +64,16 @@ export class QuizRun {
   protected readonly result = signal<QuizResult | null>(null);
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<string | null>(null);
+
+  /** Saving the result (logged-in users only). The consent box starts unticked every time. */
+  protected readonly consent = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly savedId = signal<number | null>(null);
+  protected readonly saveError = signal<string | null>(null);
+  /** How many results of this quiz the user has saved already; null until known (or unknown). */
+  private readonly savedOfQuiz = signal<number | null>(null);
+  protected readonly capReached = computed(() => (this.savedOfQuiz() ?? 0) >= MAX_SAVED_PER_QUIZ);
+  protected readonly maxSaved = MAX_SAVED_PER_QUIZ;
 
   protected readonly question = computed(() => this.quiz()?.questions[this.index()] ?? null);
   protected readonly total = computed(() => this.quiz()?.questions.length ?? 0);
@@ -99,9 +128,19 @@ export class QuizRun {
       this.id();
       untracked(() => this.load());
     });
+    // Once a result is shown to a logged-in user, find out whether saving it would push out their
+    // oldest saved result of this quiz. Anonymous visitors never trigger a request.
+    effect(() => {
+      const quiz = this.quiz();
+      const shown = this.result() !== null;
+      const user = this.auth.user();
+      if (quiz && shown && user) untracked(() => this.countSaved(quiz.id));
+    });
     inject(DestroyRef).onDestroy(() => {
       this.loading?.unsubscribe();
       this.submitting$?.unsubscribe();
+      this.saving$?.unsubscribe();
+      this.counting$?.unsubscribe();
     });
   }
 
@@ -115,6 +154,7 @@ export class QuizRun {
     this.result.set(null);
     this.submitting.set(false);
     this.submitError.set(null);
+    this.resetSave();
 
     const id = Number(this.id());
     if (!Number.isInteger(id) || id < 1) {
@@ -152,10 +192,7 @@ export class QuizRun {
   protected submit(): void {
     const quiz = this.quiz();
     if (!quiz || !this.canSubmit() || this.submitting()) return;
-    const current = this.answers();
-    const payload = quiz.questions
-      .filter((question) => current[question.id] !== undefined)
-      .map((question) => ({ questionId: question.id, answer: current[question.id] }));
+    const payload = this.payload(quiz);
 
     this.submitting.set(true);
     this.submitError.set(null);
@@ -176,6 +213,64 @@ export class QuizRun {
     this.index.set(0);
     this.result.set(null);
     this.submitError.set(null);
+    this.resetSave();
+  }
+
+  protected setConsent(event: Event): void {
+    this.consent.set((event.target as HTMLInputElement).checked);
+    this.saveError.set(null);
+  }
+
+  /** Saves the result shown, with the consent the user just gave. */
+  protected save(): void {
+    const quiz = this.quiz();
+    if (!quiz || !this.result() || !this.consent() || this.saving() || this.savedId() !== null) {
+      return;
+    }
+    this.saving.set(true);
+    this.saveError.set(null);
+    this.saving$ = this.resultsApi.save(quiz.id, this.payload(quiz)).subscribe({
+      next: (response) => {
+        this.saving.set(false);
+        this.savedId.set(response.result.id);
+      },
+      error: (error: unknown) => {
+        this.saving.set(false);
+        const problem = readProblem(error);
+        this.saveError.set(saveMessage(problem));
+        // The session ended (idle timeout): let the header and this page show the logged-out state.
+        if (problem.status === 401) this.auth.refresh();
+      },
+    });
+  }
+
+  /** The answered questions in quiz order; skipped ones are left out. */
+  private payload(quiz: Quiz): SubmittedAnswer[] {
+    const current = this.answers();
+    return quiz.questions
+      .filter((question) => current[question.id] !== undefined)
+      .map((question) => ({ questionId: question.id, answer: current[question.id] }));
+  }
+
+  private countSaved(quizId: number): void {
+    this.counting$?.unsubscribe();
+    this.savedOfQuiz.set(null);
+    this.counting$ = this.resultsApi.list().subscribe({
+      next: (response) =>
+        this.savedOfQuiz.set(response.results.filter((item) => item.quizId === quizId).length),
+      // Unknown count: no warning, saving still works.
+      error: () => this.savedOfQuiz.set(null),
+    });
+  }
+
+  private resetSave(): void {
+    this.saving$?.unsubscribe();
+    this.counting$?.unsubscribe();
+    this.consent.set(false);
+    this.saving.set(false);
+    this.savedId.set(null);
+    this.saveError.set(null);
+    this.savedOfQuiz.set(null);
   }
 
   private advance(): void {

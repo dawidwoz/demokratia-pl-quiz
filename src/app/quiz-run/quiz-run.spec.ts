@@ -4,7 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { environment } from '../../environments/environment';
-import { Quiz, QuizResult } from '../quiz.models';
+import { AuthState } from '../auth/auth-state';
+import { Quiz, QuizResult, SavedResult } from '../quiz.models';
 import { QuizRun } from './quiz-run';
 
 const quiz: Quiz = {
@@ -325,6 +326,182 @@ describe('QuizRun', () => {
     third.flush({ ...quiz, id: 3 });
     fixture.detectChanges();
     expect(el.textContent).toContain('Pytanie 1 z 8');
+  });
+
+  describe('saving the result', () => {
+    const resultsUrl = `${environment.apiBaseUrl}/results`;
+    const saved = (id: number, quizId = 1): SavedResult => ({
+      id,
+      quizId,
+      quizTitle: 'Quiz',
+      savedAt: '2026-11-29T10:00:00.000Z',
+      answered: 4,
+      total: 8,
+      parties: result.parties,
+    });
+    const savedList = (ofThisQuiz: number, ofOtherQuiz = 0) => ({
+      results: [
+        ...Array.from({ length: ofThisQuiz }, (_, i) => saved(i + 1)),
+        ...Array.from({ length: ofOtherQuiz }, (_, i) => saved(100 + i, 2)),
+      ],
+    });
+
+    let auth: AuthState;
+    const signIn = () => {
+      auth = TestBed.inject(AuthState);
+      auth.user.set({ id: 3, email: 'jan@example.com' });
+      auth.ready.set(true);
+    };
+    // Answers 1-3 and 7, skips the rest, submits and shows the result.
+    const showResult = () => {
+      answerThreeSkipRest();
+      click('[data-action="back"]');
+      answer('za');
+      click('[data-action="submit"]');
+      http.expectOne(`${environment.apiBaseUrl}/quizzes/1/result`).flush(result);
+      fixture.detectChanges();
+    };
+    const panel = () => el.querySelector('[data-testid="save-panel"]');
+    const saveButton = () => el.querySelector<HTMLButtonElement>('[data-action="save"]');
+    const tickConsent = () => click('[data-testid="save-consent"]');
+
+    it('shows nothing about saving until the API has said who is signed in', () => {
+      showResult();
+      expect(panel()).toBeNull();
+      expect(el.querySelector('[data-testid="save-hint"]')).toBeNull();
+    });
+
+    it('tells an anonymous visitor to log in before the quiz and asks the API nothing', () => {
+      TestBed.inject(AuthState).ready.set(true);
+      showResult();
+      expect(panel()).toBeNull();
+      expect(saveButton()).toBeNull();
+      const hint = el.querySelector('[data-testid="save-hint"]');
+      expect(hint?.textContent).toContain('zaloguj się przed rozwiązaniem quizu');
+      expect(hint?.querySelector('a[href="/logowanie"]')).not.toBeNull();
+      expect(hint?.querySelector('a[href="/rejestracja"]')).not.toBeNull();
+      http.expectNone(resultsUrl);
+    });
+
+    it('saves only after consent, sending the answers once and linking to the saved result', () => {
+      signIn();
+      showResult();
+      http.expectOne({ method: 'GET', url: resultsUrl }).flush(savedList(9, 3));
+      fixture.detectChanges();
+
+      expect(panel()).not.toBeNull();
+      expect(el.querySelector('[data-testid="cap-warning"]')).toBeNull();
+      const consent = el.querySelector<HTMLInputElement>('[data-testid="save-consent"]');
+      expect(consent?.checked).toBe(false);
+      expect(saveButton()?.disabled).toBe(true);
+
+      tickConsent();
+      expect(saveButton()?.disabled).toBe(false);
+      click('[data-action="save"]');
+      const req = http.expectOne({ method: 'POST', url: resultsUrl });
+      expect(req.request.body).toEqual({
+        quizId: 1,
+        answers: [
+          { questionId: 1, answer: 'za' },
+          { questionId: 2, answer: 'przeciw' },
+          { questionId: 3, answer: 'wstrzymuje' },
+          { questionId: 7, answer: 'za' },
+        ],
+        consent: true,
+      });
+      req.flush({ result: saved(42) });
+      fixture.detectChanges();
+
+      const done = el.querySelector('[data-testid="saved"]');
+      expect(done?.textContent).toContain('Wynik zapisany');
+      expect(done?.querySelector('a')?.getAttribute('href')).toBe('/moje-wyniki/42');
+      expect(saveButton()).toBeNull();
+      expect(storageWrites).not.toHaveBeenCalled();
+    });
+
+    it('warns at 10 saved results of this quiz that the oldest will be deleted', () => {
+      signIn();
+      showResult();
+      http.expectOne(resultsUrl).flush(savedList(10));
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="cap-warning"]')?.textContent).toContain(
+        'Zapisanie nowego usunie najstarszy',
+      );
+    });
+
+    it('shows no warning and still lets the user save when the list cannot be read', () => {
+      signIn();
+      showResult();
+      http.expectOne(resultsUrl).flush({}, { status: 503, statusText: 'Unavailable' });
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="cap-warning"]')).toBeNull();
+      tickConsent();
+      expect(saveButton()?.disabled).toBe(false);
+    });
+
+    it('on an expired session says so, asks who is signed in and switches to the login hint', () => {
+      signIn();
+      showResult();
+      http.expectOne(resultsUrl).flush(savedList(0));
+      fixture.detectChanges();
+      tickConsent();
+      click('[data-action="save"]');
+      http
+        .expectOne({ method: 'POST', url: resultsUrl })
+        .flush(
+          { status: 'error', code: 'unauthenticated' },
+          { status: 401, statusText: 'Unauthorized' },
+        );
+      http.expectOne(`${environment.apiBaseUrl}/auth/me`).flush({ user: null });
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="save-error"]')?.textContent).toContain(
+        'Sesja wygasła',
+      );
+      expect(panel()).toBeNull();
+      expect(el.querySelector('[data-testid="save-hint"]')).not.toBeNull();
+    });
+
+    it('shows a generic message when the server fails, and keeps the panel', () => {
+      signIn();
+      showResult();
+      http.expectOne(resultsUrl).flush(savedList(0));
+      fixture.detectChanges();
+      tickConsent();
+      click('[data-action="save"]');
+      http
+        .expectOne({ method: 'POST', url: resultsUrl })
+        .flush({}, { status: 503, statusText: 'Unavailable' });
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="save-error"]')?.textContent).toContain(
+        'Coś poszło nie tak',
+      );
+      expect(saveButton()?.disabled).toBe(false);
+    });
+
+    it('"Rozwiąż jeszcze raz" clears the consent and the saved state', () => {
+      signIn();
+      showResult();
+      http.expectOne(resultsUrl).flush(savedList(0));
+      fixture.detectChanges();
+      tickConsent();
+      click('[data-action="save"]');
+      http.expectOne({ method: 'POST', url: resultsUrl }).flush({ result: saved(42) });
+      fixture.detectChanges();
+
+      const restart = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+        b.textContent?.includes('Rozwiąż jeszcze raz'),
+      );
+      restart?.click();
+      fixture.detectChanges();
+      showResult();
+      http.expectOne(resultsUrl).flush(savedList(1));
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="saved"]')).toBeNull();
+      expect(el.querySelector<HTMLInputElement>('[data-testid="save-consent"]')?.checked).toBe(
+        false,
+      );
+      expect(saveButton()?.disabled).toBe(true);
+    });
   });
 });
 

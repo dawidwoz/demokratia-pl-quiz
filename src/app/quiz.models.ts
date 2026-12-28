@@ -78,3 +78,31 @@ export interface QuizResult {
   /** Every question of the quiz in quiz order (also the skipped ones), positions by party id. */
   questions: QuestionPositions[];
 }
+
+/**
+ * A result the logged-in user saved (api/results-routes.js): a snapshot of the party scores only. No
+ * answers and no per-question stances are stored, so a saved result has no "why" section.
+ */
+export interface SavedResult {
+  id: number;
+  quizId: number;
+  /** The quiz title at the time of saving (the quiz may have changed or been removed since). */
+  quizTitle: string;
+  /** ISO 8601 timestamp of the save. */
+  savedAt: string;
+  answered: number;
+  total: number;
+  /** In result order: percent descending, "brak danych" (null) last, then by name. */
+  parties: PartyResult[];
+}
+
+export interface SavedResultResponse {
+  result: SavedResult;
+}
+
+export interface SavedResultsResponse {
+  results: SavedResult[];
+}
+
+/** Saving one more result of a quiz deletes the oldest beyond this. Keep equal to api/results-config.js. */
+export const MAX_SAVED_PER_QUIZ = 10;

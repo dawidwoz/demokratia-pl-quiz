@@ -7,6 +7,8 @@ describe('routes', () => {
     for (const path of [
       '',
       'quiz/:id',
+      'moje-wyniki',
+      'moje-wyniki/:id',
       'rejestracja',
       'logowanie',
       'weryfikacja',

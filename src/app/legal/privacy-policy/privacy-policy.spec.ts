@@ -59,6 +59,23 @@ describe('PrivacyPolicy', () => {
     }
   });
 
+  it('describes saved results: what is kept, on what basis, for how long, and how to withdraw', () => {
+    const body = text().replace(/\s+/g, ' ');
+    for (const fact of [
+      'zapisane wyniki quizów',
+      'procent zgodności z każdą partią',
+      'Nie zapisujemy ich także wtedy',
+      'art. 9 ust. 2 lit. a',
+      'może ujawniać Twoje poglądy polityczne',
+      '365 dni od zapisu',
+      'najwyżej 10 ostatnich wyników każdego quizu',
+      'Usunięcie konta usuwa wszystkie zapisane wyniki',
+      'usuwając ten wynik na stronie „Moje wyniki”',
+    ]) {
+      expect(body).toContain(fact);
+    }
+  });
+
   it('describes account deletion honestly: by request until self-service exists', () => {
     expect(text()).toContain('na Twoją prośbę');
   });

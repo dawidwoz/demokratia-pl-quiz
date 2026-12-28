@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, Subscription, tap } from 'rxjs';
 
 import { AuthApi } from './auth-api';
 import { AuthUser, LoginResponse, StatusResponse } from './auth.models';
@@ -13,8 +13,12 @@ import { AuthUser, LoginResponse, StatusResponse } from './auth.models';
 @Injectable({ providedIn: 'root' })
 export class AuthState {
   private readonly api = inject(AuthApi);
+  private rechecking: Subscription | null = null;
 
-  readonly user = signal<AuthUser | null>(null);
+  /** Compared by value, so hearing about the same user again does not make pages reload. */
+  readonly user = signal<AuthUser | null>(null, {
+    equal: (a, b) => a?.id === b?.id && a?.email === b?.email,
+  });
   /** False until the first `/auth/me` answer, so the header does not flash the wrong links. */
   readonly ready = signal(false);
 
@@ -29,6 +33,19 @@ export class AuthState {
         this.user.set(null);
         this.ready.set(true);
       },
+    });
+  }
+
+  /**
+   * Asks again who is signed in when the visitor comes back to this tab: tabs share one session cookie,
+   * so someone may have logged out, or into another account, elsewhere. Does nothing for an anonymous
+   * visitor. A failed request changes nothing, unlike refresh(): a lost connection is not a logout.
+   */
+  recheck(): void {
+    if (this.user() === null || (this.rechecking && !this.rechecking.closed)) return;
+    this.rechecking = this.api.me().subscribe({
+      next: (response) => this.user.set(response.user),
+      error: () => undefined,
     });
   }
 

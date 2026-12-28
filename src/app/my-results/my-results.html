@@ -1,0 +1,90 @@
+<section aria-labelledby="my-results-heading">
+  <h1 id="my-results-heading">Moje wyniki</h1>
+  <p class="lead">
+    Wyniki zapisane na Twoim koncie. Widzisz je tylko Ty. Przechowujemy je przez 365 dni, najwyżej
+    10 ostatnich dla każdego quizu.
+  </p>
+
+  @if (notice(); as message) {
+    <p class="notice error" role="alert" data-testid="account-changed">{{ message }}</p>
+  }
+  @switch (state()) {
+    @case ('loading') {
+      <p class="meta" role="status">Wczytywanie…</p>
+    }
+    @case ('unauthenticated') {
+      <p class="notice" data-testid="login-required">
+        {{ loginRequired }} <a routerLink="/logowanie">Zaloguj się</a>
+      </p>
+    }
+    @case ('error') {
+      <p class="notice error" role="alert" data-testid="load-error">
+        {{ error() }}
+        <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+      </p>
+    }
+    @default {
+      @if (error(); as message) {
+        <p class="notice error" role="alert" data-testid="delete-error">{{ message }}</p>
+      }
+      <ul class="saved">
+        @for (item of results(); track item.id) {
+          @let best = top(item.parties);
+          <li class="card" data-testid="saved-result">
+            <a class="title" [routerLink]="['/moje-wyniki', item.id]">{{ item.quizTitle }}</a>
+            <p class="meta">
+              Zapisano {{ item.savedAt | date: 'dd.MM.yyyy, HH:mm' }} · odpowiedzi na
+              {{ item.answered }} z {{ item.total }} pytań
+            </p>
+            <p data-testid="top-parties">
+              Najwyższa zgodność:
+              @if (best.percent === null) {
+                <span class="muted">brak danych</span>
+              } @else {
+                <strong>{{ best.names.join(', ') }}</strong> – {{ best.percent }}%
+              }
+            </p>
+            <div class="item-actions">
+              @if (confirming() === item.id) {
+                <span>Usunąć ten wynik?</span>
+                <button
+                  type="button"
+                  class="button"
+                  data-action="confirm-delete"
+                  [disabled]="deleting() === item.id"
+                  (click)="confirmDelete(item.id)"
+                >
+                  Usuń
+                </button>
+                <button
+                  type="button"
+                  class="link"
+                  data-action="cancel-delete"
+                  [disabled]="deleting() !== null"
+                  (click)="cancelDelete()"
+                >
+                  Anuluj
+                </button>
+              } @else {
+                <a [routerLink]="['/moje-wyniki', item.id]">Szczegóły</a>
+                <button
+                  type="button"
+                  class="link"
+                  data-action="delete"
+                  [disabled]="deleting() !== null"
+                  (click)="askDelete(item.id)"
+                >
+                  Usuń
+                </button>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li class="empty" data-testid="empty">
+            Nie masz jeszcze zapisanych wyników. <a routerLink="/">Rozwiąż quiz</a>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

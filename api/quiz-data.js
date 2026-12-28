@@ -87,7 +87,7 @@ function assembleScoringData(questionRows, partyRows, positionRows) {
 // Everything the formula needs (question weights, each party's stances) plus the justification,
 // source and date of every stance, which the result shows after the user has answered.
 async function getScoringData(id) {
-  const [quizRows] = await query('SELECT id FROM quizzes WHERE id = ?', [id]);
+  const [quizRows] = await query('SELECT id, title FROM quizzes WHERE id = ?', [id]);
   if (quizRows.length === 0) return null;
   const [[questionRows], [partyRows], [positionRows]] = await Promise.all([
     query('SELECT id, weight FROM questions WHERE quiz_id = ? ORDER BY sort_order', [id]),
@@ -104,7 +104,11 @@ async function getScoringData(id) {
     ),
   ]);
   if (questionRows.length === 0) return null; // not playable: same as an unknown quiz
-  return assembleScoringData(questionRows, partyRows, positionRows);
+  // The title goes into a saved result's snapshot (results-service.js); the result endpoint ignores it.
+  return {
+    title: quizRows[0].title,
+    ...assembleScoringData(questionRows, partyRows, positionRows),
+  };
 }
 
 module.exports = { listQuizzes, getQuiz, getScoringData, assembleScoringData };

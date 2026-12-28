@@ -50,7 +50,7 @@ describe('App', () => {
     expect(el.querySelector('[data-action="logout"]')).toBeNull();
   });
 
-  it('shows the email and a logout button when signed in, and no sign-in links', () => {
+  it('shows "Moje wyniki", the email and a logout button when signed in, and no sign-in links', () => {
     auth.user.set({ id: 3, email: 'jan@example.com' });
     auth.ready.set(true);
     fixture.detectChanges();
@@ -58,7 +58,17 @@ describe('App', () => {
       'jan@example.com',
     );
     expect(el.querySelector('[data-action="logout"]')?.textContent).toContain('Wyloguj');
-    expect(el.querySelector('.account a')).toBeNull();
+    const links = Array.from(el.querySelectorAll('.account a')).map((a) => [
+      a.getAttribute('href'),
+      a.textContent?.trim(),
+    ]);
+    expect(links).toEqual([['/moje-wyniki', 'Moje wyniki']]);
+  });
+
+  it('does not offer "Moje wyniki" to an anonymous visitor', () => {
+    auth.ready.set(true);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="my-results-link"]')).toBeNull();
   });
 
   it('logs out through the API, clears the user and goes to the quiz list', () => {
@@ -86,6 +96,25 @@ describe('App', () => {
       .expectOne(`${environment.apiBaseUrl}/auth/me`)
       .flush({ user: { id: 3, email: 'jan@example.com' } });
     expect(auth.user()).toEqual({ id: 3, email: 'jan@example.com' });
+  });
+
+  it('asks who is signed in when a signed-in visitor comes back to the tab, once at a time', () => {
+    const meUrl = `${environment.apiBaseUrl}/auth/me`;
+    window.dispatchEvent(new Event('focus'));
+    http.expectNone(meUrl); // anonymous visitors cause no request
+
+    auth.user.set({ id: 3, email: 'jan@example.com' });
+    auth.ready.set(true);
+    fixture.detectChanges();
+    window.dispatchEvent(new Event('focus'));
+    window.dispatchEvent(new Event('focus'));
+    http.expectOne(meUrl).flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(auth.user()?.id).toBe(3); // a failed check is not a logout
+
+    window.dispatchEvent(new Event('focus'));
+    http.expectOne(meUrl).flush({ user: { id: 4, email: 'ewa@example.com' } });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="user-email"]')?.textContent).toContain('ewa@');
   });
 
   it('links to the Regulamin and the Polityka Prywatności in the footer', () => {

@@ -547,6 +547,38 @@ test('me: a failing idle-timer refresh does not log the visitor out', async () =
   assert.equal(result.body.user.email, 'jan@example.com');
 });
 
+test('housekeeping: registrations and logins also trigger the other module, at most once an hour', async () => {
+  let runs = 0;
+  const env = setup({ onHousekeeping: () => (runs += 1) });
+  await registerAndVerify(env);
+  await login(env);
+  assert.equal(runs, 1);
+  env.clock.advance(60 * 60 * 1000);
+  await login(env);
+  assert.equal(runs, 2);
+});
+
+test('currentUser: the user of a live session of a verified account, otherwise null', async () => {
+  const env = setup();
+  const user = await registerAndVerify(env);
+  assert.equal(await env.service.currentUser(null), null);
+  assert.equal(await env.service.currentUser('A'.repeat(43)), null);
+
+  const { setSession } = await login(env);
+  env.store.log.length = 0;
+  assert.deepEqual(await env.service.currentUser(setSession), {
+    id: user.id,
+    email: 'jan@example.com',
+  });
+  assert.deepEqual(env.store.log, ['getSession', 'touchSession']);
+
+  env.store.users.get(user.id).emailVerified = false;
+  assert.equal(await env.service.currentUser(setSession), null);
+  env.store.users.get(user.id).emailVerified = true;
+  env.store.expireSession(hashToken(setSession));
+  assert.equal(await env.service.currentUser(setSession), null);
+});
+
 test('logout: deletes the session and asks for the cookie to be cleared; works without a session', async () => {
   const env = setup();
   await registerAndVerify(env);

@@ -8,10 +8,18 @@ import { AuthState } from './auth/auth-state';
   imports: [RouterOutlet, RouterLink],
   templateUrl: './app.html',
   styleUrl: './app.scss',
+  host: {
+    '(window:focus)': 'auth.recheck()',
+    '(document:visibilitychange)': 'recheckWhenVisible()',
+  },
 })
 export class App {
   protected readonly auth = inject(AuthState);
   private readonly router = inject(Router);
+
+  protected recheckWhenVisible(): void {
+    if (document.visibilityState === 'visible') this.auth.recheck();
+  }
 
   protected logout(): void {
     this.auth.logout().subscribe({

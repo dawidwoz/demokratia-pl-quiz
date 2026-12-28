@@ -102,6 +102,63 @@
           </details>
         }
       </section>
+      @if (auth.ready()) {
+        @if (auth.user()) {
+          <section class="card save" aria-labelledby="save-heading" data-testid="save-panel">
+            <h2 id="save-heading">Zapisz wynik</h2>
+            @if (savedId(); as savedId) {
+              <p class="notice" role="status" data-testid="saved">
+                Wynik zapisany.
+                <a [routerLink]="['/moje-wyniki', savedId]">Zobacz zapisany wynik</a>
+              </p>
+            } @else {
+              @if (capReached()) {
+                <p class="notice" data-testid="cap-warning">
+                  Masz już {{ maxSaved }} zapisanych wyników tego quizu. Zapisanie nowego usunie
+                  najstarszy.
+                </p>
+              }
+              <div class="field checkbox">
+                <input
+                  id="save-consent"
+                  type="checkbox"
+                  data-testid="save-consent"
+                  [checked]="consent()"
+                  (change)="setConsent($event)"
+                />
+                <label for="save-consent">
+                  Wyrażam zgodę na zapisanie tego wyniku na moim koncie. Wynik może ujawniać moje
+                  poglądy polityczne. Zgodę wycofam, usuwając wynik w „Moje wyniki”. Szczegóły:
+                  <a routerLink="/polityka-prywatnosci" target="_blank">Polityka Prywatności</a>.
+                </label>
+              </div>
+              <p class="hint">
+                Przechowujemy wynik przez 365 dni. Twoich odpowiedzi nie zapisujemy.
+              </p>
+              <div class="form-actions">
+                <button
+                  type="button"
+                  class="button primary"
+                  data-action="save"
+                  [disabled]="!consent() || saving()"
+                  (click)="save()"
+                >
+                  {{ saving() ? 'Zapisywanie…' : 'Zapisz wynik' }}
+                </button>
+              </div>
+            }
+          </section>
+        } @else {
+          <p class="notice" data-testid="save-hint">
+            Aby zapisywać wyniki, zaloguj się przed rozwiązaniem quizu:
+            <a routerLink="/logowanie">zaloguj się</a> lub
+            <a routerLink="/rejestracja">załóż konto</a>.
+          </p>
+        }
+      }
+      @if (saveError(); as message) {
+        <p class="notice error" role="alert" data-testid="save-error">{{ message }}</p>
+      }
       <div class="actions">
         <button type="button" class="button" (click)="restart()">Rozwiąż jeszcze raz</button>
         <a class="button" routerLink="/">Inne quizy</a>
@@ -136,12 +193,19 @@
             [class.selected]="selected() === option"
             [attr.aria-pressed]="selected() === option"
             [attr.data-answer]="option"
+            [disabled]="submitting()"
             (click)="choose(option)"
           >
             {{ labels[option] }}
           </button>
         }
-        <button type="button" class="button ghost" data-action="skip" (click)="skip()">
+        <button
+          type="button"
+          class="button ghost"
+          data-action="skip"
+          [disabled]="submitting()"
+          (click)="skip()"
+        >
           Pomiń
         </button>
       </div>
@@ -151,7 +215,7 @@
           type="button"
           class="button"
           data-action="back"
-          [disabled]="index() === 0"
+          [disabled]="index() === 0 || submitting()"
           (click)="back()"
         >
           Wstecz

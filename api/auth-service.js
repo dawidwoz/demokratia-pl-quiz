@@ -53,6 +53,7 @@ function createAuthService({
   tokens = defaultTokens,
   config = defaultConfig,
   now = Date.now,
+  onHousekeeping = () => {},
 }) {
   const limits = config.LIMITS;
   const limiters = {
@@ -65,12 +66,14 @@ function createAuthService({
 
   let lastPurge = 0;
   // Housekeeping at most once an hour, triggered by register/login and never awaited by the caller.
+  // `onHousekeeping` lets another module clean up on the same trigger (saved results, see app.js).
   function maybePurge() {
     if (now() - lastPurge < PURGE_INTERVAL_MS) return;
     lastPurge = now();
     store.purgeExpired().catch((error) => {
       console.error(`auth housekeeping failed: ${errorCode(error)}`);
     });
+    onHousekeeping();
   }
 
   async function issueToken(userId, purpose, ttlSeconds) {
@@ -218,18 +221,27 @@ function createAuthService({
     return ok({ clearSession: true });
   }
 
-  async function me(_body, { sessionToken }) {
-    if (!sessionToken) return reply(200, { user: null });
+  // -> { id, email } while the session is live and the account verified, otherwise null. Refreshes the
+  // idle timer (best effort). Also used outside /api/auth (results-routes.js) to find the caller.
+  async function currentUser(sessionToken) {
+    if (!sessionToken) return null;
     const hash = tokens.hashToken(sessionToken);
     const user = await store.getSession(hash);
-    if (!user) return reply(200, { user: null }, { clearSession: true });
+    if (!user) return null;
     try {
       await store.touchSession(hash);
     } catch (error) {
       // Refreshing the idle timer is best effort; the visitor is still logged in.
       console.error(`auth session refresh failed: ${errorCode(error)}`);
     }
-    return reply(200, { user: { id: user.id, email: user.email } });
+    return { id: user.id, email: user.email };
+  }
+
+  async function me(_body, { sessionToken }) {
+    if (!sessionToken) return reply(200, { user: null });
+    const user = await currentUser(sessionToken);
+    if (!user) return reply(200, { user: null }, { clearSession: true });
+    return reply(200, { user });
   }
 
   async function resetPassword(body, { ip }) {
@@ -267,6 +279,7 @@ function createAuthService({
     login,
     logout,
     me,
+    currentUser,
     resetPassword,
   };
 }

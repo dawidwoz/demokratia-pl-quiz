@@ -3,7 +3,7 @@ project: "Z kim mi po drodze"
 version: 1
 status: approved
 created: 2026-11-03
-updated: 2026-11-29
+updated: 2026-12-28
 prd_version: 1
 main_goal: speed
 top_blocker: capacity
@@ -46,7 +46,7 @@ Wyborca szukający partii zgodnej ze swoimi poglądami nie ma dobrego sposobu, b
 | S-01 | anonymous-quiz-result           | rozwiązać quiz bez konta i zobaczyć zgodność z każdą partią                  | F-01, F-02, seeded quiz content       | US-01, FR-002, FR-003, FR-004     | done     |
 | S-02 | result-position-justification   | zobaczyć, dlaczego partia ma dane stanowisko (uzasadnienie, źródło, data)    | S-01                                  | FR-003, FR-004                    | done     |
 | S-03 | account-registration-login      | założyć konto i się zalogować                                                | F-01                                  | FR-001                            | done |
-| S-04 | save-quiz-result                | zapisać swój wynik na koncie i zobaczyć go ponownie (tylko ja)               | S-01, S-03                            | FR-005                            | in-progress |
+| S-04 | save-quiz-result                | zapisać swój wynik na koncie i zobaczyć go ponownie (tylko ja)               | S-01, S-03                            | FR-005                            | done |
 | S-05 | admin-quiz-management           | jako admin dodać i zmienić quiz z pytaniami, źródłem i wagą                  | S-01, S-03                            | FR-009                            | proposed |
 | S-06 | admin-party-positions           | jako admin dodać i zmienić stanowisko partii ze źródłem i uzasadnieniem      | S-05                                  | FR-010                            | proposed |
 | S-07 | account-deletion                | usunąć swoje konto razem ze wszystkimi wynikami                              | S-04                                  | FR-001, FR-005                    | proposed |
@@ -160,7 +160,7 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 - **Unknowns:**
   - Jak weryfikować zapisany wynik po zmianie stanowisk partii, skoro odpowiedzi nie są zapisywane (PRD Open Question 8)? — Owner: user. Block: no.
 - **Risk:** Granica prywatności: tylko właściciel widzi wynik i tylko zapisany wynik zostaje w danych; błąd tutaj łamie guardrail prywatności.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-05: Admin dodaje i zmienia quiz
 
@@ -265,3 +265,4 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 - **S-01: rozwiązać quiz bez konta i zobaczyć zgodność z każdą partią** — Archived 2026-11-21 → `context/archive/2026-11-11-s-01/`. Lesson: —. (Folder zmiany nazywa się `s-01`, a `Change ID` w roadmapie to `anonymous-quiz-result`, więc element zamknięto ręcznie.)
 - **S-02: zobaczyć, dlaczego partia ma dane stanowisko (uzasadnienie, źródło, data)** — Archived 2026-11-22 → `context/archive/2026-11-21-result-position-justification/`. Lesson: —.
 - **S-03: założyć konto i się zalogować** — Archived 2026-11-22 → `context/archive/2026-11-22-account-registration-login/`. Lesson: —.
+- **S-04: zapisać swój wynik na koncie i zobaczyć go ponownie (tylko ja)** — Archived 2026-12-28 → `context/archive/2026-11-29-save-quiz-result/`. Lesson: —.

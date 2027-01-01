@@ -399,28 +399,28 @@ Brak zmian w bazie i API. Wycofanie to cofnięcie PR-a. Po cofnięciu PR 2 wpis 
 
 #### Automated
 
-- [x] 1.1 Wszystkie testy przechodzą: `npm test`
-- [x] 1.2 Strażnik przechodzi na obecnym kodzie, a z dopisanym na próbę `color: #123456` kończy się błędem z plikiem i linią
-- [x] 1.3 Build produkcyjny przechodzi i nie zawiera podglądu: `npm run build`, potem wyszukanie `dev/podglad` w `dist/` nic nie znajduje
+- [x] 1.1 Wszystkie testy przechodzą: `npm test` — f94cd57
+- [x] 1.2 Strażnik przechodzi na obecnym kodzie, a z dopisanym na próbę `color: #123456` kończy się błędem z plikiem i linią — f94cd57
+- [x] 1.3 Build produkcyjny przechodzi i nie zawiera podglądu: `npm run build`, potem wyszukanie `dev/podglad` w `dist/` nic nie znajduje — f94cd57
 
 #### Manual
 
-- [x] 1.4 `http://localhost:4200/dev/podglad` pokazuje wszystkie wymienione kafelki bez uruchomionego API
-- [x] 1.5 Zrzuty stanu wyjściowego (komputer i telefon, jasny i ciemny) są zachowane do porównania w opisie PR
+- [x] 1.4 `http://localhost:4200/dev/podglad` pokazuje wszystkie wymienione kafelki bez uruchomionego API — f94cd57
+- [x] 1.5 Zrzuty stanu wyjściowego (komputer i telefon, jasny i ciemny) są zachowane do porównania w opisie PR — f94cd57
 
 ### Phase 2: Tokeny
 
 #### Automated
 
-- [ ] 2.1 Strażnik przechodzi razem z kontrolą kontrastu obu motywów: `npm run test:ui`
-- [ ] 2.2 Wszystkie testy przechodzą: `npm test`
-- [ ] 2.3 Build produkcyjny przechodzi, a wynikowy CSS zawiera `light-dark(`: `npm run build`
+- [x] 2.1 Strażnik przechodzi razem z kontrolą kontrastu obu motywów: `npm run test:ui`
+- [x] 2.2 Wszystkie testy przechodzą: `npm test`
+- [x] 2.3 Build produkcyjny przechodzi, a wynikowy CSS zawiera `light-dark(`: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Podgląd stanów jest czytelny w obu motywach; pola wyboru i paski przewijania są ciemne w ciemnym
-- [ ] 2.5 Lista quizów, logowanie, rejestracja, „Moje wyniki” i panel admina wyglądają poprawnie w obu motywach, na komputerze i telefonie
-- [ ] 2.6 Fokus widać na każdym przycisku, polu i linku przy przechodzeniu klawiszem Tab
+- [x] 2.4 Podgląd stanów jest czytelny w obu motywach; pola wyboru i paski przewijania są ciemne w ciemnym
+- [x] 2.5 Lista quizów, logowanie, rejestracja, „Moje wyniki” i panel admina wyglądają poprawnie w obu motywach, na komputerze i telefonie
+- [x] 2.6 Fokus widać na każdym przycisku, polu i linku przy przechodzeniu klawiszem Tab
 
 ### Phase 3: Komponenty i widok
 

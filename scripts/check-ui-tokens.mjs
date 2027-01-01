@@ -1,6 +1,6 @@
 // Style guard: colours live only as tokens in src/styles.scss; everything else uses var(--...). Exits
 // non-zero and lists file:line for every literal colour in a style declaration, or in a style, fill or
-// stroke attribute of a template. Usage: node scripts/check-ui-tokens.mjs [path-to-src]
+// stroke attribute of a template. Also checks that the token pairs stay readable in both themes. Usage: node scripts/check-ui-tokens.mjs [path-to-src]
 
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -33,7 +33,7 @@ function literalColours(file) {
   const found = [];
   for (const match of source.matchAll(isTemplate ? ATTRIBUTE : DECLARATION)) {
     const [whole, name, value] = match;
-    if (file === TOKEN_FILE && name.startsWith('--')) continue; // a token definition
+    if (file === TOKEN_FILE && name.startsWith('--')) continue; // checked by paletteProblems()
     const colour = COLOUR.exec(value);
     if (!colour) continue;
     const offset = match.index + whole.lastIndexOf(value) + colour.index;
@@ -43,17 +43,82 @@ function literalColours(file) {
   return found;
 }
 
+const TEXT = 4.5; // WCAG 2.2 AA, normal text
+const CONTROL = 3; // WCAG 2.2 AA, edges of controls, focus and graphics
+// [foreground, backgrounds, minimum ratio]
+const PAIRS = [
+  ['text', ['bg', 'surface', 'note-bg'], TEXT],
+  ['muted', ['bg', 'surface', 'note-bg'], TEXT],
+  ['accent', ['bg', 'surface', 'note-bg', 'error-bg'], TEXT],
+  ['accent-text', ['accent', 'accent-hover'], TEXT],
+  ['error-text', ['error-bg', 'surface'], TEXT],
+  ['disabled-text', ['disabled-bg'], TEXT],
+  ['border-strong', ['bg', 'surface'], CONTROL],
+  ['ring', ['bg', 'surface'], CONTROL],
+  ['accent', ['track'], CONTROL],
+];
+
+const PAIR = /^light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)$/i;
+
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((start) => {
+    const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(one, other) {
+  const [dark, light] = [luminance(one), luminance(other)].sort((a, b) => a - b);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** Every colour token is defined once, for both themes, and every pair above is readable. */
+function paletteProblems() {
+  const source = withoutComments(readFileSync(TOKEN_FILE, 'utf8'), false);
+  const tokens = new Map();
+  const found = [];
+  for (const [, name, raw] of source.matchAll(DECLARATION)) {
+    const value = raw.trim();
+    if (!name.startsWith('--') || !COLOUR.test(value)) continue;
+    const pair = PAIR.exec(value);
+    if (!pair) found.push(`${name}: write it as light-dark(#rrggbb, #rrggbb)`);
+    else if (tokens.has(name)) found.push(`${name}: defined twice`);
+    else tokens.set(name, { light: pair[1], dark: pair[2] });
+  }
+  for (const [front, backs, minimum] of PAIRS) {
+    for (const back of backs) {
+      const [one, other] = [tokens.get(`--${front}`), tokens.get(`--${back}`)];
+      if (!one || !other) {
+        found.push(`--${one ? back : front}: colour token not found`);
+        continue;
+      }
+      for (const theme of ['light', 'dark']) {
+        const ratio = contrast(one[theme], other[theme]);
+        if (ratio >= minimum) continue;
+        found.push(`--${front} on --${back}, ${theme}: ${ratio.toFixed(2)}:1, needs ${minimum}:1`);
+      }
+    }
+  }
+  return [...new Set(found)];
+}
+
 const files = readdirSync(path.join(root, 'app'), { recursive: true })
   .filter((name) => /\.(scss|html)$/.test(name))
   .map((name) => path.join(root, 'app', name))
   .sort();
-const problems = [TOKEN_FILE, ...files].flatMap(literalColours);
+const literals = [TOKEN_FILE, ...files].flatMap(literalColours);
+const palette = paletteProblems();
 
-if (problems.length > 0) {
-  console.error(
-    'UI token check failed: use a token from src/styles.scss instead of these colours:',
-  );
+function report(heading, problems) {
+  if (problems.length === 0) return;
+  console.error(heading);
   for (const problem of problems) console.error(`  - ${problem}`);
-  process.exit(1);
 }
-console.log(`UI token check passed: no literal colours in ${files.length + 1} files.`);
+
+report('UI token check failed: use a token from src/styles.scss for these colours:', literals);
+report('UI token check failed: fix the palette in src/styles.scss:', palette);
+if (literals.length + palette.length > 0) process.exit(1);
+console.log(
+  `UI token check passed: ${files.length + 1} files without literal colours, palette readable.`,
+);

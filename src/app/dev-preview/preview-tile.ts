@@ -1,0 +1,78 @@
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  afterNextRender,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+
+import { AuthState } from '../auth/auth-state';
+import { QuizApi } from '../quiz-api';
+import { QuizRun } from '../quiz-run/quiz-run';
+import { ResultsApi } from '../results-api';
+import { PreviewBackend } from './preview-backend';
+import { Scenario } from './scenarios';
+
+/** The real QuizRun on a faked backend, clicked through to the state the scenario names. */
+@Component({
+  selector: 'app-preview-tile',
+  imports: [QuizRun],
+  template: `
+    <h2>{{ scenario().title }}</h2>
+    @if (stuckAt(); as selector) {
+      <p class="notice error" role="alert">Podgląd nie doszedł do tego stanu: {{ selector }}</p>
+    }
+    <app-quiz-run id="1" />
+  `,
+  styleUrl: './preview-tile.scss',
+  providers: [
+    PreviewBackend,
+    { provide: QuizApi, useExisting: PreviewBackend },
+    { provide: ResultsApi, useExisting: PreviewBackend },
+    { provide: AuthState, useExisting: PreviewBackend },
+  ],
+})
+export class PreviewTile implements OnInit {
+  readonly scenario = input.required<Scenario>();
+
+  /** The selector that never became clickable, so a renamed button does not fail silently. */
+  protected readonly stuckAt = signal<string | null>(null);
+
+  private readonly backend = inject(PreviewBackend);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private destroyed = false;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+    afterNextRender(() => void this.play());
+  }
+
+  // Runs before the child QuizRun is created, so its first request already meets this scenario.
+  ngOnInit(): void {
+    this.backend.use(this.scenario());
+  }
+
+  private async play(): Promise<void> {
+    for (const selector of this.scenario().clicks ?? []) {
+      const target = await this.clickable(selector);
+      if (this.destroyed) return;
+      if (!target) {
+        this.stuckAt.set(selector);
+        return;
+      }
+      target.click();
+    }
+  }
+
+  private async clickable(selector: string): Promise<HTMLElement | null> {
+    for (let attempt = 0; attempt < 100 && !this.destroyed; attempt++) {
+      const target = this.host.querySelector<HTMLElement>(selector);
+      if (target && !target.matches(':disabled')) return target;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    return null;
+  }
+}

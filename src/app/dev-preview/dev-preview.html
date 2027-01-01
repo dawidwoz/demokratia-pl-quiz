@@ -1,0 +1,58 @@
+<h1>Podgląd stanów</h1>
+<p class="lead">
+  Strona tylko dla programistów. Partie, pytania i wyniki są zmyślone, a nic nie jest wysyłane ani
+  zapisywane. Najechanie i fokus sprawdź myszą i klawiszem Tab.
+</p>
+
+<section class="controls" aria-labelledby="controls-heading">
+  <h2 id="controls-heading">Kontrolki</h2>
+  <div class="row">
+    <button type="button" class="button">Zwykły</button>
+    <button type="button" class="button primary">Główny</button>
+    <button type="button" class="button selected">Wybrany</button>
+    <button type="button" class="button ghost">Pomocniczy</button>
+    <button type="button" class="link">Przycisk jak link</button>
+    <a href="https://example.org/" target="_blank" rel="noopener noreferrer">Link</a>
+    <span class="badge">etykieta</span>
+  </div>
+  <div class="row">
+    <button type="button" class="button" disabled>Zwykły</button>
+    <button type="button" class="button primary" disabled>Główny</button>
+    <button type="button" class="button selected" disabled>Wybrany</button>
+    <button type="button" class="button ghost" disabled>Pomocniczy</button>
+  </div>
+  <div class="fields">
+    <div class="field">
+      <label for="preview-text">Pole</label>
+      <input id="preview-text" type="text" value="Wartość" aria-describedby="preview-hint" />
+      <p class="hint" id="preview-hint">Podpowiedź pod polem.</p>
+    </div>
+    <div class="field">
+      <label for="preview-invalid">Pole z błędem</label>
+      <input
+        id="preview-invalid"
+        type="text"
+        value="Zła wartość"
+        aria-invalid="true"
+        aria-describedby="preview-error"
+      />
+      <p class="field-error" id="preview-error">Komunikat przy polu.</p>
+    </div>
+    <div class="field checkbox">
+      <input id="preview-check" type="checkbox" checked />
+      <label for="preview-check">Zaznaczone pole wyboru</label>
+    </div>
+    <div class="field checkbox">
+      <input id="preview-uncheck" type="checkbox" />
+      <label for="preview-uncheck">Puste pole wyboru</label>
+    </div>
+  </div>
+  <p class="notice">Zwykły komunikat z <a href="https://example.org/">linkiem</a>.</p>
+  <p class="notice error">Komunikat błędu z <a href="https://example.org/">linkiem</a>.</p>
+</section>
+
+<div class="tiles">
+  @for (scenario of scenarios; track scenario.title) {
+    <app-preview-tile [scenario]="scenario" [class.wide]="scenario.wide" />
+  }
+</div>

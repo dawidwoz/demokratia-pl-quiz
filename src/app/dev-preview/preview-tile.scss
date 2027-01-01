@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px dashed var(--border);
+}
+
+h2 {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

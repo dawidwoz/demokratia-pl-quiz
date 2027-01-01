@@ -482,7 +482,7 @@ A save of a 20-question quiz runs about one statement per question on one of the
 
 #### Manual
 
-- [ ] 2.5 On the scratch database, granting and revoking the role with the script changes `/api/auth/me` for a logged-in user without a new login
+- [x] 2.5 On the scratch database, granting and revoking the role with the script changes `/api/auth/me` for a logged-in user without a new login — ea8a1f9
 
 ### Phase 3: Admin API
 
@@ -499,9 +499,9 @@ A save of a 20-question quiz runs about one statement per question on one of the
 
 #### Manual
 
-- [ ] 3.9 PR 1 is reviewed, merged and deployed, and the public site works as before
-- [ ] 3.10 The future admin resets their password, and the production role is then granted by user id with the workflow
-- [ ] 3.11 `GET /api/admin/quizzes` in production returns the quiz list for the admin and 403 for a normal account
+- [x] 3.9 PR 1 is reviewed, merged and deployed, and the public site works as before — c64c0cd
+- [x] 3.10 The future admin resets their password, and the production role is then granted by user id with the workflow — c64c0cd
+- [x] 3.11 `GET /api/admin/quizzes` in production returns the quiz list for the admin and 403 for a normal account — c64c0cd
 
 ### Phase 4: Quiz list and editor
 
@@ -543,4 +543,4 @@ A save of a 20-question quiz runs about one statement per question on one of the
 #### Manual
 
 - [x] 6.3 The owner reads the privacy policy sentence and sets `LEGAL_REVIEWED` back to `true` — 65896d1
-- [ ] 6.4 PR 2 is merged and deployed, and the admin makes one small edit in production and sees it on the public quiz
+- [x] 6.4 PR 2 is merged and deployed, and the admin makes one small edit in production and sees it on the public quiz — 65896d1

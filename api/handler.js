@@ -40,11 +40,12 @@ function sendUnavailable(res, error) {
   return sendJson(res, 503, { status: 'error', code: 'unavailable' });
 }
 
-// deps: { data: { listQuizzes, getQuiz, getScoringData }, ping, auth, results }
+// deps: { data: { listQuizzes, getQuiz, getScoringData }, ping, auth, results, admin }
 // `auth` (optional, see auth-routes.js) serves /api/auth/*; without it those paths are a plain 404.
 // `results` (optional, see results-routes.js) serves /api/results*, a logged-in user's saved results.
-// The quiz routes never use either: anonymous quiz-taking has no account or session code in its path.
-function createHandler({ data, ping, auth, results }) {
+// `admin` (optional, see admin-routes.js) serves /api/admin/*, quiz management for admins.
+// The quiz routes never use any of them: anonymous quiz-taking has no account or session code in its path.
+function createHandler({ data, ping, auth, results, admin }) {
   async function healthDb(res) {
     try {
       await ping();
@@ -167,6 +168,9 @@ function createHandler({ data, ping, auth, results }) {
 
       if (results && /^\/api\/results(\/|$)/.test(pathname)) {
         return await results.handle(req, res, pathname);
+      }
+      if (admin && pathname.startsWith('/api/admin/')) {
+        return await admin.handle(req, res, pathname);
       }
       if (auth && pathname.startsWith('/api/auth/')) return await auth.handle(req, res, pathname);
 

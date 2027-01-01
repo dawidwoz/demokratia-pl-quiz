@@ -457,14 +457,14 @@ Brak zmian w bazie i API. Wycofanie to cofnięcie PR-a. Po cofnięciu PR 2 wpis 
 
 #### Automated
 
-- [ ] 5.1 Testy motywu pokrywają: cykl trzech ustawień, zapis tylko po kliknięciu, usunięcie wpisu przy „system”, nieznaną wartość, niedostępną pamięć: `npm run test:app`
-- [ ] 5.2 Test potwierdza, że skrypt w `index.html` używa tego samego klucza co serwis i nie wywołuje `setItem`: `npm test`
-- [ ] 5.3 Istniejące testy braku zapisów w quizie i na kontach przechodzą bez zmian: `npm run test:app`
-- [ ] 5.4 Przed scaleniem przechodzi kontrola wdrożenia: `node scripts/check-go-live.mjs`
+- [x] 5.1 Testy motywu pokrywają: cykl trzech ustawień, zapis tylko po kliknięciu, usunięcie wpisu przy „system”, nieznaną wartość, niedostępną pamięć: `npm run test:app`
+- [x] 5.2 Test potwierdza, że skrypt w `index.html` używa tego samego klucza co serwis i nie wywołuje `setItem`: `npm test`
+- [x] 5.3 Istniejące testy braku zapisów w quizie i na kontach przechodzą bez zmian: `npm run test:app`
+- [x] 5.4 Przed scaleniem przechodzi kontrola wdrożenia: `node scripts/check-go-live.mjs`
 
 #### Manual
 
-- [ ] 5.5 Wybrany motyw przetrwa odświeżenie i nie miga przy starcie, także gdy system ma przeciwny
-- [ ] 5.6 Powrót do „system” usuwa wpis z pamięci przeglądarki, a strona znów idzie za systemem
-- [ ] 5.7 Nagłówek jest czytelny przy 390px dla osoby niezalogowanej, zalogowanej i admina
-- [ ] 5.8 Właściciel przeczytał i zatwierdził nowy punkt 6 polityki
+- [x] 5.5 Wybrany motyw przetrwa odświeżenie i nie miga przy starcie, także gdy system ma przeciwny
+- [x] 5.6 Powrót do „system” usuwa wpis z pamięci przeglądarki, a strona znów idzie za systemem
+- [x] 5.7 Nagłówek jest czytelny przy 390px dla osoby niezalogowanej, zalogowanej i admina
+- [x] 5.8 Właściciel przeczytał i zatwierdził nowy punkt 6 polityki

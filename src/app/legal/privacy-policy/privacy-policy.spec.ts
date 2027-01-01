@@ -76,6 +76,13 @@ describe('PrivacyPolicy', () => {
     }
   });
 
+  it('says that only the chosen theme is kept in the browser, and how to remove it', () => {
+    const body = text().replace(/\s+/g, ' ');
+    expect(body).toContain('zapamiętujemy ten wybór w pamięci lokalnej Twojej przeglądarki');
+    expect(body).toContain('wracając do motywu systemowego');
+    expect(body).toContain('Niczego więcej w pamięci lokalnej nie zapisujemy');
+  });
+
   it('describes account deletion honestly: by request until self-service exists', () => {
     expect(text()).toContain('na Twoją prośbę');
   });

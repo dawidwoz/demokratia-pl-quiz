@@ -128,6 +128,29 @@ describe('App', () => {
     expect(el.querySelector('[data-testid="user-email"]')?.textContent).toContain('ewa@');
   });
 
+  it('changes the theme with one button that says what is set and what comes next', () => {
+    const button = el.querySelector<HTMLButtonElement>('[data-action="theme"]')!;
+    const status = el.querySelector('header [role="status"]');
+    expect(button.closest('nav')).toBeNull(); // there for everyone, before the API answers
+    expect(status?.textContent).toBe('');
+    const seen = [button.getAttribute('aria-label')];
+    const announced: (string | null | undefined)[] = [];
+    for (let i = 0; i < 3; i++) {
+      button.click();
+      fixture.detectChanges();
+      seen.push(button.getAttribute('aria-label'));
+      expect(button.title).toBe(seen.at(-1));
+      announced.push(status?.textContent);
+    }
+    expect(seen).toEqual([
+      'Motyw: systemowy. Zmień na jasny',
+      'Motyw: jasny. Zmień na ciemny',
+      'Motyw: ciemny. Zmień na systemowy',
+      'Motyw: systemowy. Zmień na jasny',
+    ]);
+    expect(announced).toEqual(['Motyw: jasny', 'Motyw: ciemny', 'Motyw: systemowy']);
+  });
+
   it('links to the Regulamin and the Polityka Prywatności in the footer', () => {
     const hrefs = Array.from(el.querySelectorAll('.site-footer a')).map((a) =>
       a.getAttribute('href'),

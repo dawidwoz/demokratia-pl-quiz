@@ -41,7 +41,7 @@
       }
 
       <form [formGroup]="quizForm" novalidate>
-        <fieldset class="plain" [disabled]="saving()">
+        <fieldset class="plain" [disabled]="saving() || publishing()">
           <div class="field">
             @let titleError = errorOf(quizForm.controls.title, limits.title);
             <label for="quiz-title">Tytuł</label>
@@ -304,6 +304,10 @@
             {{ message }}
             @if (remedy() === 'login') {
               <a href="/logowanie" target="_blank" rel="noopener">Zaloguj się w nowej karcie</a>
+            } @else if (remedy() === 'list') {
+              <a href="/admin/quizy" target="_blank" rel="noopener"
+                >Otwórz listę quizów w nowej karcie</a
+              >
             } @else if (remedy() === 'reload') {
               <button type="button" class="link" data-action="discard" (click)="discardAndReload()">
                 Odrzuć moje zmiany i wczytaj ponownie

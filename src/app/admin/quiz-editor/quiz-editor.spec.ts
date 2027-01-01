@@ -525,6 +525,57 @@ describe('QuizEditor', () => {
     expect(shown('publish-problems')?.textContent).toContain('Partia Alfa');
   });
 
+  it('can save and publish again after a reload that interrupts the publish panel', () => {
+    create('7');
+    load(stored({ published: true }));
+    type('#quiz-title', 'Moje');
+    fail(save(), 409, { code: 'quiz_changed' });
+    action('unpublish');
+    const interrupted = http.expectOne(`${base}/quizzes`);
+    action('discard');
+    expect(interrupted.cancelled).toBe(true);
+    load(stored({ published: true, version: 9 }));
+    expect(button('unpublish').disabled).toBe(false);
+    expect(save().request.body.version).toBe(9);
+  });
+
+  it('opens another quiz while the first one is being published', () => {
+    create('7');
+    load();
+    action('publish');
+    const interrupted = http.expectOne(publishUrl);
+    fixture.componentRef.setInput('id', '8');
+    fixture.detectChanges();
+    expect(interrupted.cancelled).toBe(true);
+    load(stored({ id: 8, title: 'Drugi' }));
+    expect(find<HTMLInputElement>('#quiz-title').value).toBe('Drugi');
+    save('quizzes/8');
+  });
+
+  it('accepts no changes while publishing, because they would be locked into the form', () => {
+    create('7');
+    load();
+    action('publish');
+    const fields = find<HTMLFieldSetElement>('fieldset.plain');
+    expect(fields.disabled).toBe(true);
+    action('add-question');
+    expect(questions()).toHaveLength(3);
+    http.expectOne(publishUrl).flush({ code: 'unavailable' }, { status: 503, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(fields.disabled).toBe(false);
+  });
+
+  it('points to the quiz list when it is not known whether the draft was created', () => {
+    create();
+    load(null);
+    type('#quiz-title', 'Nowy');
+    fail(save('quizzes'), 502, {});
+    const notice = shown('save-error');
+    expect(notice?.textContent).toContain('sprawdź na liście quizów');
+    expect(notice?.querySelector('a[target="_blank"]')?.getAttribute('href')).toBe('/admin/quizy');
+    expect(find<HTMLInputElement>('#quiz-title').value).toBe('Nowy');
+  });
+
   // --------------------------------------------------------------- leaving
 
   it('asks before leaving or closing the tab only when something is not saved', () => {

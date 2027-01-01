@@ -59,6 +59,15 @@ describe('admin messages', () => {
     for (const message of messages) expect(message).toContain('nadal są w formularzu');
   });
 
+  it('does not claim that nothing was saved when the server did not answer', () => {
+    for (const status of [0, 502, 503]) {
+      const problem = { status, code: null, reason: null };
+      expect(saveMessage(problem)).toContain('Nie wiadomo, czy zmiany zostały zapisane');
+      expect(saveMessage(problem)).toContain('Spróbuj zapisać ponownie');
+      expect(saveMessage(problem, true)).toContain('sprawdź na liście quizów');
+    }
+  });
+
   it('reads field errors only from an invalid_quiz answer', () => {
     const errors = [{ path: 'title', reason: 'required' }];
     const answer = (code: string) =>

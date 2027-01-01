@@ -32,8 +32,24 @@ const BY_CODE: Record<string, string> = {
   not_found: `Tego quizu już nie ma. ${NOT_SAVED}`,
 };
 
-/** What to tell the admin when a save failed. Field errors are shown next to their fields instead. */
-export function saveMessage(problem: ApiProblem): string {
+/** No answer, or a server error: the save may have gone through all the same. */
+export const isUncertain = ({ status }: ApiProblem) => status === 0 || status >= 500;
+
+/**
+ * What to tell the admin when a save failed. Field errors are shown next to their fields instead.
+ * isNew: the quiz was being created, so saving again could create it twice.
+ */
+export function saveMessage(problem: ApiProblem, isNew = false): string {
+  if (isUncertain(problem)) {
+    const cause =
+      problem.status === 0
+        ? 'Nie można połączyć się z serwerem.'
+        : 'Serwer nie potwierdził zapisu.';
+    const advice = isNew
+      ? 'Zanim zapiszesz ponownie, sprawdź na liście quizów, czy wersja robocza już nie powstała.'
+      : 'Spróbuj zapisać ponownie. Jeśli zobaczysz wtedy, że quiz zmieniono w innym miejscu, poprzedni zapis mógł się udać.';
+    return `${cause} Nie wiadomo, czy zmiany zostały zapisane, ale nadal są w formularzu. ${advice}`;
+  }
   const code = problem.status === 404 ? 'not_found' : problem.code;
   return (code && BY_CODE[code]) || `${genericMessage(problem)} ${NOT_SAVED}`;
 }

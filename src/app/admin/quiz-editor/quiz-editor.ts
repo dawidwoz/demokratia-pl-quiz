@@ -25,6 +25,7 @@ import {
   LIMITS,
   MAX_QUESTIONS,
   fieldMessage,
+  isUncertain,
   readFieldErrors,
   saveMessage,
 } from '../admin-messages';
@@ -90,7 +91,7 @@ export class QuizEditor implements HasUnsavedChanges {
   protected readonly publishing = signal(false);
   protected readonly saveError = signal('');
   /** Which way out to offer next to the save error. */
-  protected readonly remedy = signal<'login' | 'reload' | null>(null);
+  protected readonly remedy = signal<'login' | 'reload' | 'list' | null>(null);
   protected readonly savedMessage = signal('');
   /** Read out by screen readers after a question moves or disappears. */
   protected readonly announcement = signal('');
@@ -132,6 +133,7 @@ export class QuizEditor implements HasUnsavedChanges {
     }
     this.state.set('loading');
     this.saving.set(false);
+    this.publishing.set(false); // the panel is removed while loading, so its request cannot report back
     this.clearSaveError();
     this.request = forkJoin({
       parties: this.api.parties(),
@@ -296,9 +298,10 @@ export class QuizEditor implements HasUnsavedChanges {
           return;
         }
         const problem = readProblem(error);
-        this.saveError.set(saveMessage(problem));
+        this.saveError.set(saveMessage(problem, !stored));
         if (problem.status === 401 || problem.code === 'account_changed') this.remedy.set('login');
         else if (problem.code === 'quiz_changed') this.remedy.set('reload');
+        else if (!stored && isUncertain(problem)) this.remedy.set('list');
       },
     });
   }

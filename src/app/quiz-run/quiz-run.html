@@ -38,7 +38,7 @@
             <details class="card question" data-testid="question-details">
               <summary>
                 {{ item.number }}. {{ item.text }}
-                <span class="your-answer">
+                <span class="your-answer" [class.skipped]="!item.answer">
                   @if (item.answer) {
                     Twoja odpowiedź: {{ item.answer }}
                   } @else {

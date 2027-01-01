@@ -95,11 +95,24 @@ h1 {
     }
   }
 
+  // Looks like the button chosen in the quiz. One colour for every answer, so none seems right or wrong.
   .your-answer {
     display: block;
-    color: var(--muted);
+    width: fit-content;
+    margin-top: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-text);
     font-size: var(--text-sm);
-    font-weight: 400;
+
+    &.skipped {
+      border: 1px dashed var(--border-strong);
+      background: none;
+      color: var(--muted);
+      font-weight: 400;
+    }
   }
 }
 

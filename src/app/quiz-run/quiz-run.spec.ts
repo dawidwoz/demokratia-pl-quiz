@@ -208,6 +208,10 @@ describe('QuizRun', () => {
       );
       expect(block(4).querySelector('summary')?.textContent).toContain('Pominięte');
       expect(block(4).querySelector('summary')?.textContent).not.toContain('Twoja odpowiedź');
+      const looksSkipped = [1, 2, 3, 4].map((n) =>
+        block(n).querySelector('.your-answer')?.classList.contains('skipped'),
+      );
+      expect(looksSkipped).toEqual([false, false, false, true]);
     });
 
     it('shows each party’s stance with justification, source link and date', () => {

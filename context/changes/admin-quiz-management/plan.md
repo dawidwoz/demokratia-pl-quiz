@@ -523,15 +523,15 @@ A save of a 20-question quiz runs about one statement per question on one of the
 
 #### Automated
 
-- [x] 5.1 App and API tests pass: `npm test`
-- [x] 5.2 Specs cover each problem code, the disabled publish button, the two-step unpublish and the "only published quiz" warning
-- [x] 5.3 The preview requests only the admin endpoint and renders no weights or stances
+- [x] 5.1 App and API tests pass: `npm test` — 30f9057
+- [x] 5.2 Specs cover each problem code, the disabled publish button, the two-step unpublish and the "only published quiz" warning — 30f9057
+- [x] 5.3 The preview requests only the admin endpoint and renders no weights or stances — 30f9057
 
 #### Manual
 
-- [x] 5.4 On a local copy, unpublishing the current quiz hides it from the list and from its direct link, and publishing brings it back with the same result for the same answers
-- [x] 5.5 A new draft without stances shows readable reasons why it cannot be published
-- [x] 5.6 The preview reads correctly on desktop and mobile width
+- [x] 5.4 On a local copy, unpublishing the current quiz hides it from the list and from its direct link, and publishing brings it back with the same result for the same answers — 30f9057
+- [x] 5.5 A new draft without stances shows readable reasons why it cannot be published — 30f9057
+- [x] 5.6 The preview reads correctly on desktop and mobile width — 30f9057
 
 ### Phase 6: Texts and documentation
 

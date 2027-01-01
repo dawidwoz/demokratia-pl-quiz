@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import {
@@ -19,6 +19,9 @@ export class PrivacyPolicy {
   protected readonly contact = PRIVACY_CONTACT;
   protected readonly effectiveDate = EFFECTIVE_DATE;
   protected readonly version = TERMS_VERSION;
-  /** True once the owner approved the text; hides the "wersja robocza" banner. Overridable for tests. */
-  readonly reviewed = input(LEGAL_REVIEWED);
+  /**
+   * True once the owner approved the text; hides the "wersja robocza" banner. Tests may set it. Not an
+   * input: the router would overwrite it with undefined or with a value from the address.
+   */
+  readonly reviewed = signal(LEGAL_REVIEWED);
 }

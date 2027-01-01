@@ -1,13 +1,20 @@
-@if (loadFailed()) {
-  <p class="notice error" role="alert">
-    Nie udało się wczytać quizu.
-    <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+@if (notFound()) {
+  <p class="notice" role="alert" data-testid="not-found">
+    Nie ma takiego quizu.
     <a routerLink="/">Wróć do listy</a>
   </p>
+} @else if (loadFailed()) {
+  <p class="notice error" role="alert" data-testid="load-error">Nie udało się wczytać quizu.</p>
+  <div class="actions">
+    <button type="button" class="button" data-action="retry" (click)="load()">
+      Spróbuj ponownie
+    </button>
+    <a class="button" routerLink="/">Wróć do listy</a>
+  </div>
 } @else if (quiz(); as quiz) {
   @if (result(); as result) {
     <section class="result-layout" aria-labelledby="result-heading">
-      <h1 id="result-heading">Twój wynik</h1>
+      <h1 id="result-heading" tabindex="-1">Twój wynik</h1>
       @if (quiz.isSample) {
         <p class="notice">
           To quiz przykładowy: partie i ich stanowiska są zmyślone i służą tylko do sprawdzenia
@@ -145,9 +152,12 @@
       @if (quiz.isSample) {
         <p class="notice">Quiz przykładowy: dane są zmyślone.</p>
       }
-      <p class="meta" aria-live="polite">Pytanie {{ index() + 1 }} z {{ total() }}</p>
-      <app-route-line [value]="position()" animated />
-      <h1 id="question-heading">{{ question.text }}</h1>
+      <!-- The focus stays on the answer button, so the next question has to be announced. -->
+      <div aria-live="polite" aria-atomic="true">
+        <p class="meta">Pytanie {{ index() + 1 }} z {{ total() }}</p>
+        <app-route-line [value]="position()" animated />
+        <h1 id="question-heading" tabindex="-1">{{ question.text }}</h1>
+      </div>
       <p class="source">
         Źródło:
         @if (question.source.url) {
@@ -205,7 +215,7 @@
             [disabled]="!canSubmit() || submitting()"
             (click)="submit()"
           >
-            Pokaż wynik
+            {{ submitting() ? 'Liczenie wyniku…' : 'Pokaż wynik' }}
           </button>
         }
       </div>
@@ -227,5 +237,5 @@
     </p>
   }
 } @else {
-  <p>Ładowanie…</p>
+  <p class="loading" role="status">Ładowanie…</p>
 }

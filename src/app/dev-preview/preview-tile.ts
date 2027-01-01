@@ -28,6 +28,8 @@ import { Scenario } from './scenarios';
     <app-quiz-run id="1" />
   `,
   styleUrl: './preview-tile.scss',
+  // While it plays, a tile must not pull the focus and the scroll position of the whole page to itself.
+  host: { '[inert]': 'playing()' },
   providers: [
     PreviewBackend,
     { provide: QuizApi, useExisting: PreviewBackend },
@@ -41,13 +43,19 @@ export class PreviewTile implements OnInit {
   /** The selector that never became clickable, so a renamed button does not fail silently. */
   protected readonly stuckAt = signal<string | null>(null);
 
+  protected readonly playing = signal(true);
+
   private readonly backend = inject(PreviewBackend);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private destroyed = false;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => (this.destroyed = true));
-    afterNextRender(() => void this.play());
+    afterNextRender(async () => {
+      await this.play();
+      await new Promise((resolve) => setTimeout(resolve, 50)); // the last click still has to render
+      this.playing.set(false);
+    });
   }
 
   // Runs before the child QuizRun is created, so its first request already meets this scenario.

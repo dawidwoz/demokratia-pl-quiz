@@ -426,32 +426,32 @@ Brak zmian w bazie i API. Wycofanie to cofnięcie PR-a. Po cofnięciu PR 2 wpis 
 
 #### Automated
 
-- [x] 3.1 Testy komponentów pokrywają: granice trasy 0 i 100, trasę bez etykiety, kolejność i remis partii, brak danych, oba czasy zdania: `npm run test:app`
-- [x] 3.2 Test quizu potwierdza, że przy pytaniu 7 z 8 po pominięciu wcześniejszych trasa stoi na 87,5%: `npm run test:app`
-- [x] 3.3 Wszystkie testy przechodzą: `npm test`
-- [x] 3.4 Wyszukanie `dpowiedziałeś` w `src/app` nic nie znajduje, a `.bar` nie występuje w `quiz-run.scss` ani `saved-result.scss`
+- [x] 3.1 Testy komponentów pokrywają: granice trasy 0 i 100, trasę bez etykiety, kolejność i remis partii, brak danych, oba czasy zdania: `npm run test:app` — 155cd19
+- [x] 3.2 Test quizu potwierdza, że przy pytaniu 7 z 8 po pominięciu wcześniejszych trasa stoi na 87,5%: `npm run test:app` — 155cd19
+- [x] 3.3 Wszystkie testy przechodzą: `npm test` — 155cd19
+- [x] 3.4 Wyszukanie `dpowiedziałeś` w `src/app` nic nie znajduje, a `.bar` nie występuje w `quiz-run.scss` ani `saved-result.scss` — 155cd19
 
 #### Manual
 
-- [x] 3.5 Pytanie i wynik zgadzają się z kierunkiem „Szlak” w obu motywach przy 390px i na komputerze
-- [x] 3.6 Na komputerze wynik ma dwie kolumny, pytanie jedną, a przejście między nimi nie wygląda na błąd
-- [x] 3.7 Wynik po quizie i ten sam zapisany wynik mają identyczną listę partii
-- [x] 3.8 Żadna partia nie jest wyróżniona kolorem ani układem
+- [x] 3.5 Pytanie i wynik zgadzają się z kierunkiem „Szlak” w obu motywach przy 390px i na komputerze — 155cd19
+- [x] 3.6 Na komputerze wynik ma dwie kolumny, pytanie jedną, a przejście między nimi nie wygląda na błąd — 155cd19
+- [x] 3.7 Wynik po quizie i ten sam zapisany wynik mają identyczną listę partii — 155cd19
+- [x] 3.8 Żadna partia nie jest wyróżniona kolorem ani układem — 155cd19
 
 ### Phase 4: Stany i zasada
 
 #### Automated
 
-- [ ] 4.1 Testy quizu pokrywają: fokus po wyniku i po ponownym starcie, 404 bez przycisku ponowienia, niepoprawny identyfikator, błąd serwera z ponowieniem, napis w trakcie wysyłania: `npm run test:app`
-- [ ] 4.2 Wszystkie testy przechodzą: `npm test`
-- [ ] 4.3 Build produkcyjny przechodzi: `npm run build`
+- [x] 4.1 Testy quizu pokrywają: fokus po wyniku i po ponownym starcie, 404 bez przycisku ponowienia, niepoprawny identyfikator, błąd serwera z ponowieniem, napis w trakcie wysyłania: `npm run test:app`
+- [x] 4.2 Wszystkie testy przechodzą: `npm test`
+- [x] 4.3 Build produkcyjny przechodzi: `npm run build`
 
 #### Manual
 
 - [ ] 4.4 Macierz default, hover, focus-visible, disabled, error, empty, loading jest przejrzana na podglądzie w obu motywach, na komputerze i przy 390px; zrzuty są w opisie PR 1
-- [ ] 4.5 Cały quiz da się przejść samą klawiaturą, od startu do szczegółów wyniku
-- [ ] 4.6 Panel zapisu wyniku jest obejrzany w działającej aplikacji po zalogowaniu
-- [ ] 4.7 `/quiz/999` pokazuje „Nie ma takiego quizu.” z działającym linkiem
+- [x] 4.5 Cały quiz da się przejść samą klawiaturą, od startu do szczegółów wyniku
+- [x] 4.6 Panel zapisu wyniku jest obejrzany w działającej aplikacji po zalogowaniu
+- [x] 4.7 `/quiz/999` pokazuje „Nie ma takiego quizu.” z działającym linkiem
 
 ### Phase 5: Przełącznik i polityka
 

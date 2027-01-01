@@ -3,6 +3,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -48,6 +51,8 @@ export class QuizRun {
   private readonly api = inject(QuizApi);
   private readonly resultsApi = inject(ResultsApi);
   protected readonly auth = inject(AuthState);
+  private readonly injector = inject(Injector);
+  private readonly page = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private loading: Subscription | null = null;
   private submitting$: Subscription | null = null;
   private saving$: Subscription | null = null;
@@ -61,6 +66,8 @@ export class QuizRun {
 
   protected readonly quiz = signal<Quiz | null>(null);
   protected readonly loadFailed = signal(false);
+  /** No such quiz: a wrong address, so trying again would not help. */
+  protected readonly notFound = signal(false);
   protected readonly index = signal(0);
   protected readonly answers = signal<Record<number, Answer>>({});
   protected readonly result = signal<QuizResult | null>(null);
@@ -164,6 +171,7 @@ export class QuizRun {
     this.submitting$?.unsubscribe();
     this.quiz.set(null);
     this.loadFailed.set(false);
+    this.notFound.set(false);
     this.index.set(0);
     this.answers.set({});
     this.result.set(null);
@@ -173,12 +181,13 @@ export class QuizRun {
 
     const id = Number(this.id());
     if (!Number.isInteger(id) || id < 1) {
-      this.loadFailed.set(true);
+      this.notFound.set(true);
       return;
     }
     this.loading = this.api.getQuiz(id).subscribe({
       next: (quiz) => this.quiz.set(quiz),
-      error: () => this.loadFailed.set(true),
+      error: (error: unknown) =>
+        (readProblem(error).status === 404 ? this.notFound : this.loadFailed).set(true),
     });
   }
 
@@ -218,6 +227,7 @@ export class QuizRun {
       next: (result) => {
         this.result.set(result);
         this.submitting.set(false);
+        this.focus('#result-heading');
       },
       error: (error: unknown) => {
         this.submitting.set(false);
@@ -232,6 +242,7 @@ export class QuizRun {
     this.result.set(null);
     this.submitError.set(null);
     this.resetSave();
+    this.focus('#question-heading');
   }
 
   protected setConsent(event: Event): void {
@@ -300,6 +311,14 @@ export class QuizRun {
 
   private advance(): void {
     if (!this.isLast()) this.index.update((value) => value + 1);
+  }
+
+  /** The button just used is gone with its screen, so the focus moves to the new screen's heading. */
+  private focus(selector: string): void {
+    afterNextRender(
+      { read: () => this.page.querySelector<HTMLElement>(selector)?.focus() },
+      { injector: this.injector },
+    );
   }
 
   private describeSubmitError(error: unknown, minAnswered: number): string {

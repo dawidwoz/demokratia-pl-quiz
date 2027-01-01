@@ -117,11 +117,15 @@ Aplikacja liczy dla każdej partii ważoną zgodność między odpowiedziami uż
 
 **Wejścia.** Odpowiedzi użytkownika na pytania quizu (za / przeciw / wstrzymuję się; pytanie można pominąć); stanowiska partii wobec tych pytań wraz ze źródłem i uzasadnieniem; waga ważności każdego pytania (skala 1–3), ustalana przez admina przy tworzeniu pytania.
 
+**Waga pytania (S-05, 2027-01-01).** Domyślnie 2. Wagę 1 lub 3 admin wybiera tylko ze względu na skutki dla obywateli, nigdy ze względu na stanowiska partii. Panel przypomina o tym przy wyborze wagi.
+
 **Stanowisko partii.** Dla pytań opartych na głosowaniach Sejmu stanowiskiem klubu jest większość klubu; gdy większość wstrzymała się, wstrzymanie jest osobnym stanowiskiem; przy podziale klubu po równo (np. 50/50) klub nie ma stanowiska i pytanie nie liczy się dla tej partii. Dla pytań opartych na deklaracjach stanowisko pochodzi z deklaracji. W obu przypadkach użytkownik widzi uzasadnienie.
 
 **Wynik.** Zgodność z każdą partią z quizu: suma wag pytań ze zgodną odpowiedzią podzielona przez sumę wag pytań, na które użytkownik odpowiedział i dla których partia ma stanowisko. Zgodność pełna = ta sama odpowiedź (za / przeciw / wstrzymuję się); rozbieżność za↔wstrzymuję się liczy się jako 0,25 pełnej zgodności; za↔przeciw = 0. Pominięte pytania nie biorą udziału w wyniku. Jeśli użytkownik pominął więcej niż połowę pytań, wynik nie jest pokazywany (brak wyniku).
 
 **Doprecyzowania (S-01, 2026-11-11).** Odpowiedź „wstrzymuję się” liczy się jako odpowiedź (nie jako pominięcie); wynik wymaga co najmniej połowy odpowiedzi (dla 8 pytań: 4, dla 9: 5). Rozbieżność przeciw↔wstrzymuję się liczy się, symetrycznie do za↔wstrzymuję się, jako 0,25 pełnej zgodności. Partia, która nie ma stanowiska w żadnym z pytań, na które użytkownik odpowiedział, nie dostaje liczby: pokazujemy „brak danych”, a nie 0%. Wynik pokazujemy jako zaokrąglony do całości procent (połowa w górę) wraz z liczbą pytań, na której się opiera („na podstawie k z M pytań”, gdzie M to liczba pytań, na które użytkownik odpowiedział, a k to liczba z nich, w których partia ma stanowisko), co częściowo odpowiada na pytanie otwarte 7.
+
+**Publikacja quizu (S-05, 2027-01-01).** Nowy quiz jest wersją roboczą, niewidoczną dla użytkowników, dopóki admin go nie opublikuje. Opublikować można quiz, który ma co najmniej 8 pytań i 2 partie, każde pytanie ma stanowisko co najmniej jednej partii z quizu, a każda partia ma stanowisko w co najmniej jednym pytaniu. W opublikowanym quizie można zmieniać treść, źródła, wagi i kolejność pytań; dodanie lub usunięcie pytania i zmiana partii wymagają wycofania z publikacji. Quizu nie można usunąć, można go tylko wycofać.
 
 ## Access Control
 
@@ -130,9 +134,9 @@ Dwie role: **użytkownik** i **admin**.
 - Quiz jest dostępny **bez konta** (anonimowo).
 - **Konto jest potrzebne**, aby: zapisywać swoje wyniki, eksportować wyniki do obrazów oraz (opcjonalnie) porównywać się z innymi.
 - **Admin** zarządza pytaniami i stanowiskami partii ze wskazaniem źródła.
-- Rolę admina nadają inni administratorzy (decyzja użytkownika 2026-11-03).
+- Rolę admina, także pierwszemu adminowi, nadaje i odbiera tylko skrypt `api/scripts/set-admin.js`, uruchamiany na produkcji ręcznym workflow GitHub „Set admin role” (S-05, 2027-01-01). Panel nie zarządza rolami. Może to zrobić każdy, kto ma prawo uruchamiać workflow w repozytorium; zastępuje to w MVP zasadę „rolę nadają inni administratorzy” z 2026-11-03.
 - Rejestracja i logowanie (decyzja 2026-11-22, zmiana `account-registration-login`): adres e-mail i hasło, adres potwierdzany linkiem z wiadomości, reset hasła linkiem, sesja w ciasteczku HttpOnly.
-- Niepodane (patrz Open Questions): sposób utworzenia pierwszego admina, zasady prywatności porównań z innymi.
+- Niepodane (patrz Open Questions): zasady prywatności porównań z innymi.
 
 ## Non-Goals
 
@@ -146,9 +150,9 @@ Dwie role: **użytkownik** i **admin**.
 1. **Jakie są kryteria weryfikacji stanowisk partii z deklaracji (FR-010)?** — Niepodane; ryzyko subiektywności interpretacji deklaracji. Owner: user.
 2. **Jakie są kryteria doboru pytań i partii do quizu?** — Niepodane w danych wejściowych. Owner: user.
 3. **Jaki jest stan testów, dokumentacji i repozytoriów demokratia.pl?** — Zamknięte 2026-11-03 jako nieistotne: projekt jest całkowicie niezależny od demokratia.pl (współdzieli tylko domenę wdrożenia). Konta z FR-001 to nowa praca, nie reuse. Owner: user.
-4. **Jak użytkownik zakłada konto / loguje się i jak nadawana jest rola admina?** — Częściowo rozstrzygnięte: rolę admina nadają inni administratorzy (2026-11-03); rejestracja i logowanie to adres e-mail i hasło z potwierdzeniem adresu i resetem hasła (2026-11-22). Otwarte pozostaje tylko utworzenie pierwszego admina (bootstrap). Owner: user.
+4. **Jak użytkownik zakłada konto / loguje się i jak nadawana jest rola admina?** — Rozstrzygnięte: rejestracja i logowanie to adres e-mail i hasło z potwierdzeniem adresu i resetem hasła (2026-11-22); rolę admina, także pierwszemu adminowi, nadaje skrypt uruchamiany z GitHub Actions (2027-01-01, zob. Access Control). Owner: user.
 5. **Jakie są zasady prywatności porównań z innymi (FR-007): kto i co widzi, czy wyniki są domyślnie prywatne?** — Niepodane; przy ~20 uczestnikach statystyki mają bardzo małą próbę (przy 100× tej skali zmieniłyby się tylko statystyki porównawcze, nie reguła domenowa). Owner: user.
-6. **Czy wagi ważności pytań (ustalane przez admina) wpływają na FR-007 (porównanie) i na neutralność wobec partii?** — Niepodane. Owner: user.
+6. **Czy wagi ważności pytań (ustalane przez admina) wpływają na FR-007 (porównanie) i na neutralność wobec partii?** — Neutralność rozstrzygnięta 2027-01-01: waga domyślnie 2, a 1 lub 3 tylko ze względu na skutki dla obywateli, nigdy ze względu na stanowiska partii (zob. Business Logic). Wpływ wag na FR-007 pozostaje otwarty. Owner: user.
 7. **Jak prezentować wynik zgodności, by nie sugerować fałszywej precyzji (FR-003)?** — Z rundy Sokratesa; nierozstrzygnięte. Owner: user.
 8. **Jak weryfikować zapisany wynik po zmianie stanowisk partii (FR-005 bez FR-006)?** — Rozstrzygnięte 2026-11-29 (zmiana `save-quiz-result`): zapisany wynik to migawka zgodności z partiami z chwili zapisu (procent i liczba pytań dla każdej partii oraz nazwa quizu). Nie przeliczamy go ani nie weryfikujemy po zmianie stanowisk, o czym strona zapisanego wyniku informuje; odpowiedzi nie są zapisywane. Owner: user.
 9. **Jaki jest docelowy ruch (`target_scale.qps`) i wolumen danych (`target_scale.data_volume`)?** — Niepodane; znana tylko liczba użytkowników (min 5, średnio 20, max 50). Owner: user.

@@ -32,7 +32,7 @@ Missing variables are reported by name only, never by value.
 | Method and path                     | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/health`, `/api/health/db` | liveness; database connectivity                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `GET /api/quizzes`                  | list of quizzes (`id`, `title`, `description`, `isSample`, `questionCount`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `GET /api/quizzes`                  | list of published quizzes (`id`, `title`, `description`, `isSample`, `questionCount`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `GET /api/quizzes/:id`              | questions with their source, parties and `minAnswered`; no weights or party stances                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `POST /api/quizzes/:id/result`      | body `{"answers":[{"questionId":1,"answer":"za"}]}` (`za`, `przeciw`, `wstrzymuje`; skipped questions are omitted); returns `answered`, `total`, agreement per party (`parties`) and, for every question of the quiz (skipped ones too), `questions: [{id, positions: [{partyId, stance, justification, source: {label, url, date}}]}]`: each party's stance, in quiz order and party-id order, never score order. A party without a stance is absent from `positions`; `justification` and `source.url` can be `null`. Stances appear only here, after answering. 400 `invalid_request`, 413 `payload_too_large`, 422 `insufficient_answers` (fewer than half answered), 503 with a short code |
 
@@ -40,16 +40,16 @@ Answers are scored statelessly: they are never written to the database or logged
 
 ## Accounts (`/api/auth/*`)
 
-Optional accounts: register with email and password, verify the address by mail, log in, log out, reset a forgotten password. The quiz endpoints above never use accounts or sessions; only `/api/auth/*` and `/api/results` (below) do. All responses are `Cache-Control: no-store`; all request bodies are JSON (`Content-Type: application/json`, at most 16 KiB).
+Optional accounts: register with email and password, verify the address by mail, log in, log out, reset a forgotten password. The quiz endpoints above never use accounts or sessions; only `/api/auth/*`, `/api/results` and `/api/admin/*` (below) do. All responses are `Cache-Control: no-store`; all request bodies are JSON (`Content-Type: application/json`, at most 16 KiB).
 
 | Method and path                      | Body                                  | Result                                                                                                                                                                                                                                   |
 | ------------------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /api/auth/register`            | `{email, password, acceptTerms:true}` | always `202 {"status":"ok"}` for a well-formed request (new, existing and pending emails look the same; the mail differs). 422 `invalid_email`, `terms_required`, `invalid_password` (+ `reason`: `too_short`, `too_long`, `too_common`) |
 | `POST /api/auth/verify-email`        | `{token}`                             | `200`, or `400 invalid_token` (single use, 24 h)                                                                                                                                                                                         |
 | `POST /api/auth/resend-verification` | `{email}`                             | always `202` for a well-formed request                                                                                                                                                                                                   |
-| `POST /api/auth/login`               | `{email, password}`                   | `200 {"user":{id,email}}` + session cookie; `401 invalid_credentials` (unknown email and wrong password are identical); `403 email_not_verified` (only after a correct password)                                                         |
+| `POST /api/auth/login`               | `{email, password}`                   | `200 {"user":{id,email,role}}` + session cookie; `401 invalid_credentials` (unknown email and wrong password are identical); `403 email_not_verified` (only after a correct password)                                                    |
 | `POST /api/auth/logout`              | `{}`                                  | `200`, session deleted, cookie cleared                                                                                                                                                                                                   |
-| `GET /api/auth/me`                   | -                                     | `200 {"user":{id,email}}` or `200 {"user":null}` (anonymous is not an error)                                                                                                                                                             |
+| `GET /api/auth/me`                   | -                                     | `200 {"user":{id,email,role}}` or `200 {"user":null}` (anonymous is not an error)                                                                                                                                                        |
 | `POST /api/auth/forgot-password`     | `{email}`                             | always `202`; a reset mail goes only to verified accounts                                                                                                                                                                                |
 | `POST /api/auth/reset-password`      | `{token, password}`                   | `200` (all sessions of the user are ended), `400 invalid_token` (single use, 1 h), `422 invalid_password`                                                                                                                                |
 
@@ -82,7 +82,37 @@ A logged-in user can save a quiz result, list their saved results, open one and 
 - **Limits** (in memory, reset by a restart): 30 saves per user per hour. Tunables: `results-config.js`.
 - **Privacy:** nothing logs an answer, an email or a body; errors log a short code only (`results request failed: ECONNREFUSED`).
 
-Quiz content is generated, not hand-written: `migrations/0008_seed_real_quiz.sql` is built from `content/quizzes/sejm-x-kadencja.json` (format, validator and commands: `content/README.md`). It deletes the fictional sample quiz seeded by `migrations/0007_seed_sample_quiz.sql` (`is_sample = 1`) and inserts the real one. Never edit an applied migration: correct the JSON and generate a new migration.
+## Admin panel (`/api/admin/*`)
+
+For accounts with the role `admin`, which is read on every request, so revoking it works at once. All responses are `Cache-Control: no-store`; bodies are JSON (at most 512 KiB).
+
+| Method and path                                        | Body                                             | Result                                                                                             |
+| ------------------------------------------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `GET /api/admin/quizzes`                               | -                                                | `200 {"quizzes": [{id, title, published, questionCount, partyCount, updatedAt}]}`, drafts included |
+| `GET /api/admin/parties`                               | -                                                | `200 {"parties": [{id, name}]}`                                                                    |
+| `GET /api/admin/quizzes/:id`                           | -                                                | `200 {"quiz": AdminQuiz}` or `404`                                                                 |
+| `POST /api/admin/quizzes`                              | `{title, description, partyIds, questions}`      | `201 {"quiz": AdminQuiz}`, a draft                                                                 |
+| `POST /api/admin/quizzes/:id`                          | the same plus `version` and `removedQuestionIds` | `200 {"quiz": AdminQuiz}`; saves the whole quiz or nothing                                         |
+| `POST /api/admin/quizzes/:id/publish` and `/unpublish` | `{version}`                                      | `200 {"quiz": AdminQuiz}`                                                                          |
+
+A question is `{id (null = new), text, weight, source: {label, url, date}}`; array order is quiz order. `AdminQuiz` adds `id`, `published`, `version`, `updatedAt`, `stanceCount` per question and `problems` (why it cannot be published).
+
+Errors: `401 unauthenticated`, `403 forbidden` (no role) or `csrf_rejected`, `409 account_changed` (POST must carry `X-Quiz-User`, as for `/api/results`), `409 quiz_changed` (`version` is not the current one), `422 invalid_quiz` with `errors: [{path, reason}]`, `422 quiz_published`, `422 not_publishable` with `problems`, `400 invalid_request`, `413 payload_too_large`, `429 rate_limited` (120 writes per user per hour), `503 unavailable`.
+
+- **Publication rule** (`quiz-rules.js`): at least 8 questions and 2 parties, each question has a stance of at least one party of the quiz, and each party has a stance on at least one question. In a published quiz the questions and parties are fixed; text, sources, weights and order can change. A draft is `404` on every public endpoint.
+- **Saving keeps stances.** Questions are updated by id. Only questions named in `removedQuestionIds` are deleted, together with their stances; a stored question that is neither sent nor named makes the save fail.
+- **Not possible here:** deleting a quiz, adding parties or stances (roadmap S-06), managing roles.
+
+### Granting the admin role
+
+Only `scripts/set-admin.js` changes a role. It takes the numeric account id, never an email; the person finds it at `/api/auth/me` when logged in. It refuses an account without a verified email and refuses to revoke the last admin.
+
+- **Production:** run the GitHub workflow "Set admin role (manual)" (`.github/workflows/set-admin.yml`) with `grant` or `revoke` and the id. Anyone who may run workflows in this repository can use it, and its log is public. Before granting the role, have the person reset their password at `/zapomniane-haslo`.
+- **Locally:** `node scripts/set-admin.js grant <user-id>`, with `DB_*` set and the migrations applied.
+
+## Quiz content
+
+Once a quiz is live, the database is the source of truth and corrections are made in the admin panel. The JSON generator is for new quizzes only: `migrations/0008_seed_real_quiz.sql` is built from `content/quizzes/sejm-x-kadencja.json` (format, validator and commands: `content/README.md`). It deletes the fictional sample quiz seeded by `migrations/0007_seed_sample_quiz.sql` (`is_sample = 1`) and inserts the real one. Never edit an applied migration, and never generate a second one for a quiz that is already in the database: its ids are taken, so it would fail.
 
 ## Running locally
 
@@ -116,14 +146,10 @@ npm test             # node --test: runs every file in api/test/
 
 Tests use the Node.js built-in runner (`node:test` with `node:assert/strict`), so there are no test dependencies to install. They need no database and no `DB_*` variables. From the repository root, `npm run test:api` runs the same thing and `npm test` runs it after the app tests.
 
-Two test files are opt-in because they run real SQL: `test/auth-store.db.test.js` (accounts and sessions) and `test/results-store.db.test.js` (saved results). They are skipped unless `AUTH_DB_TEST=1`, and they refuse to run unless `DB_NAME` contains `test` or `scratch` (they apply the migrations and delete every user). Both delete every user, so run them one at a time. In PowerShell, with `DB_*` pointing at a scratch database:
+The `test/*.db.test.js` files are opt-in because they run real SQL. They are skipped unless `AUTH_DB_TEST=1`, and they refuse to run unless `DB_NAME` contains `test` or `scratch`, because they apply the migrations and delete every user. `npm run test:db` runs them one file at a time; CI runs them on MariaDB for every pull request. In PowerShell, with `DB_*` pointing at a scratch database:
 
 ```powershell
-$env:AUTH_DB_TEST = "1"; node --test test/auth-store.db.test.js
-```
-
-```powershell
-$env:AUTH_DB_TEST = "1"; node --test test/results-store.db.test.js
+$env:AUTH_DB_TEST = "1"; npm run test:db
 ```
 
 ## Migrations
@@ -135,4 +161,6 @@ $env:AUTH_DB_TEST = "1"; node --test test/results-store.db.test.js
 - Make DDL repeatable (`CREATE TABLE IF NOT EXISTS`, MariaDB's `ADD COLUMN IF NOT EXISTS`): a run cut off before its file is recorded executes that file again.
 - The deploy applies migrations before it copies the new code.
 - Migrations must be backward-compatible: the previous app version may still be running against the new schema during a deploy.
+- **Rolling back past the admin panel shows drafts.** Code from before migrations 0013 to 0015 ignores `published`, so drafts with questions become public. Look for such drafts in the panel before a rollback that far.
+- **The deploy's smoke check expects at least one published quiz.** With the only quiz unpublished it fails, although the deploy itself is already finished.
 - Never commit the DB password or any other secret; set `DB_*` through the environment only.

@@ -22,12 +22,12 @@ describe('Terms', () => {
   });
 
   it('shows the draft banner while the texts are not reviewed, and hides it once they are', () => {
-    fixture.componentRef.setInput('reviewed', false);
+    fixture.componentInstance.reviewed.set(false);
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="draft-banner"]')?.textContent).toContain(
       'Wersja robocza',
     );
-    fixture.componentRef.setInput('reviewed', true);
+    fixture.componentInstance.reviewed.set(true);
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="draft-banner"]')).toBeNull();
   });

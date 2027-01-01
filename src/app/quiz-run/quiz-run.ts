@@ -26,6 +26,8 @@ import {
 } from '../quiz.models';
 import { ResultsApi } from '../results-api';
 import { ACCOUNT_CHANGED, SESSION_EXPIRED, saveMessage } from '../results-messages';
+import { PartyResults } from '../ui/party-results/party-results';
+import { RouteLine } from '../ui/route-line/route-line';
 
 /**
  * Runs one quiz: one question per screen, then the result as another state of this component.
@@ -38,7 +40,7 @@ import { ACCOUNT_CHANGED, SESSION_EXPIRED, saveMessage } from '../results-messag
  */
 @Component({
   selector: 'app-quiz-run',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, PartyResults, RouteLine, RouterLink],
   templateUrl: './quiz-run.html',
   styleUrl: './quiz-run.scss',
 })
@@ -79,6 +81,8 @@ export class QuizRun {
 
   protected readonly question = computed(() => this.quiz()?.questions[this.index()] ?? null);
   protected readonly total = computed(() => this.quiz()?.questions.length ?? 0);
+  /** Place in the quiz in percent. It counts screens, not answers, like the text above the line. */
+  protected readonly position = computed(() => ((this.index() + 1) / this.total()) * 100);
   protected readonly isLast = computed(() => this.index() >= this.total() - 1);
   protected readonly answeredCount = computed(() => Object.keys(this.answers()).length);
   protected readonly canSubmit = computed(() => {

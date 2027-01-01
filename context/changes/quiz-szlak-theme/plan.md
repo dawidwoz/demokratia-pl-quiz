@@ -412,31 +412,31 @@ Brak zmian w bazie i API. Wycofanie to cofnięcie PR-a. Po cofnięciu PR 2 wpis 
 
 #### Automated
 
-- [x] 2.1 Strażnik przechodzi razem z kontrolą kontrastu obu motywów: `npm run test:ui`
-- [x] 2.2 Wszystkie testy przechodzą: `npm test`
-- [x] 2.3 Build produkcyjny przechodzi, a wynikowy CSS zawiera `light-dark(`: `npm run build`
+- [x] 2.1 Strażnik przechodzi razem z kontrolą kontrastu obu motywów: `npm run test:ui` — d650410
+- [x] 2.2 Wszystkie testy przechodzą: `npm test` — d650410
+- [x] 2.3 Build produkcyjny przechodzi, a wynikowy CSS zawiera `light-dark(`: `npm run build` — d650410
 
 #### Manual
 
-- [x] 2.4 Podgląd stanów jest czytelny w obu motywach; pola wyboru i paski przewijania są ciemne w ciemnym
-- [x] 2.5 Lista quizów, logowanie, rejestracja, „Moje wyniki” i panel admina wyglądają poprawnie w obu motywach, na komputerze i telefonie
-- [x] 2.6 Fokus widać na każdym przycisku, polu i linku przy przechodzeniu klawiszem Tab
+- [x] 2.4 Podgląd stanów jest czytelny w obu motywach; pola wyboru i paski przewijania są ciemne w ciemnym — d650410
+- [x] 2.5 Lista quizów, logowanie, rejestracja, „Moje wyniki” i panel admina wyglądają poprawnie w obu motywach, na komputerze i telefonie — d650410
+- [x] 2.6 Fokus widać na każdym przycisku, polu i linku przy przechodzeniu klawiszem Tab — d650410
 
 ### Phase 3: Komponenty i widok
 
 #### Automated
 
-- [ ] 3.1 Testy komponentów pokrywają: granice trasy 0 i 100, trasę bez etykiety, kolejność i remis partii, brak danych, oba czasy zdania: `npm run test:app`
-- [ ] 3.2 Test quizu potwierdza, że przy pytaniu 7 z 8 po pominięciu wcześniejszych trasa stoi na 87,5%: `npm run test:app`
-- [ ] 3.3 Wszystkie testy przechodzą: `npm test`
-- [ ] 3.4 Wyszukanie `dpowiedziałeś` w `src/app` nic nie znajduje, a `.bar` nie występuje w `quiz-run.scss` ani `saved-result.scss`
+- [x] 3.1 Testy komponentów pokrywają: granice trasy 0 i 100, trasę bez etykiety, kolejność i remis partii, brak danych, oba czasy zdania: `npm run test:app`
+- [x] 3.2 Test quizu potwierdza, że przy pytaniu 7 z 8 po pominięciu wcześniejszych trasa stoi na 87,5%: `npm run test:app`
+- [x] 3.3 Wszystkie testy przechodzą: `npm test`
+- [x] 3.4 Wyszukanie `dpowiedziałeś` w `src/app` nic nie znajduje, a `.bar` nie występuje w `quiz-run.scss` ani `saved-result.scss`
 
 #### Manual
 
-- [ ] 3.5 Pytanie i wynik zgadzają się z kierunkiem „Szlak” w obu motywach przy 390px i na komputerze
-- [ ] 3.6 Na komputerze wynik ma dwie kolumny, pytanie jedną, a przejście między nimi nie wygląda na błąd
-- [ ] 3.7 Wynik po quizie i ten sam zapisany wynik mają identyczną listę partii
-- [ ] 3.8 Żadna partia nie jest wyróżniona kolorem ani układem
+- [x] 3.5 Pytanie i wynik zgadzają się z kierunkiem „Szlak” w obu motywach przy 390px i na komputerze
+- [x] 3.6 Na komputerze wynik ma dwie kolumny, pytanie jedną, a przejście między nimi nie wygląda na błąd
+- [x] 3.7 Wynik po quizie i ten sam zapisany wynik mają identyczną listę partii
+- [x] 3.8 Żadna partia nie jest wyróżniona kolorem ani układem
 
 ### Phase 4: Stany i zasada
 

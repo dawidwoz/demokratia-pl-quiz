@@ -8,6 +8,7 @@ import { AuthState } from '../auth/auth-state';
 import { SavedResult } from '../quiz.models';
 import { ResultsApi } from '../results-api';
 import { LOGIN_REQUIRED, NOT_DELETED } from '../results-messages';
+import { PartyResults } from '../ui/party-results/party-results';
 
 type State = 'loading' | 'ready' | 'unauthenticated' | 'not-found' | 'error';
 
@@ -19,7 +20,7 @@ type State = 'loading' | 'ready' | 'unauthenticated' | 'not-found' | 'error';
  */
 @Component({
   selector: 'app-saved-result',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, PartyResults, RouterLink],
   templateUrl: './saved-result.html',
   styleUrl: './saved-result.scss',
 })

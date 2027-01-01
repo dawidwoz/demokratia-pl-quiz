@@ -139,6 +139,20 @@ describe('QuizRun', () => {
     expect(submitButton()?.disabled).toBe(true);
   });
 
+  it('puts the point at the place in the quiz, whatever was answered or skipped', () => {
+    const at = () => {
+      const line = el.querySelector<HTMLElement>('app-route-line');
+      return Number(line?.style.getPropertyValue('--at'));
+    };
+    expect(at()).toBe(1 / 8);
+    answer('za');
+    for (let i = 0; i < 5; i++) skip();
+    expect(el.textContent).toContain('Pytanie 7 z 8');
+    expect(at()).toBe(0.875);
+    click('[data-action="back"]');
+    expect(at()).toBe(0.75);
+  });
+
   it('posts only the answered questions and renders the result', () => {
     answerThreeSkipRest();
     click('[data-action="back"]');
@@ -161,6 +175,7 @@ describe('QuizRun', () => {
     // The denominator is the number of questions the user answered (4), not the quiz total (8).
     expect(el.textContent).toContain('na podstawie 4 z 4 pytań');
     expect(el.textContent).toContain('brak danych');
+    expect(el.querySelector('.lead')?.textContent).toContain('Twoje odpowiedzi: 4 z 8 pytań');
   });
 
   describe('result details ("Dlaczego taki wynik")', () => {

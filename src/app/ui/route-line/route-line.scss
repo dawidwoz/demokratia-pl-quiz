@@ -1,0 +1,69 @@
+:host {
+  // The point's centre travels from half its width to half its width before the end.
+  --point: var(--space-4);
+  --centre: calc(var(--point) / 2 + (100% - var(--point)) * var(--at));
+
+  position: relative;
+  display: block;
+  height: var(--point);
+}
+
+// The whole route, with a stop at its end.
+:host::before,
+:host::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  transform: translateY(-50%);
+}
+
+:host::before {
+  inset-inline: 0;
+  height: 4px;
+}
+
+:host::after {
+  right: 0;
+  width: var(--space-2);
+  height: var(--space-2);
+}
+
+.travelled,
+.point {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+}
+
+.travelled {
+  left: 0;
+  width: var(--centre);
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transform: translateY(-50%);
+}
+
+.point {
+  left: var(--centre);
+  width: var(--point);
+  height: var(--point);
+  border: 4px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host(.animated) {
+    .travelled {
+      transition: width 0.2s ease-out;
+    }
+
+    .point {
+      transition: left 0.2s ease-out;
+    }
+  }
+}

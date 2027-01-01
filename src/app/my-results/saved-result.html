@@ -30,43 +30,14 @@
       @if (result(); as result) {
         <h1 id="saved-result-heading">{{ result.quizTitle }}</h1>
         <p class="lead">
-          Wynik zapisany {{ result.savedAt | date: 'dd.MM.yyyy, HH:mm' }}. Odpowiedziałeś na
+          Wynik zapisany {{ result.savedAt | date: 'dd.MM.yyyy, HH:mm' }}. Twoje odpowiedzi:
           {{ result.answered }} z {{ result.total }} pytań.
         </p>
         <p class="meta" data-testid="snapshot-note">
           Zapisany wynik zawiera tylko zgodność z partiami z chwili zapisu. Twoich odpowiedzi nie
           przechowujemy, a treść quizu mogła się od tego czasu zmienić.
         </p>
-        <ol class="results">
-          @for (party of result.parties; track party.id) {
-            <li class="card" data-testid="party">
-              <div class="row">
-                <strong>{{ party.name }}</strong>
-                @if (party.percent === null) {
-                  <span class="value muted">brak danych</span>
-                } @else {
-                  <span class="value">{{ party.percent }}%</span>
-                }
-              </div>
-              @if (party.percent !== null) {
-                <div
-                  class="bar"
-                  role="img"
-                  [attr.aria-label]="party.name + ': ' + party.percent + '% zgodności'"
-                >
-                  <span [style.width.%]="party.percent"></span>
-                </div>
-              }
-              <p class="meta">
-                @if (party.counted === 0) {
-                  Partia nie miała stanowiska w żadnym z pytań, na które odpowiedziałeś.
-                } @else {
-                  na podstawie {{ party.counted }} z {{ result.answered }} pytań
-                }
-              </p>
-            </li>
-          }
-        </ol>
+        <app-party-results [parties]="result.parties" [answered]="result.answered" [saved]="true" />
         @if (error(); as message) {
           <p class="notice error" role="alert" data-testid="delete-error">{{ message }}</p>
         }

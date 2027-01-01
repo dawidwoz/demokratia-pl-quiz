@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+ol {
+  margin: 0;
+  padding-block: 0;
+  list-style: none;
+}
+
+li {
+  padding: var(--space-4) 0;
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin-bottom: var(--space-1);
+
+  strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.value {
+  flex: none;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.meta {
+  margin-bottom: 0;
+}

@@ -537,10 +537,10 @@ A save of a 20-question quiz runs about one statement per question on one of the
 
 #### Automated
 
-- [x] 6.1 App and API tests pass: `npm test`
-- [x] 6.2 The deploy guard fails while `LEGAL_REVIEWED` is `false`: `node scripts/check-go-live.mjs`
+- [x] 6.1 App and API tests pass: `npm test` — 65896d1
+- [x] 6.2 The deploy guard fails while `LEGAL_REVIEWED` is `false`: `node scripts/check-go-live.mjs` — 65896d1
 
 #### Manual
 
-- [x] 6.3 The owner reads the privacy policy sentence and sets `LEGAL_REVIEWED` back to `true`
+- [x] 6.3 The owner reads the privacy policy sentence and sets `LEGAL_REVIEWED` back to `true` — 65896d1
 - [ ] 6.4 PR 2 is merged and deployed, and the admin makes one small edit in production and sees it on the public quiz

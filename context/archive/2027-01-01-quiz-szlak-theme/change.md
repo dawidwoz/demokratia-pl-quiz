@@ -1,10 +1,10 @@
 ---
 change_id: quiz-szlak-theme
 title: Motyw „Szlak” (jasny i ciemny) z przełącznikiem dla widoku quizu i wyniku
-status: implemented
+status: archived
 created: 2027-01-01
 updated: 2027-01-01
-archived_at: null
+archived_at: 2027-01-01T18:39:24Z
 ---
 
 ## Notes

@@ -99,6 +99,35 @@ test('a new quiz is a draft that no reader returns until it is published', { ski
   }
 });
 
+// As after a deploy whose connection dropped between a schema change and its schema_migrations row.
+test(
+  'the role and publishing migrations can run again without changing data',
+  { skip },
+  async () => {
+    const names = [
+      '0013_add_user_role.sql',
+      '0014_add_quiz_publishing.sql',
+      '0015_quizzes_draft_by_default.sql',
+    ];
+    const draft = await newQuiz();
+    try {
+      await db.write('DELETE FROM schema_migrations WHERE name IN (?)', [names]);
+      assert.deepEqual(await migrate({ log: () => {}, warn: () => {} }), names);
+      const listed = await listedIds();
+      assert.ok(listed.includes(SEEDED_QUIZ));
+      assert.ok(!listed.includes(draft), 'a draft stays a draft');
+      const later = await newQuiz();
+      try {
+        assert.ok(!(await listedIds()).includes(later), 'new quizzes are still drafts');
+      } finally {
+        await deleteQuiz(later);
+      }
+    } finally {
+      await deleteQuiz(draft);
+    }
+  },
+);
+
 test('a new account is an ordinary user', { skip }, async () => {
   const [[column]] = await db.query(
     'SELECT COLUMN_DEFAULT AS value FROM information_schema.COLUMNS ' +

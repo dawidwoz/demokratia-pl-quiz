@@ -132,5 +132,7 @@ $env:AUTH_DB_TEST = "1"; node --test test/results-store.db.test.js
 - To add one: take the next number (for example `0008_create_something.sql`) and put exactly one DDL statement in it. MySQL DDL commits implicitly and the runner cannot roll it back, so a file with several statements can fail half-applied.
 - Seed files contain data statements only (plain `INSERT`s inside one transaction, so an error aborts the file and closing the connection rolls it back), so several statements per file are fine there; DDL files keep exactly one.
 - A file is recorded only after it runs successfully. The first failure stops the run with a non-zero exit code and later files are not attempted.
+- Make DDL repeatable (`CREATE TABLE IF NOT EXISTS`, MariaDB's `ADD COLUMN IF NOT EXISTS`): a run cut off before its file is recorded executes that file again.
+- The deploy applies migrations before it copies the new code.
 - Migrations must be backward-compatible: the previous app version may still be running against the new schema during a deploy.
 - Never commit the DB password or any other secret; set `DB_*` through the environment only.

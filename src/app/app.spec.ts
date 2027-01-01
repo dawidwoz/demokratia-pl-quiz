@@ -65,6 +65,17 @@ describe('App', () => {
     expect(links).toEqual([['/moje-wyniki', 'Moje wyniki']]);
   });
 
+  it('offers the admin panel to an admin only', () => {
+    const link = () => el.querySelector('[data-testid="admin-link"]');
+    auth.user.set({ id: 3, email: 'jan@example.com', role: 'user' });
+    auth.ready.set(true);
+    fixture.detectChanges();
+    expect(link()).toBeNull();
+    auth.user.set({ id: 3, email: 'jan@example.com', role: 'admin' });
+    fixture.detectChanges();
+    expect(link()?.getAttribute('href')).toBe('/admin/quizy');
+  });
+
   it('does not offer "Moje wyniki" to an anonymous visitor', () => {
     auth.ready.set(true);
     fixture.detectChanges();

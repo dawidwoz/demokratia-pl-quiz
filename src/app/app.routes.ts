@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import { unsavedChangesGuard } from './admin/unsaved-changes.guard';
 import { ForgotPassword } from './auth/forgot-password/forgot-password';
 import { Login } from './auth/login/login';
 import { Register } from './auth/register/register';
@@ -39,6 +40,25 @@ export const routes: Routes = [
     path: 'polityka-prywatnosci',
     component: PrivacyPolicy,
     title: 'Polityka Prywatności | Z kim mi po drodze',
+  },
+  // The admin panel is loaded on demand, so quiz takers never download it.
+  {
+    path: 'admin/quizy',
+    loadComponent: () =>
+      import('./admin/quiz-admin-list/quiz-admin-list').then((file) => file.QuizAdminList),
+    title: 'Quizy – panel admina | Z kim mi po drodze',
+  },
+  {
+    path: 'admin/quizy/nowy',
+    loadComponent: () => import('./admin/quiz-editor/quiz-editor').then((file) => file.QuizEditor),
+    canDeactivate: [unsavedChangesGuard],
+    title: 'Nowy quiz – panel admina | Z kim mi po drodze',
+  },
+  {
+    path: 'admin/quizy/:id',
+    loadComponent: () => import('./admin/quiz-editor/quiz-editor').then((file) => file.QuizEditor),
+    canDeactivate: [unsavedChangesGuard],
+    title: 'Edycja quizu – panel admina | Z kim mi po drodze',
   },
   { path: '**', redirectTo: '' },
 ];

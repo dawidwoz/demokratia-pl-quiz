@@ -399,72 +399,72 @@ Brak zmian w bazie i API. Wycofanie to cofnięcie PR-a. Po cofnięciu PR 2 wpis 
 
 #### Automated
 
-- [x] 1.1 Wszystkie testy przechodzą: `npm test` — f94cd57
-- [x] 1.2 Strażnik przechodzi na obecnym kodzie, a z dopisanym na próbę `color: #123456` kończy się błędem z plikiem i linią — f94cd57
-- [x] 1.3 Build produkcyjny przechodzi i nie zawiera podglądu: `npm run build`, potem wyszukanie `dev/podglad` w `dist/` nic nie znajduje — f94cd57
+- [x] 1.1 Wszystkie testy przechodzą: `npm test` — 5d53a1d
+- [x] 1.2 Strażnik przechodzi na obecnym kodzie, a z dopisanym na próbę `color: #123456` kończy się błędem z plikiem i linią — 5d53a1d
+- [x] 1.3 Build produkcyjny przechodzi i nie zawiera podglądu: `npm run build`, potem wyszukanie `dev/podglad` w `dist/` nic nie znajduje — 5d53a1d
 
 #### Manual
 
-- [x] 1.4 `http://localhost:4200/dev/podglad` pokazuje wszystkie wymienione kafelki bez uruchomionego API — f94cd57
-- [x] 1.5 Zrzuty stanu wyjściowego (komputer i telefon, jasny i ciemny) są zachowane do porównania w opisie PR — f94cd57
+- [x] 1.4 `http://localhost:4200/dev/podglad` pokazuje wszystkie wymienione kafelki bez uruchomionego API — 5d53a1d
+- [x] 1.5 Zrzuty stanu wyjściowego (komputer i telefon, jasny i ciemny) są zachowane do porównania w opisie PR — 5d53a1d
 
 ### Phase 2: Tokeny
 
 #### Automated
 
-- [x] 2.1 Strażnik przechodzi razem z kontrolą kontrastu obu motywów: `npm run test:ui` — d650410
-- [x] 2.2 Wszystkie testy przechodzą: `npm test` — d650410
-- [x] 2.3 Build produkcyjny przechodzi, a wynikowy CSS zawiera `light-dark(`: `npm run build` — d650410
+- [x] 2.1 Strażnik przechodzi razem z kontrolą kontrastu obu motywów: `npm run test:ui` — 5d53a1d
+- [x] 2.2 Wszystkie testy przechodzą: `npm test` — 5d53a1d
+- [x] 2.3 Build produkcyjny przechodzi, a wynikowy CSS zawiera `light-dark(`: `npm run build` — 5d53a1d
 
 #### Manual
 
-- [x] 2.4 Podgląd stanów jest czytelny w obu motywach; pola wyboru i paski przewijania są ciemne w ciemnym — d650410
-- [x] 2.5 Lista quizów, logowanie, rejestracja, „Moje wyniki” i panel admina wyglądają poprawnie w obu motywach, na komputerze i telefonie — d650410
-- [x] 2.6 Fokus widać na każdym przycisku, polu i linku przy przechodzeniu klawiszem Tab — d650410
+- [x] 2.4 Podgląd stanów jest czytelny w obu motywach; pola wyboru i paski przewijania są ciemne w ciemnym — 5d53a1d
+- [x] 2.5 Lista quizów, logowanie, rejestracja, „Moje wyniki” i panel admina wyglądają poprawnie w obu motywach, na komputerze i telefonie — 5d53a1d
+- [x] 2.6 Fokus widać na każdym przycisku, polu i linku przy przechodzeniu klawiszem Tab — 5d53a1d
 
 ### Phase 3: Komponenty i widok
 
 #### Automated
 
-- [x] 3.1 Testy komponentów pokrywają: granice trasy 0 i 100, trasę bez etykiety, kolejność i remis partii, brak danych, oba czasy zdania: `npm run test:app` — 155cd19
-- [x] 3.2 Test quizu potwierdza, że przy pytaniu 7 z 8 po pominięciu wcześniejszych trasa stoi na 87,5%: `npm run test:app` — 155cd19
-- [x] 3.3 Wszystkie testy przechodzą: `npm test` — 155cd19
-- [x] 3.4 Wyszukanie `dpowiedziałeś` w `src/app` nic nie znajduje, a `.bar` nie występuje w `quiz-run.scss` ani `saved-result.scss` — 155cd19
+- [x] 3.1 Testy komponentów pokrywają: granice trasy 0 i 100, trasę bez etykiety, kolejność i remis partii, brak danych, oba czasy zdania: `npm run test:app` — 5d53a1d
+- [x] 3.2 Test quizu potwierdza, że przy pytaniu 7 z 8 po pominięciu wcześniejszych trasa stoi na 87,5%: `npm run test:app` — 5d53a1d
+- [x] 3.3 Wszystkie testy przechodzą: `npm test` — 5d53a1d
+- [x] 3.4 Wyszukanie `dpowiedziałeś` w `src/app` nic nie znajduje, a `.bar` nie występuje w `quiz-run.scss` ani `saved-result.scss` — 5d53a1d
 
 #### Manual
 
-- [x] 3.5 Pytanie i wynik zgadzają się z kierunkiem „Szlak” w obu motywach przy 390px i na komputerze — 155cd19
-- [x] 3.6 Na komputerze wynik ma dwie kolumny, pytanie jedną, a przejście między nimi nie wygląda na błąd — 155cd19
-- [x] 3.7 Wynik po quizie i ten sam zapisany wynik mają identyczną listę partii — 155cd19
-- [x] 3.8 Żadna partia nie jest wyróżniona kolorem ani układem — 155cd19
+- [x] 3.5 Pytanie i wynik zgadzają się z kierunkiem „Szlak” w obu motywach przy 390px i na komputerze — 5d53a1d
+- [x] 3.6 Na komputerze wynik ma dwie kolumny, pytanie jedną, a przejście między nimi nie wygląda na błąd — 5d53a1d
+- [x] 3.7 Wynik po quizie i ten sam zapisany wynik mają identyczną listę partii — 5d53a1d
+- [x] 3.8 Żadna partia nie jest wyróżniona kolorem ani układem — 5d53a1d
 
 ### Phase 4: Stany i zasada
 
 #### Automated
 
-- [x] 4.1 Testy quizu pokrywają: fokus po wyniku i po ponownym starcie, 404 bez przycisku ponowienia, niepoprawny identyfikator, błąd serwera z ponowieniem, napis w trakcie wysyłania: `npm run test:app` — aaca5df
-- [x] 4.2 Wszystkie testy przechodzą: `npm test` — aaca5df
-- [x] 4.3 Build produkcyjny przechodzi: `npm run build` — aaca5df
+- [x] 4.1 Testy quizu pokrywają: fokus po wyniku i po ponownym starcie, 404 bez przycisku ponowienia, niepoprawny identyfikator, błąd serwera z ponowieniem, napis w trakcie wysyłania: `npm run test:app` — 5d53a1d
+- [x] 4.2 Wszystkie testy przechodzą: `npm test` — 5d53a1d
+- [x] 4.3 Build produkcyjny przechodzi: `npm run build` — 5d53a1d
 
 #### Manual
 
-- [x] 4.4 Macierz default, hover, focus-visible, disabled, error, empty, loading jest przejrzana na podglądzie w obu motywach, na komputerze i przy 390px; zrzuty są w opisie PR 1 — aaca5df
-- [x] 4.5 Cały quiz da się przejść samą klawiaturą, od startu do szczegółów wyniku — aaca5df
-- [x] 4.6 Panel zapisu wyniku jest obejrzany w działającej aplikacji po zalogowaniu — aaca5df
-- [x] 4.7 `/quiz/999` pokazuje „Nie ma takiego quizu.” z działającym linkiem — aaca5df
+- [x] 4.4 Macierz default, hover, focus-visible, disabled, error, empty, loading jest przejrzana na podglądzie w obu motywach, na komputerze i przy 390px; zrzuty są w opisie PR 1 — 5d53a1d
+- [x] 4.5 Cały quiz da się przejść samą klawiaturą, od startu do szczegółów wyniku — 5d53a1d
+- [x] 4.6 Panel zapisu wyniku jest obejrzany w działającej aplikacji po zalogowaniu — 5d53a1d
+- [x] 4.7 `/quiz/999` pokazuje „Nie ma takiego quizu.” z działającym linkiem — 5d53a1d
 
 ### Phase 5: Przełącznik i polityka
 
 #### Automated
 
-- [x] 5.1 Testy motywu pokrywają: cykl trzech ustawień, zapis tylko po kliknięciu, usunięcie wpisu przy „system”, nieznaną wartość, niedostępną pamięć: `npm run test:app` — 810cd15
-- [x] 5.2 Test potwierdza, że skrypt w `index.html` używa tego samego klucza co serwis i nie wywołuje `setItem`: `npm test` — 810cd15
-- [x] 5.3 Istniejące testy braku zapisów w quizie i na kontach przechodzą bez zmian: `npm run test:app` — 810cd15
-- [x] 5.4 Przed scaleniem przechodzi kontrola wdrożenia: `node scripts/check-go-live.mjs` — 810cd15
+- [x] 5.1 Testy motywu pokrywają: cykl trzech ustawień, zapis tylko po kliknięciu, usunięcie wpisu przy „system”, nieznaną wartość, niedostępną pamięć: `npm run test:app` — c4545e8
+- [x] 5.2 Test potwierdza, że skrypt w `index.html` używa tego samego klucza co serwis i nie wywołuje `setItem`: `npm test` — c4545e8
+- [x] 5.3 Istniejące testy braku zapisów w quizie i na kontach przechodzą bez zmian: `npm run test:app` — c4545e8
+- [x] 5.4 Przed scaleniem przechodzi kontrola wdrożenia: `node scripts/check-go-live.mjs` — c4545e8
 
 #### Manual
 
-- [x] 5.5 Wybrany motyw przetrwa odświeżenie i nie miga przy starcie, także gdy system ma przeciwny — 810cd15
-- [x] 5.6 Powrót do „system” usuwa wpis z pamięci przeglądarki, a strona znów idzie za systemem — 810cd15
-- [x] 5.7 Nagłówek jest czytelny przy 390px dla osoby niezalogowanej, zalogowanej i admina — 810cd15
-- [x] 5.8 Właściciel przeczytał i zatwierdził nowy punkt 6 polityki — 810cd15
+- [x] 5.5 Wybrany motyw przetrwa odświeżenie i nie miga przy starcie, także gdy system ma przeciwny — c4545e8
+- [x] 5.6 Powrót do „system” usuwa wpis z pamięci przeglądarki, a strona znów idzie za systemem — c4545e8
+- [x] 5.7 Nagłówek jest czytelny przy 390px dla osoby niezalogowanej, zalogowanej i admina — c4545e8
+- [x] 5.8 Właściciel przeczytał i zatwierdził nowy punkt 6 polityki — c4545e8

@@ -159,7 +159,7 @@ describe('Register', () => {
   });
 
   it('tells a signed-in user so, instead of showing the form', () => {
-    TestBed.inject(AuthState).user.set({ id: 1, email: 'jan@example.com' });
+    TestBed.inject(AuthState).user.set({ id: 1, email: 'jan@example.com', role: 'user' });
     fixture.detectChanges();
     expect(text()).toContain('Jesteś zalogowany jako jan@example.com');
     expect(el.querySelector('form')).toBeNull();

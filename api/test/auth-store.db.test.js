@@ -2,7 +2,8 @@
 
 // Real-SQL checks for auth-store.js against a SCRATCH MariaDB/MySQL database. Opt-in: skipped unless
 // AUTH_DB_TEST=1, and it refuses to run when DB_NAME does not look like a scratch database (it applies
-// migrations and deletes every user). `npm test` and CI stay database-free.
+// migrations and deletes every user). `npm test` stays database-free; CI runs this
+// file with `npm run test:db`.
 //
 // PowerShell:
 //   cd api
@@ -115,8 +116,19 @@ test('a fresh session resolves to its user; an unknown hash does not', { skip },
   await clean();
   const id = await newUser();
   await store.createSession({ tokenHash: HASH, userId: id });
-  assert.deepEqual(await store.getSession(HASH), { id, email: 'ktos@example.com' });
+  assert.deepEqual(await store.getSession(HASH), { id, email: 'ktos@example.com', role: 'user' });
   assert.equal(await store.getSession(HASH_2), null);
+});
+
+test('a role change shows on the next read of the same session', { skip }, async () => {
+  await clean();
+  const id = await newUser();
+  await store.createSession({ tokenHash: HASH, userId: id });
+  await db.write("UPDATE users SET role = 'admin' WHERE id = ?", [id]);
+  assert.equal((await store.getSession(HASH)).role, 'admin');
+  assert.equal((await store.findUserByEmail('ktos@example.com')).role, 'admin');
+  await db.write("UPDATE users SET role = 'user' WHERE id = ?", [id]);
+  assert.equal((await store.getSession(HASH)).role, 'user');
 });
 
 test('a session past its absolute limit does not resolve', { skip }, async () => {

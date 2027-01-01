@@ -20,7 +20,8 @@
 # cPanel Node app, like DB_*; see api/README.md.
 #
 # Migrations: api/migrations/ is mirrored to the host (with --delete) and `node migrate.js` applies pending
-# files before the API restarts, so a schema change ships with a normal deploy. A failed migration fails the job.
+# files before the new site and API code are copied, so a schema change ships with a normal deploy. A failed
+# migration fails the job and leaves the previous code in place.
 # A rollback target without api/migrations/ skips the migration steps, and one without api/db.js skips the DB
 # smoke check. Rollback never undoes applied migrations, so keep them backward-compatible.
 #
@@ -153,30 +154,24 @@ jobs:
           test -d "$2" || { echo "API dir is missing: register the Node app in cPanel first" >&2; exit 1; }
           REMOTE
 
-      - name: Sync SPA into the document root
+      # The schema changes before the code that needs it: only the migration runner goes up first. If a later
+      # step up to the migrations fails, the host still has the old site and the old API routes. So db.js,
+      # migrate.js and the dependencies must keep working with the previous version's code.
+      - name: Sync migration runner
         run: |
           set -euo pipefail
-          rsync -azs --delete \
-            --exclude /api/ --exclude /.well-known/ --exclude /cgi-bin/ --exclude /error_log \
-            dist/z-kim-mi-po-drodze/browser/ "vhpl:$VHPL_SPA_DIR/"
-
-      - name: Sync API into the app root
-        run: |
-          set -euo pipefail
-          rsync -azs \
-            --exclude /node_modules --exclude /tmp --exclude /stderr.log \
-            api/ "vhpl:$VHPL_API_DIR/"
-
-      - name: Sync migrations folder
-        run: |
-          set -euo pipefail
-          # A rollback target from before migrations existed has no api/migrations/: nothing to sync.
+          # Rollback targets from before the database existed have no migrate.js, db.js or migrations/.
+          files=()
+          for file in package.json package-lock.json db.js migrate.js; do
+            if [ -f "api/$file" ]; then files+=("api/$file"); fi
+          done
+          rsync -azs "${files[@]}" "vhpl:$VHPL_API_DIR/"
           if [ ! -d api/migrations ]; then
             echo "api/migrations/ is absent in this commit; skipping the migrations sync"
             exit 0
           fi
           # Exact mirror (--delete) of the migrations only, so a removed or renamed file does not linger
-          # on the host. The API sync above deliberately has no --delete.
+          # on the host. The API sync below deliberately has no --delete.
           rsync -azs --delete api/migrations/ "vhpl:$VHPL_API_DIR/migrations/"
 
       - name: Install API dependencies on the host
@@ -222,6 +217,20 @@ jobs:
           node migrate.js </dev/null
           REMOTE
           } | ssh vhpl bash -s -- "$VHPL_API_DIR" "$VHPL_NODE_ACTIVATE"
+
+      - name: Sync SPA into the document root
+        run: |
+          set -euo pipefail
+          rsync -azs --delete \
+            --exclude /api/ --exclude /.well-known/ --exclude /cgi-bin/ --exclude /error_log \
+            dist/z-kim-mi-po-drodze/browser/ "vhpl:$VHPL_SPA_DIR/"
+
+      - name: Sync API into the app root
+        run: |
+          set -euo pipefail
+          rsync -azs \
+            --exclude /node_modules --exclude /tmp --exclude /stderr.log \
+            api/ "vhpl:$VHPL_API_DIR/"
 
       - name: Restart API
         run: |

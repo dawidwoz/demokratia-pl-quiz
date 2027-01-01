@@ -1,0 +1,113 @@
+# Grants or revokes the admin role in production by running api/scripts/set-admin.js on the host.
+#
+# Manual trigger only. Uses the secrets of the GitHub environment `production`, described in deploy-vhpl.yml.
+# The script must already be deployed: this workflow runs the copy on the host and uploads nothing.
+# Anyone who may run workflows in this repository can use it.
+#
+# `user_id` is the account's numeric id: the person logs in and opens /api/auth/me to see it. Never put an
+# email here, because the inputs and the log of a public repository are public.
+#
+# Shares the concurrency group of the deploy, so the two never run at the same time.
+
+name: Set admin role (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Grant or revoke the admin role'
+        required: true
+        type: choice
+        options: [grant, revoke]
+      user_id:
+        description: 'Numeric account id (from /api/auth/me), not an email'
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: vhpl-deploy
+  cancel-in-progress: false
+
+jobs:
+  set-admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    env:
+      VHPL_HOST: ${{ secrets.VHPL_HOST }}
+      VHPL_USER: ${{ secrets.VHPL_USER }}
+      VHPL_API_DIR: ${{ secrets.VHPL_API_DIR }}
+      VHPL_NODE_ACTIVATE: ${{ secrets.VHPL_NODE_ACTIVATE }}
+      ACTION: ${{ inputs.action }}
+      USER_ID: ${{ inputs.user_id }}
+    steps:
+      - name: Validate inputs and secrets
+        env:
+          VHPL_SSH_KEY: ${{ secrets.VHPL_SSH_KEY }}
+          VHPL_KNOWN_HOSTS: ${{ secrets.VHPL_KNOWN_HOSTS }}
+          VHPL_DB_HOST: ${{ secrets.VHPL_DB_HOST }}
+          VHPL_DB_USER: ${{ secrets.VHPL_DB_USER }}
+          VHPL_DB_PASSWORD: ${{ secrets.VHPL_DB_PASSWORD }}
+          VHPL_DB_NAME: ${{ secrets.VHPL_DB_NAME }}
+        run: |
+          set -euo pipefail
+          # Both values become arguments of a remote shell command, so nothing else may get through.
+          if ! [[ "$ACTION" =~ ^(grant|revoke)$ ]]; then
+            echo "action must be grant or revoke" >&2
+            exit 1
+          fi
+          if ! [[ "$USER_ID" =~ ^[1-9][0-9]{0,8}$ ]]; then
+            echo "user_id must be the numeric account id" >&2
+            exit 1
+          fi
+          for name in VHPL_HOST VHPL_USER VHPL_SSH_KEY VHPL_KNOWN_HOSTS VHPL_API_DIR VHPL_NODE_ACTIVATE VHPL_DB_HOST VHPL_DB_USER VHPL_DB_PASSWORD VHPL_DB_NAME; do
+            if [ -z "${!name:-}" ]; then
+              echo "Missing secret: $name" >&2
+              exit 1
+            fi
+          done
+
+      - name: Configure SSH
+        env:
+          VHPL_SSH_KEY: ${{ secrets.VHPL_SSH_KEY }}
+          VHPL_KNOWN_HOSTS: ${{ secrets.VHPL_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VHPL_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$VHPL_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          {
+            echo "Host vhpl"
+            echo "  HostName $VHPL_HOST"
+            echo "  User $VHPL_USER"
+            echo "  IdentityFile ~/.ssh/id_deploy"
+            echo "  IdentitiesOnly yes"
+            echo "  StrictHostKeyChecking yes"
+            echo "  BatchMode yes"
+          } > ~/.ssh/config
+
+      - name: Set the role
+        env:
+          VHPL_DB_HOST: ${{ secrets.VHPL_DB_HOST }}
+          VHPL_DB_USER: ${{ secrets.VHPL_DB_USER }}
+          VHPL_DB_PASSWORD: ${{ secrets.VHPL_DB_PASSWORD }}
+          VHPL_DB_NAME: ${{ secrets.VHPL_DB_NAME }}
+        run: |
+          set -euo pipefail
+          # Same channel as the migration step of deploy-vhpl.yml: the credentials travel on stdin as
+          # `export` lines ahead of the remote script, never in argv, and nothing echoes them.
+          {
+            for pair in DB_HOST:VHPL_DB_HOST DB_USER:VHPL_DB_USER DB_PASSWORD:VHPL_DB_PASSWORD DB_NAME:VHPL_DB_NAME; do
+              src=${pair#*:}
+              printf 'export %s=%q\n' "${pair%%:*}" "${!src}"
+            done
+            cat <<'REMOTE'
+          set -eo pipefail
+          source "$2"
+          set -u
+          cd "$1"
+          node scripts/set-admin.js "$3" "$4" </dev/null
+          REMOTE
+          } | ssh vhpl bash -s -- "$VHPL_API_DIR" "$VHPL_NODE_ACTIVATE" "$ACTION" "$USER_ID"

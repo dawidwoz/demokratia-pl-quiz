@@ -221,7 +221,11 @@ function createAuthService({
     if (sessionToken) await store.deleteSession(tokens.hashToken(sessionToken));
     const { token, hash } = tokens.newToken();
     await store.createSession({ tokenHash: hash, userId: user.id });
-    return reply(200, { user: { id: user.id, email: user.email } }, { setSession: token });
+    return reply(
+      200,
+      { user: { id: user.id, email: user.email, role: user.role } },
+      { setSession: token },
+    );
   }
 
   async function logout(_body, { sessionToken }) {
@@ -229,7 +233,7 @@ function createAuthService({
     return ok({ clearSession: true });
   }
 
-  // -> { id, email } while the session is live and the account verified, otherwise null. Refreshes the
+  // -> { id, email, role } while the session is live and the account verified, otherwise null. Refreshes the
   // idle timer (best effort). Also used outside /api/auth (results-routes.js) to find the caller.
   async function currentUser(sessionToken) {
     if (!sessionToken) return null;
@@ -242,7 +246,7 @@ function createAuthService({
       // Refreshing the idle timer is best effort; the visitor is still logged in.
       console.error(`auth session refresh failed: ${errorCode(error)}`);
     }
-    return { id: user.id, email: user.email };
+    return { id: user.id, email: user.email, role: user.role };
   }
 
   async function me(_body, { sessionToken }) {

@@ -18,6 +18,9 @@ const { createAuthRoutes } = require('./auth-routes');
 const resultsStore = require('./results-store');
 const { createResultsService } = require('./results-service');
 const { createResultsRoutes } = require('./results-routes');
+const adminQuizStore = require('./admin-quiz-store');
+const { createAdminService } = require('./admin-service');
+const { createAdminRoutes } = require('./admin-routes');
 
 // Saved results of logged-in users. Their expired rows are also purged on registrations and logins, so
 // retention does not depend on someone opening their saved results.
@@ -38,7 +41,13 @@ const auth = createAuthRoutes({
 // The caller of a results route comes from the auth module's session lookup.
 const results = createResultsRoutes({ service: resultsService, currentUser: auth.currentUser });
 
-const server = http.createServer(createHandler({ data: quizData, ping, auth, results }));
+// Quiz management for accounts with the admin role (granted by scripts/set-admin.js).
+const admin = createAdminRoutes({
+  service: createAdminService({ store: adminQuizStore }),
+  currentUser: auth.currentUser,
+});
+
+const server = http.createServer(createHandler({ data: quizData, ping, auth, results, admin }));
 
 // Bound slow or stalled clients: a whole request must arrive within 30 s (Node's default is 300 s).
 server.requestTimeout = 30000;

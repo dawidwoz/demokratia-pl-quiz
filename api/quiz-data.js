@@ -3,6 +3,7 @@
 // Read-only data access for the quiz API (plain mysql2, no ORM). The only module of the quiz slice
 // that touches the database; handler.js receives it as `data` so tests can pass a fake.
 // Nothing here writes: user answers are never stored (PRD NFR).
+// Every reader requires `published = 1`: to the public a draft is the same as an unknown quiz.
 
 const { query } = require('./db');
 
@@ -10,6 +11,7 @@ async function listQuizzes() {
   const [rows] = await query(
     'SELECT q.id, q.title, q.description, q.is_sample, COUNT(qs.id) AS question_count ' +
       'FROM quizzes q LEFT JOIN questions qs ON qs.quiz_id = q.id ' +
+      'WHERE q.published = 1 ' +
       // Quizzes without questions are not playable, so they are not offered.
       'GROUP BY q.id, q.title, q.description, q.is_sample HAVING COUNT(qs.id) > 0 ORDER BY q.id',
   );
@@ -24,7 +26,10 @@ async function listQuizzes() {
 
 // Quiz for the client: questions with their source, parties; no weights and no stances.
 async function getQuiz(id) {
-  const [quizRows] = await query('SELECT id, title, is_sample FROM quizzes WHERE id = ?', [id]);
+  const [quizRows] = await query(
+    'SELECT id, title, is_sample FROM quizzes WHERE id = ? AND published = 1',
+    [id],
+  );
   if (quizRows.length === 0) return null;
   const [questionRows, partyRows] = await Promise.all([
     query(
@@ -87,7 +92,9 @@ function assembleScoringData(questionRows, partyRows, positionRows) {
 // Everything the formula needs (question weights, each party's stances) plus the justification,
 // source and date of every stance, which the result shows after the user has answered.
 async function getScoringData(id) {
-  const [quizRows] = await query('SELECT id, title FROM quizzes WHERE id = ?', [id]);
+  const [quizRows] = await query('SELECT id, title FROM quizzes WHERE id = ? AND published = 1', [
+    id,
+  ]);
   if (quizRows.length === 0) return null;
   const [[questionRows], [partyRows], [positionRows]] = await Promise.all([
     query('SELECT id, weight FROM questions WHERE quiz_id = ? ORDER BY sort_order', [id]),

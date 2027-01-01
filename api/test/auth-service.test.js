@@ -79,6 +79,18 @@ test('register: the email is trimmed and lower-cased', async () => {
   assert.equal(env.mailer.sent[0].to, 'jan@example.com');
 });
 
+test('register: a role in the request is ignored', async () => {
+  const env = setup();
+  const createUser = env.store.createUser;
+  let passedOn;
+  env.store.createUser = (account) => ((passedOn = account), createUser(account));
+  await env.service.register(
+    { email: 'jan@example.com', password: PASSWORD, acceptTerms: true, role: 'admin' },
+    env.ctx(),
+  );
+  assert.deepEqual(Object.keys(passedOn).sort(), ['email', 'passwordHash', 'termsVersion']);
+});
+
 test('register: validation errors', async () => {
   const env = setup();
   const attempt = (body) => env.service.register(body, env.ctx());
@@ -410,7 +422,7 @@ test('login: success returns the user and a new session whose only stored form i
   const user = await registerAndVerify(env);
   const result = await login(env);
   assert.equal(result.status, 200);
-  assert.deepEqual(result.body, { user: { id: user.id, email: 'jan@example.com' } });
+  assert.deepEqual(result.body, { user: { id: user.id, email: 'jan@example.com', role: 'user' } });
   assert.match(result.setSession, /^[A-Za-z0-9_-]{43}$/);
   assert.ok(env.store.sessions.has(hashToken(result.setSession)));
   assert.ok(!env.store.sessions.has(result.setSession));
@@ -524,7 +536,7 @@ test('me: no session, a valid session, an expired session and an unknown cookie'
   const valid = await env.service.me(null, env.ctx({ sessionToken: setSession }));
   assert.deepEqual(valid, {
     status: 200,
-    body: { user: { id: user.id, email: 'jan@example.com' } },
+    body: { user: { id: user.id, email: 'jan@example.com', role: 'user' } },
   });
   assert.ok(env.store.log.includes('touchSession'));
 
@@ -569,6 +581,7 @@ test('currentUser: the user of a live session of a verified account, otherwise n
   assert.deepEqual(await env.service.currentUser(setSession), {
     id: user.id,
     email: 'jan@example.com',
+    role: 'user',
   });
   assert.deepEqual(env.store.log, ['getSession', 'touchSession']);
 
@@ -577,6 +590,21 @@ test('currentUser: the user of a live session of a verified account, otherwise n
   env.store.users.get(user.id).emailVerified = true;
   env.store.expireSession(hashToken(setSession));
   assert.equal(await env.service.currentUser(setSession), null);
+});
+
+test('the role comes from the store: at login, and again on every request of a live session', async () => {
+  const env = setup();
+  const user = await registerAndVerify(env);
+  const account = env.store.users.get(user.id);
+  account.role = 'admin';
+  const { body, setSession } = await login(env);
+  assert.equal(body.user.role, 'admin');
+  assert.equal((await env.service.currentUser(setSession)).role, 'admin');
+
+  account.role = 'user';
+  assert.equal((await env.service.currentUser(setSession)).role, 'user');
+  const me = await env.service.me(null, env.ctx({ sessionToken: setSession }));
+  assert.equal(me.body.user.role, 'user');
 });
 
 test('logout: deletes the session and asks for the cookie to be cleared; works without a session', async () => {

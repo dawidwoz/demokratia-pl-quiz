@@ -22,7 +22,8 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-function readJsonBody(req) {
+// maxBytes: only the admin routes pass a higher limit, after they have checked the caller's role.
+function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     const contentType = String(req.headers['content-type'] || '');
     if (!contentType.toLowerCase().startsWith('application/json')) {
@@ -36,7 +37,7 @@ function readJsonBody(req) {
     req.on('data', (chunk) => {
       if (failed) return;
       size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
+      if (size > maxBytes) {
         failed = true;
         reject(new PayloadTooLargeError());
         return;

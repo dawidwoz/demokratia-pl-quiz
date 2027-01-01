@@ -121,7 +121,9 @@ test('register -> verify -> login -> me -> logout works end to end over HTTP', a
     const cookie = cookieHeader(sessionCookie(loggedIn));
 
     const me = await api.get('/api/auth/me', { Cookie: cookie });
-    assert.deepEqual(await me.json(), { user: { id: body.user.id, email: 'jan@example.com' } });
+    assert.deepEqual(await me.json(), {
+      user: { id: body.user.id, email: 'jan@example.com', role: 'user' },
+    });
 
     const loggedOut = await api.post('/api/auth/logout', {}, { Cookie: cookie });
     assert.equal(loggedOut.status, 200);

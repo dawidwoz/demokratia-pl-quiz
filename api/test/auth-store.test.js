@@ -64,13 +64,16 @@ test('createUser() lets other database errors through unchanged', async () => {
 
 test('findUserByEmail() maps the row and the verified flag to booleans, or returns null', async () => {
   stub({
-    query: async () => [[{ id: 3, email: 'a@b.pl', password_hash: 'h', email_verified: 1n }]],
+    query: async () => [
+      [{ id: 3, email: 'a@b.pl', password_hash: 'h', email_verified: 1n, role: 'admin' }],
+    ],
   });
   assert.deepEqual(await store.findUserByEmail('a@b.pl'), {
     id: 3,
     email: 'a@b.pl',
     passwordHash: 'h',
     emailVerified: true,
+    role: 'admin',
   });
   stub({
     query: async () => [[{ id: 3, email: 'a@b.pl', password_hash: 'h', email_verified: 0 }]],
@@ -88,8 +91,8 @@ test('createSession() uses the absolute lifetime and the database clock', async 
 });
 
 test('getSession() checks absolute expiry, idle expiry and a verified account', async () => {
-  stub({ query: async () => [[{ id: 3, email: 'a@b.pl' }]] });
-  assert.deepEqual(await store.getSession('h'), { id: 3, email: 'a@b.pl' });
+  stub({ query: async () => [[{ id: 3, email: 'a@b.pl', role: 'admin' }]] });
+  assert.deepEqual(await store.getSession('h'), { id: 3, email: 'a@b.pl', role: 'admin' });
   assert.match(calls[0].query, /s\.expires_at > NOW\(\)/);
   assert.match(calls[0].query, /s\.last_seen_at > DATE_SUB\(NOW\(\), INTERVAL \? SECOND\)/);
   assert.match(calls[0].query, /u\.email_verified_at IS NOT NULL/);

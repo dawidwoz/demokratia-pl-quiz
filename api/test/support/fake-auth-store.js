@@ -11,7 +11,7 @@ const collate = (email) => email.normalize('NFD').replace(/\p{M}/gu, '').toLower
 
 function createFakeStore() {
   let nextId = 1;
-  const users = new Map(); // id -> { id, email, passwordHash, emailVerified, termsVersion }
+  const users = new Map(); // id -> { id, email, passwordHash, emailVerified, termsVersion, role }
   const sessions = new Map(); // tokenHash -> { userId, expired }
   const tokens = new Map(); // tokenHash -> { userId, purpose, expired }
   const log = []; // names of store calls, for "was it called" assertions
@@ -36,7 +36,14 @@ function createFakeStore() {
       record('createUser');
       if (store.userByEmail(email)) throw new DuplicateEmailError();
       const id = nextId++;
-      users.set(id, { id, email, passwordHash, emailVerified: false, termsVersion });
+      users.set(id, {
+        id,
+        email,
+        passwordHash,
+        emailVerified: false,
+        termsVersion,
+        role: 'user',
+      });
       return id;
     },
     async findUserByEmail(email) {
@@ -66,7 +73,9 @@ function createFakeStore() {
       const session = sessions.get(tokenHash);
       if (!session || session.expired) return null;
       const user = users.get(session.userId);
-      return user && user.emailVerified ? { id: user.id, email: user.email } : null;
+      return user && user.emailVerified
+        ? { id: user.id, email: user.email, role: user.role }
+        : null;
     },
     async touchSession() {
       record('touchSession');

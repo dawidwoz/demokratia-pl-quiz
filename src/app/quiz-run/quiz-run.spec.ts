@@ -372,7 +372,7 @@ describe('QuizRun', () => {
     let auth: AuthState;
     const signIn = () => {
       auth = TestBed.inject(AuthState);
-      auth.user.set({ id: 3, email: 'jan@example.com' });
+      auth.user.set({ id: 3, email: 'jan@example.com', role: 'user' });
       auth.ready.set(true);
     };
     // Answers 1-3 and 7, skips the rest, submits and shows the result.
@@ -513,7 +513,7 @@ describe('QuizRun', () => {
         );
       http
         .expectOne(`${environment.apiBaseUrl}/auth/me`)
-        .flush({ user: { id: 4, email: 'ewa@example.com' } });
+        .flush({ user: { id: 4, email: 'ewa@example.com', role: 'user' } });
       fixture.detectChanges();
       http.expectOne({ method: 'GET', url: resultsUrl }).flush(savedList(0));
       fixture.detectChanges();

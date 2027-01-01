@@ -5,9 +5,18 @@
 
 const { escape } = require('mysql2');
 const { STANCES } = require('./scoring');
+const {
+  MIN_QUESTIONS,
+  MIN_PARTIES,
+  LIMITS,
+  isText,
+  textLength,
+  checkText,
+  checkUrl,
+  checkDate,
+  checkWeight,
+} = require('./quiz-rules');
 
-const MIN_QUESTIONS = 8;
-const MIN_PARTIES = 2;
 const BASES = ['vote', 'declaration'];
 const POSITION_STANCES = [...STANCES, 'brak'];
 const VOTE_KEYS = ['clubSize', ...STANCES];
@@ -15,24 +24,6 @@ const VOTE_KEYS = ['clubSize', ...STANCES];
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isPositiveInt = (value) => Number.isInteger(value) && value > 0;
 const isNonNegativeInt = (value) => Number.isInteger(value) && value >= 0;
-const isText = (value) => typeof value === 'string' && value.trim() !== '';
-// VARCHAR limits count characters, not UTF-16 units.
-const textLength = (value) => Array.from(value).length;
-
-function isIsoDate(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
-}
-
-function isHttpUrl(value) {
-  try {
-    const { protocol } = new URL(value);
-    return protocol === 'http:' || protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
 
 // Approximates the case- and accent-insensitive uniqueness of the parties.name column.
 const nameKey = (name) => name.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -67,22 +58,25 @@ function validateContent(doc, options = {}) {
     }
   }
 
+  function requireText(value, max, path) {
+    const reason = checkText(value, max);
+    if (reason === 'required') fail(path, 'is required');
+    else if (reason) fail(path, `must be at most ${max} characters`);
+  }
+
   function checkSource(source, path) {
     if (!isObject(source))
       return fail(path, 'must be an object with label, url (optional) and date');
     checkKeys(source, ['label', 'url', 'date'], path);
-    if (!isText(source.label)) fail(`${path}.label`, 'is required');
-    else if (textLength(source.label) > 255)
-      fail(`${path}.label`, 'must be at most 255 characters');
-    if (source.url !== undefined && source.url !== null) {
-      if (typeof source.url !== 'string' || !isHttpUrl(source.url)) {
-        fail(`${path}.url`, 'must be an http(s) URL or omitted');
-      } else if (textLength(source.url) > 500) {
-        fail(`${path}.url`, 'must be at most 500 characters');
-      }
-    }
-    if (!isIsoDate(source.date)) fail(`${path}.date`, 'must be a valid date written as YYYY-MM-DD');
-    else if (source.date > today) fail(`${path}.date`, `is in the future (today is ${today})`);
+    requireText(source.label, LIMITS.sourceLabel, `${path}.label`);
+    const urlReason = checkUrl(source.url);
+    if (urlReason === 'too_long') {
+      fail(`${path}.url`, `must be at most ${LIMITS.sourceUrl} characters`);
+    } else if (urlReason) fail(`${path}.url`, 'must be an http(s) URL or omitted');
+    const dateReason = checkDate(source.date, today);
+    if (dateReason === 'future_date') {
+      fail(`${path}.date`, `is in the future (today is ${today})`);
+    } else if (dateReason) fail(`${path}.date`, 'must be a valid date written as YYYY-MM-DD');
   }
 
   if (!isObject(doc)) {
@@ -96,8 +90,7 @@ function validateContent(doc, options = {}) {
   else {
     checkKeys(doc.quiz, ['id', 'title', 'description'], 'quiz');
     if (!isPositiveInt(doc.quiz.id)) fail('quiz.id', 'must be a positive integer');
-    if (!isText(doc.quiz.title)) fail('quiz.title', 'is required');
-    else if (textLength(doc.quiz.title) > 200) fail('quiz.title', 'must be at most 200 characters');
+    requireText(doc.quiz.title, LIMITS.title, 'quiz.title');
     const { description } = doc.quiz;
     if (description !== undefined && description !== null && typeof description !== 'string') {
       fail('quiz.description', 'must be text or omitted');
@@ -152,10 +145,8 @@ function validateContent(doc, options = {}) {
       else if (questionIds.has(question.id))
         fail(`${path}.id`, `duplicate question id ${question.id}`);
       else questionIds.add(question.id);
-      if (!isText(question.text)) fail(`${path}.text`, 'is required');
-      else if (textLength(question.text) > 500)
-        fail(`${path}.text`, 'must be at most 500 characters');
-      if (!Number.isInteger(question.weight) || question.weight < 1 || question.weight > 3) {
+      requireText(question.text, LIMITS.text, `${path}.text`);
+      if (checkWeight(question.weight)) {
         fail(`${path}.weight`, 'must be a whole number from 1 to 3');
       }
       checkSource(question.source, `${path}.source`);
@@ -309,10 +300,11 @@ function renderSeedSql(doc, { sourceFile = 'content file' } = {}) {
     '    AND id NOT IN (SELECT party_id FROM quiz_parties WHERE quiz_id IN (SELECT id FROM quizzes WHERE is_sample = 0));',
     'DELETE FROM quizzes WHERE is_sample = 1;',
     '',
+    // The document passed the full validation, so its quiz goes live; the column defaults to a draft.
     insert(
       'quizzes',
-      ['id', 'title', 'description', 'is_sample'],
-      [[quizId, doc.quiz.title, doc.quiz.description, 0]],
+      ['id', 'title', 'description', 'is_sample', 'published'],
+      [[quizId, doc.quiz.title, doc.quiz.description, 0, 1]],
     ),
     '',
     insert(

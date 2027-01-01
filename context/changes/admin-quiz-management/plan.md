@@ -507,10 +507,10 @@ A save of a 20-question quiz runs about one statement per question on one of the
 
 #### Automated
 
-- [x] 4.1 App and API tests pass: `npm test`
-- [x] 4.2 The production build passes within the bundle budgets, and the admin code is in separate lazy chunks: `npm run build`
-- [x] 4.3 Specs cover access states, mapping of server errors to fields, `removedQuestionIds`, the published-quiz lock, and a form that survives 401 and 409
-- [x] 4.4 No browser storage writes in the editor (`watchStorageWrites`)
+- [x] 4.1 App and API tests pass: `npm test` — 64692fd
+- [x] 4.2 The production build passes within the bundle budgets, and the admin code is in separate lazy chunks: `npm run build` — 64692fd
+- [x] 4.3 Specs cover access states, mapping of server errors to fields, `removedQuestionIds`, the published-quiz lock, and a form that survives 401 and 409 — 64692fd
+- [x] 4.4 No browser storage writes in the editor (`watchStorageWrites`) — 64692fd
 
 #### Manual
 

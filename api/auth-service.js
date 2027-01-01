@@ -76,6 +76,13 @@ function createAuthService({
     onHousekeeping();
   }
 
+  // The account with exactly this (normalised) email, or null. The column's collation ignores accents, so
+  // the row the database returns may belong to a different address; that is not this person's account.
+  async function findAccount(email) {
+    const user = await store.findUserByEmail(email);
+    return user && normalizeEmail(user.email) === email ? user : null;
+  }
+
   async function issueToken(userId, purpose, ttlSeconds) {
     const { token, hash } = tokens.newToken();
     await store.replaceEmailToken({ userId, purpose, tokenHash: hash, ttlSeconds });
@@ -113,7 +120,7 @@ function createAuthService({
     // The same hashing work for every branch, so timing does not reveal an existing account.
     const passwordHash = await passwords.hashPassword(body.password);
 
-    let existing = await store.findUserByEmail(email);
+    let existing = await findAccount(email);
     if (!existing) {
       try {
         const userId = await store.createUser({
@@ -126,17 +133,18 @@ function createAuthService({
       } catch (error) {
         if (errorCode(error) !== 'DUPLICATE_EMAIL') throw error;
         // Lost a race with a parallel registration of the same email: treat it as existing.
-        existing = await store.findUserByEmail(email);
-        if (!existing) throw error;
+        existing = await findAccount(email);
+        // Still none: the unique key holds a similar address. Same answer as always, and no mail.
+        if (!existing) return accepted();
       }
     }
     if (existing.emailVerified) {
-      return accepted({ after: deliver(() => mailer.sendAlreadyRegistered(email)) });
+      return accepted({ after: deliver(() => mailer.sendAlreadyRegistered(existing.email)) });
     }
     // Existing but unverified: send a fresh link, never touch the stored password (otherwise anyone
     // could overwrite a pending account's password).
     const token = await issueToken(existing.id, 'verify', config.VERIFY_TOKEN_SECONDS);
-    return accepted({ after: deliver(() => mailer.sendVerification(email, token)) });
+    return accepted({ after: deliver(() => mailer.sendVerification(existing.email, token)) });
   }
 
   async function verifyEmail(body) {
@@ -159,10 +167,10 @@ function createAuthService({
     const email = normalizeEmail(body.email);
     if (!isValidEmail(email)) return accepted(); // generic: do not reveal what is wrong
     if (!limiters.mailPerEmail.hit(email) || !mailBudgetLeft()) return rateLimited();
-    const user = await store.findUserByEmail(email);
+    const user = await findAccount(email);
     if (!user || !eligible(user)) return accepted();
     const token = await issueToken(user.id, purpose, ttlSeconds);
-    return accepted({ after: deliver(() => send(email, token)) });
+    return accepted({ after: deliver(() => send(user.email, token)) });
   }
 
   function resendVerification(body, context) {
@@ -197,7 +205,7 @@ function createAuthService({
     if (!limiters.loginFailuresPerEmail.peek(email)) return rateLimited();
     maybePurge();
 
-    const user = isValidEmail(email) ? await store.findUserByEmail(email) : null;
+    const user = isValidEmail(email) ? await findAccount(email) : null;
     let correct = false;
     if (user) correct = await passwords.verifyPassword(body.password, user.passwordHash);
     else await passwords.verifyDummy();

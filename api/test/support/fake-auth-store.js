@@ -6,6 +6,9 @@
 
 const { DuplicateEmailError } = require('../../auth-store');
 
+// The users.email column compares without case and accents (utf8mb4_unicode_ci); so does this stand-in.
+const collate = (email) => email.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 function createFakeStore() {
   let nextId = 1;
   const users = new Map(); // id -> { id, email, passwordHash, emailVerified, termsVersion }
@@ -27,7 +30,7 @@ function createFakeStore() {
       tokens.get(hash).expired = true;
     },
     userByEmail(email) {
-      return [...users.values()].find((user) => user.email === email) || null;
+      return [...users.values()].find((user) => collate(user.email) === collate(email)) || null;
     },
     async createUser({ email, passwordHash, termsVersion }) {
       record('createUser');

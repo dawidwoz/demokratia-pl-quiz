@@ -83,6 +83,17 @@ test('findUserByEmail() returns the account and its verified flag', { skip }, as
   assert.equal(await store.findUserByEmail('nobody@example.com'), null);
 });
 
+test(
+  'the email column ignores accents, so callers must compare the address',
+  { skip },
+  async () => {
+    await clean();
+    await newUser('jan@example.com');
+    assert.equal((await store.findUserByEmail('ján@example.com')).email, 'jan@example.com');
+    await assert.rejects(newUser('ján@example.com'), (e) => e instanceof store.DuplicateEmailError);
+  },
+);
+
 test('deleting a user cascades to sessions and email tokens', { skip }, async () => {
   await clean();
   const id = await newUser();

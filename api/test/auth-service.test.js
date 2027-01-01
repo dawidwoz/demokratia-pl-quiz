@@ -695,3 +695,91 @@ test('resetPassword: completing a reset marks a never-verified address as verifi
   await env.service.resetPassword({ token, password: 'a brand new passphrase' }, env.ctx());
   assert.equal(env.store.users.get(user.id).emailVerified, true);
 });
+
+// ---------------------------------------------------------------- exact email matching
+// The database finds an account regardless of accents; the service must accept only the exact address.
+
+const STORED = 'jan@example.com';
+const SIMILAR = ['ján@example.com', 'jan@exámple.com'];
+
+test('forgotPassword: a similar address gets the usual 202, no mail and no token', async () => {
+  for (const email of SIMILAR) {
+    const env = setup();
+    await registerAndVerify(env, STORED);
+    env.mailer.sent.length = 0;
+    const result = await env.flush(await env.service.forgotPassword({ email }, env.ctx()));
+    assert.deepEqual([result.status, result.body], [202, { status: 'ok' }], email);
+    assert.deepEqual(env.mailer.sent, [], email);
+    assert.equal(env.store.tokens.size, 0, email);
+  }
+});
+
+test('resendVerification: a similar address gets the usual 202 and the pending link stays valid', async () => {
+  for (const email of SIMILAR) {
+    const env = setup();
+    await env.flush(
+      await env.service.register(
+        { email: STORED, password: PASSWORD, acceptTerms: true },
+        env.ctx(),
+      ),
+    );
+    const { token } = env.mailer.sent[0];
+    const result = await env.flush(await env.service.resendVerification({ email }, env.ctx()));
+    assert.deepEqual([result.status, result.body], [202, { status: 'ok' }], email);
+    assert.equal(env.mailer.sent.length, 1, email);
+    assert.ok(env.store.tokens.has(hashToken(token)), email);
+  }
+});
+
+test('register: a similar address gets the usual 202 and leaves the existing account alone', async () => {
+  for (const verified of [true, false]) {
+    for (const email of SIMILAR) {
+      const env = setup();
+      if (verified) await registerAndVerify(env, STORED);
+      else {
+        await env.flush(
+          await env.service.register(
+            { email: STORED, password: PASSWORD, acceptTerms: true },
+            env.ctx(),
+          ),
+        );
+      }
+      const before = { ...env.store.userByEmail(STORED) };
+      const tokensBefore = [...env.store.tokens.keys()];
+      env.mailer.sent.length = 0;
+      const result = await env.flush(
+        await env.service.register(
+          { email, password: 'a different passphrase', acceptTerms: true },
+          env.ctx(),
+        ),
+      );
+      assert.deepEqual([result.status, result.body], [202, { status: 'ok' }], email);
+      assert.deepEqual(env.mailer.sent, [], email);
+      assert.equal(env.store.users.size, 1, email);
+      assert.deepEqual(env.store.userByEmail(STORED), before, email);
+      assert.deepEqual([...env.store.tokens.keys()], tokensBefore, email);
+    }
+  }
+});
+
+test('login: a similar address is an unknown one, even with the right password', async () => {
+  for (const email of SIMILAR) {
+    const env = setup();
+    await registerAndVerify(env, STORED);
+    const result = await login(env, email);
+    assert.deepEqual([result.status, result.body.code], [401, 'invalid_credentials'], email);
+    assert.equal(env.store.sessions.size, 0, email);
+  }
+});
+
+test('mails go to the stored address', async () => {
+  const env = setup();
+  const user = await registerAndVerify(env, STORED);
+  user.email = 'Jan@Example.com'; // a row that was not written in the normalised form
+  env.mailer.sent.length = 0;
+  await env.flush(await env.service.forgotPassword({ email: STORED }, env.ctx()));
+  assert.deepEqual(
+    env.mailer.sent.map(({ type, to }) => [type, to]),
+    [['reset', 'Jan@Example.com']],
+  );
+});

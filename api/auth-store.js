@@ -38,6 +38,8 @@ async function createUser({ email, passwordHash, termsVersion }) {
   }
 }
 
+// Matches by the column's collation, which ignores case and accents: the caller must compare the
+// returned email with the one it asked for (see findAccount in auth-service.js).
 async function findUserByEmail(email) {
   const [rows] = await db.query(
     'SELECT id, email, password_hash, email_verified_at IS NOT NULL AS email_verified ' +

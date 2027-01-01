@@ -1,0 +1,2 @@
+ALTER TABLE quizzes
+  ALTER COLUMN published SET DEFAULT 0;

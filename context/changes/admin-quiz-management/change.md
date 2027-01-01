@@ -1,7 +1,7 @@
 ---
 change_id: admin-quiz-management
 title: Admin quiz management
-status: new
+status: implementing
 created: 2027-01-01
 updated: 2027-01-01
 archived_at: null

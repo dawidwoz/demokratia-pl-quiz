@@ -1,5 +1,6 @@
-# Runs the automated tests (`npm test`: app tests, then api tests) on every pull request and on pushes
-# to main. Independent of the deploy workflow: a failing run here does not block a manual deploy.
+# Runs the automated tests (`npm test`: app tests, then api tests; then the API's real-SQL tests against a
+# throwaway MariaDB) on every pull request and on pushes to main. Independent of the deploy workflow: a
+# failing run here does not block a manual deploy.
 #
 # Node 24 is the version the vh.pl host runs the API on.
 
@@ -20,6 +21,22 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      # Lives only for this job; the credentials below protect nothing.
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: quiz_test
+          MARIADB_USER: quiz
+          MARIADB_PASSWORD: quiz
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
 
@@ -39,3 +56,12 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Run database tests
+        env:
+          AUTH_DB_TEST: '1' # without it these tests are skipped
+          DB_HOST: 127.0.0.1
+          DB_USER: quiz
+          DB_PASSWORD: quiz
+          DB_NAME: quiz_test
+        run: npm --prefix api run test:db

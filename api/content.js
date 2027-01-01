@@ -309,10 +309,11 @@ function renderSeedSql(doc, { sourceFile = 'content file' } = {}) {
     '    AND id NOT IN (SELECT party_id FROM quiz_parties WHERE quiz_id IN (SELECT id FROM quizzes WHERE is_sample = 0));',
     'DELETE FROM quizzes WHERE is_sample = 1;',
     '',
+    // The document passed the full validation, so its quiz goes live; the column defaults to a draft.
     insert(
       'quizzes',
-      ['id', 'title', 'description', 'is_sample'],
-      [[quizId, doc.quiz.title, doc.quiz.description, 0]],
+      ['id', 'title', 'description', 'is_sample', 'published'],
+      [[quizId, doc.quiz.title, doc.quiz.description, 0, 1]],
     ),
     '',
     insert(

@@ -2,7 +2,8 @@
 
 // Real-SQL checks for auth-store.js against a SCRATCH MariaDB/MySQL database. Opt-in: skipped unless
 // AUTH_DB_TEST=1, and it refuses to run when DB_NAME does not look like a scratch database (it applies
-// migrations and deletes every user). `npm test` and CI stay database-free.
+// migrations and deletes every user). `npm test` stays database-free; CI runs this
+// file with `npm run test:db`.
 //
 // PowerShell:
 //   cd api

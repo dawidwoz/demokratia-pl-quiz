@@ -283,7 +283,10 @@ test('SQL: sample is retired first, then the quiz is inserted in one transaction
     order,
     [...order].sort((a, b) => a - b),
   );
-  assert.match(sql, /\(101, 'Quiz', 'Opis', 0\)/);
+  assert.match(
+    sql,
+    /INSERT INTO quizzes \(id, title, description, is_sample, published\) VALUES\n {2}\(101, 'Quiz', 'Opis', 0, 1\);/,
+  );
   assert.match(sql, /\(101, 101, 1, 'Pytanie 101\?', 2,/);
   assert.match(sql, /\(108, 101, 8, 'Pytanie 108\?', 2,/);
 });

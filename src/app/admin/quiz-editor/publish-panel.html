@@ -1,0 +1,83 @@
+<section class="card" aria-labelledby="publish-heading">
+  <h2 id="publish-heading" tabindex="-1">Publikacja</h2>
+  <p>
+    <span class="badge">{{ quiz().published ? 'Opublikowany' : 'Wersja robocza' }}</span>
+    <a [routerLink]="['/admin/quizy', quiz().id, 'podglad']">Podgląd zapisanej wersji</a>
+  </p>
+
+  @if (!quiz().published) {
+    @if (problems().length > 0) {
+      <p id="publish-problems">Zanim opublikujesz quiz, trzeba uzupełnić:</p>
+      <ul data-testid="publish-problems" aria-labelledby="publish-problems">
+        @for (problem of problems(); track $index) {
+          <li>{{ problem }}</li>
+        }
+      </ul>
+      @if (lacksStances()) {
+        <p class="hint" data-testid="stances-hint">
+          Stanowisk partii nie można jeszcze dodawać w panelu. Quiz bez stanowisk pozostaje wersją
+          roboczą.
+        </p>
+      }
+    }
+    @if (unsaved()) {
+      <p class="hint" data-testid="save-first">Najpierw zapisz zmiany.</p>
+    }
+    <button
+      type="button"
+      class="button"
+      data-action="publish"
+      [disabled]="problems().length > 0 || unsaved() || busy() || saving()"
+      (click)="publish()"
+    >
+      Opublikuj
+    </button>
+  } @else if (confirming()) {
+    <div class="notice" data-testid="unpublish-warning">
+      <p>
+        <strong>Wycofać ten quiz?</strong> Zniknie ze strony, a osoby, które go teraz rozwiązują,
+        nie zobaczą wyniku.
+        @if (onlyPublished() === true) {
+          To jedyny opublikowany quiz, więc na stronie nie będzie żadnego.
+        } @else if (onlyPublished() === null) {
+          Jeśli to jedyny opublikowany quiz, na stronie nie będzie żadnego.
+        }
+      </p>
+      <div class="actions">
+        <button
+          type="button"
+          class="button"
+          data-action="confirm-unpublish"
+          [disabled]="busy() || saving()"
+          (click)="confirmUnpublish()"
+        >
+          Wycofaj
+        </button>
+        <button
+          type="button"
+          class="link"
+          data-action="cancel-unpublish"
+          [disabled]="busy()"
+          (click)="cancelUnpublish()"
+        >
+          Anuluj
+        </button>
+      </div>
+    </div>
+  } @else {
+    <button
+      type="button"
+      class="button"
+      data-action="unpublish"
+      [disabled]="busy() || saving()"
+      (click)="askUnpublish()"
+    >
+      Wycofaj z publikacji
+    </button>
+  }
+
+  @if (error(); as text) {
+    <p class="notice error" role="alert" data-testid="publish-error">{{ text }}</p>
+  }
+  <p role="status" data-testid="publish-status">{{ message() }}</p>
+</section>

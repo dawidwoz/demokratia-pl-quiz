@@ -60,5 +60,11 @@ export const routes: Routes = [
     canDeactivate: [unsavedChangesGuard],
     title: 'Edycja quizu – panel admina | Z kim mi po drodze',
   },
+  {
+    path: 'admin/quizy/:id/podglad',
+    loadComponent: () =>
+      import('./admin/quiz-preview/quiz-preview').then((file) => file.QuizPreview),
+    title: 'Podgląd quizu – panel admina | Z kim mi po drodze',
+  },
   { path: '**', redirectTo: '' },
 ];

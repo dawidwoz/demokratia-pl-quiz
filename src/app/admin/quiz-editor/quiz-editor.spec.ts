@@ -392,6 +392,139 @@ describe('QuizEditor', () => {
     expect(find<HTMLInputElement>('#quiz-title').value).toBe('Moje');
   });
 
+  // ------------------------------------------------------------ publishing
+
+  const button = (name: string) => find<HTMLButtonElement>(`[data-action="${name}"]`);
+  const publishUrl = `${base}/quizzes/7/publish`;
+  const unpublishUrl = `${base}/quizzes/7/unpublish`;
+  /** Presses "Wycofaj z publikacji" and answers which quizzes exist. */
+  const askUnpublish = (published: number[]) => {
+    action('unpublish');
+    http
+      .expectOne(`${base}/quizzes`)
+      .flush({ quizzes: published.map((id) => ({ id, published: true })) });
+    fixture.detectChanges();
+  };
+
+  it('has nothing to publish before a new quiz is stored', () => {
+    create();
+    load(null);
+    expect(el.querySelector('app-publish-panel')).toBeNull();
+  });
+
+  it('names everything that is missing and does not offer to publish', () => {
+    create('7');
+    load(
+      stored({
+        problems: [
+          { code: 'too_few_questions' },
+          { code: 'too_few_parties' },
+          { code: 'question_without_stance', questionId: 13 },
+          { code: 'party_without_stance', partyId: 3 },
+        ],
+      }),
+    );
+    const items = Array.from(el.querySelectorAll('[data-testid="publish-problems"] li'));
+    expect(items.map((item) => item.textContent?.trim())).toEqual([
+      'Za mało pytań: 3, potrzeba co najmniej 8.',
+      'Za mało partii: 2, potrzeba co najmniej 2.',
+      'Pytanie 3 („Pytanie 13?”) nie ma stanowiska żadnej partii z quizu.',
+      'Partia Gamma nie ma stanowiska w żadnym pytaniu.',
+    ]);
+    expect(shown('stances-hint')).not.toBeNull();
+    expect(button('publish').disabled).toBe(true);
+  });
+
+  it('explains about stances only when stances are missing', () => {
+    create('7');
+    load(stored({ problems: [{ code: 'too_few_questions' }] }));
+    expect(shown('stances-hint')).toBeNull();
+  });
+
+  it('publishes the version that was loaded, as the user of the page', () => {
+    create('7');
+    load();
+    action('publish');
+    const { request } = http.expectOne({ method: 'POST', url: publishUrl });
+    expect(request.body).toEqual({ version: 4 });
+    expect(request.headers.get('X-Quiz-User')).toBe('3');
+  });
+
+  it('takes over the published state and its version', () => {
+    create('7');
+    load();
+    action('remove', questions()[0]); // a question waiting for confirmation
+    action('publish');
+    expect(button('save').disabled).toBe(true);
+    http.expectOne(publishUrl).flush({ quiz: stored({ published: true, version: 5 }) });
+    fixture.detectChanges();
+    expect(shown('publish-status')?.textContent).toContain('Opublikowano');
+    expect(shown('published-note')).not.toBeNull();
+    expect(shown('remove-question')).toBeNull();
+    expect(button('add-question').disabled).toBe(true);
+    expect(find<HTMLInputElement>('.parties input').disabled).toBe(true);
+    expect(save().request.body.version).toBe(5);
+  });
+
+  it('does not publish while there are unsaved changes', () => {
+    create('7');
+    load();
+    expect(button('publish').disabled).toBe(false);
+    type('#quiz-title', 'Zmiana');
+    expect(button('publish').disabled).toBe(true);
+    expect(shown('save-first')).not.toBeNull();
+  });
+
+  it('unpublishes only after a warning, and keeps unsaved changes', () => {
+    create('7');
+    load(stored({ published: true }));
+    type('#quiz-title', 'Zmiana');
+    askUnpublish([7, 8]);
+    const warning = shown('unpublish-warning')?.textContent;
+    expect(warning).toContain('nie zobaczą wyniku');
+    expect(warning).not.toContain('jedyny');
+    expect(document.activeElement).toBe(button('confirm-unpublish'));
+    action('cancel-unpublish');
+    expect(shown('unpublish-warning')).toBeNull();
+
+    askUnpublish([7, 8]);
+    action('confirm-unpublish');
+    const request = http.expectOne({ method: 'POST', url: unpublishUrl });
+    expect(request.request.body).toEqual({ version: 4 });
+    request.flush({ quiz: stored({ version: 5 }) });
+    fixture.detectChanges();
+    expect(shown('publish-status')?.textContent).toContain('Wycofano');
+    expect(find<HTMLInputElement>('#quiz-title').value).toBe('Zmiana');
+    expect(find<HTMLInputElement>('.parties input').disabled).toBe(false);
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(true);
+    expect(save().request.body.version).toBe(5);
+  });
+
+  it('warns when the site would be left without a quiz, also when that is not known', () => {
+    create('7');
+    load(stored({ published: true }));
+    askUnpublish([7]);
+    expect(shown('unpublish-warning')?.textContent).toContain('To jedyny opublikowany quiz');
+    action('cancel-unpublish');
+    action('unpublish');
+    http.expectOne(`${base}/quizzes`).flush({}, { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges();
+    expect(shown('unpublish-warning')?.textContent).toContain('Jeśli to jedyny');
+  });
+
+  it('shows why the server refused to publish', () => {
+    create('7');
+    load();
+    action('publish');
+    const problems = [{ code: 'party_without_stance', partyId: 1 }];
+    http
+      .expectOne(publishUrl)
+      .flush({ code: 'not_publishable', problems }, { status: 422, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(shown('publish-error')?.textContent).toContain('nie można opublikować');
+    expect(shown('publish-problems')?.textContent).toContain('Partia Alfa');
+  });
+
   // --------------------------------------------------------------- leaving
 
   it('asks before leaving or closing the tab only when something is not saved', () => {

@@ -514,24 +514,24 @@ A save of a 20-question quiz runs about one statement per question on one of the
 
 #### Manual
 
-- [ ] 4.5 Creating a draft with 8 questions, reordering them and editing them again works, and the draft is not visible on the public list
-- [ ] 4.6 Editing text, weight and order of a local copy of the current quiz keeps all stances in the result view
-- [ ] 4.7 After the session ends, logging in again in another tab lets the open form be saved
-- [ ] 4.8 The editor works with the keyboard only, at mobile width, and in light and dark mode
+- [x] 4.5 Creating a draft with 8 questions, reordering them and editing them again works, and the draft is not visible on the public list — 64692fd
+- [x] 4.6 Editing text, weight and order of a local copy of the current quiz keeps all stances in the result view — 64692fd
+- [x] 4.7 After the session ends, logging in again in another tab lets the open form be saved — 64692fd
+- [x] 4.8 The editor works with the keyboard only, at mobile width, and in light and dark mode — 64692fd
 
 ### Phase 5: Publishing and preview
 
 #### Automated
 
-- [ ] 5.1 App and API tests pass: `npm test`
-- [ ] 5.2 Specs cover each problem code, the disabled publish button, the two-step unpublish and the "only published quiz" warning
-- [ ] 5.3 The preview requests only the admin endpoint and renders no weights or stances
+- [x] 5.1 App and API tests pass: `npm test`
+- [x] 5.2 Specs cover each problem code, the disabled publish button, the two-step unpublish and the "only published quiz" warning
+- [x] 5.3 The preview requests only the admin endpoint and renders no weights or stances
 
 #### Manual
 
-- [ ] 5.4 On a local copy, unpublishing the current quiz hides it from the list and from its direct link, and publishing brings it back with the same result for the same answers
-- [ ] 5.5 A new draft without stances shows readable reasons why it cannot be published
-- [ ] 5.6 The preview reads correctly on desktop and mobile width
+- [x] 5.4 On a local copy, unpublishing the current quiz hides it from the list and from its direct link, and publishing brings it back with the same result for the same answers
+- [x] 5.5 A new draft without stances shows readable reasons why it cannot be published
+- [x] 5.6 The preview reads correctly on desktop and mobile width
 
 ### Phase 6: Texts and documentation
 

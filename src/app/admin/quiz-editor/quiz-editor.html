@@ -312,7 +312,13 @@
           </div>
         }
         <div class="form-actions">
-          <button type="button" class="button primary" data-action="save" (click)="save()">
+          <button
+            type="button"
+            class="button primary"
+            data-action="save"
+            [disabled]="publishing()"
+            (click)="save()"
+          >
             {{ saving() ? 'Zapisywanie…' : quiz() ? 'Zapisz zmiany' : 'Utwórz wersję roboczą' }}
           </button>
           <span role="status" data-testid="save-status">
@@ -324,6 +330,18 @@
           </span>
         </div>
       </form>
+
+      @if (quiz(); as stored) {
+        <app-publish-panel
+          [quiz]="stored"
+          [parties]="parties()"
+          [userId]="userId()"
+          [unsaved]="quizForm.dirty"
+          [saving]="saving()"
+          [(busy)]="publishing"
+          (changed)="publishingChanged($event)"
+        />
+      }
     }
   }
 </section>

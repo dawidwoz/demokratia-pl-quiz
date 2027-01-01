@@ -44,6 +44,21 @@ export class AdminApi {
       headers: pageUser(userId),
     });
   }
+
+  /** version: as last loaded; an older one is refused (409 quiz_changed). */
+  setPublished(
+    id: number,
+    published: boolean,
+    version: number,
+    userId: number,
+  ): Observable<AdminQuizResponse> {
+    const action = published ? 'publish' : 'unpublish';
+    return this.http.post<AdminQuizResponse>(
+      `${this.base}/quizzes/${id}/${action}`,
+      { version },
+      { headers: pageUser(userId) },
+    );
+  }
 }
 
 const pageUser = (userId: number) => ({ 'X-Quiz-User': String(userId) });

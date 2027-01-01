@@ -30,6 +30,7 @@ import {
 } from '../admin-messages';
 import { AdminQuestion, AdminQuiz } from '../admin.models';
 import { HasUnsavedChanges } from '../unsaved-changes.guard';
+import { PublishPanel } from './publish-panel';
 import {
   QuestionForm,
   applyFieldErrors,
@@ -52,7 +53,7 @@ type State = 'loading' | 'ready' | 'unauthenticated' | 'forbidden' | 'not-found'
  */
 @Component({
   selector: 'app-quiz-editor',
-  imports: [AdminDenied, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
+  imports: [AdminDenied, NgTemplateOutlet, PublishPanel, ReactiveFormsModule, RouterLink],
   templateUrl: './quiz-editor.html',
   styleUrl: './quiz-editor.scss',
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
@@ -64,7 +65,6 @@ export class QuizEditor implements HasUnsavedChanges {
   private readonly injector = inject(Injector);
   private readonly page: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private request: Subscription | null = null;
-  private userId = 0;
   /** The `id` the open form belongs to; meaningful only in the 'ready' state. */
   private openId: string | undefined;
   private removedIds: number[] = [];
@@ -72,6 +72,8 @@ export class QuizEditor implements HasUnsavedChanges {
   /** Route parameter (bound via withComponentInputBinding); absent for a new quiz. */
   readonly id = input<string>();
 
+  /** Whose session the form was loaded with. */
+  protected readonly userId = signal(0);
   protected readonly limits = LIMITS;
   protected readonly maxQuestions = MAX_QUESTIONS;
   protected readonly state = signal<State>('loading');
@@ -84,6 +86,8 @@ export class QuizEditor implements HasUnsavedChanges {
   /** The question whose removal waits for confirmation. */
   protected readonly removing = signal<QuestionForm | null>(null);
   protected readonly saving = signal(false);
+  /** The publish panel waits for the server. */
+  protected readonly publishing = signal(false);
   protected readonly saveError = signal('');
   /** Which way out to offer next to the save error. */
   protected readonly remedy = signal<'login' | 'reload' | null>(null);
@@ -119,7 +123,7 @@ export class QuizEditor implements HasUnsavedChanges {
   protected load(): void {
     this.request?.unsubscribe();
     // While a form is open the header may have lost the session; the API decides either way.
-    const userId = this.auth.user()?.id ?? this.userId;
+    const userId = this.auth.user()?.id ?? this.userId();
     const openId = this.id();
     const id = openId === undefined ? null : Number(openId);
     if (id !== null && !(Number.isInteger(id) && id > 0)) {
@@ -134,7 +138,7 @@ export class QuizEditor implements HasUnsavedChanges {
       loaded: id === null ? of(null) : this.api.quiz(id),
     }).subscribe({
       next: ({ parties, loaded }) => {
-        this.userId = userId;
+        this.userId.set(userId);
         this.openId = openId;
         this.parties.set(parties.parties);
         this.fill(loaded?.quiz ?? null);
@@ -232,8 +236,19 @@ export class QuizEditor implements HasUnsavedChanges {
 
   // --------------------------------------------------------------- saving
 
+  /** Takes over the result of publishing or unpublishing; unsaved changes stay in the form. */
+  protected publishingChanged(quiz: AdminQuiz): void {
+    this.quiz.set(quiz);
+    this.savedMessage.set('');
+    this.removing.set(null); // not possible in a published quiz
+    const { parties } = this.form().controls;
+    if (quiz.published) parties.disable();
+    else parties.enable();
+    if (!this.auth.user()) this.auth.refresh(); // as after a save
+  }
+
   protected save(): void {
-    if (this.saving()) return;
+    if (this.saving() || this.publishing()) return;
     const form = this.form();
     const stored = this.quiz();
     this.clearSaveError();
@@ -248,9 +263,9 @@ export class QuizEditor implements HasUnsavedChanges {
         ? this.api.save(
             stored.id,
             { ...input, version: stored.version, removedQuestionIds: this.removedIds },
-            this.userId,
+            this.userId(),
           )
-        : this.api.create(input, this.userId)
+        : this.api.create(input, this.userId())
     ).subscribe({
       next: ({ quiz }) => {
         // The admin may have signed in again in another tab: let the header catch up.

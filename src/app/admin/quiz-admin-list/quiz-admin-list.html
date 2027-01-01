@@ -1,0 +1,37 @@
+<section aria-labelledby="admin-list-heading">
+  <h1 id="admin-list-heading">Quizy</h1>
+  @switch (state()) {
+    @case ('loading') {
+      <p class="meta" role="status">Wczytywanie…</p>
+    }
+    @case ('unauthenticated') {
+      <app-admin-denied reason="unauthenticated" />
+    }
+    @case ('forbidden') {
+      <app-admin-denied reason="forbidden" />
+    }
+    @case ('error') {
+      <p class="notice error" role="alert" data-testid="load-error">
+        {{ error() }}
+        <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+      </p>
+    }
+    @default {
+      <p><a class="button primary" routerLink="/admin/quizy/nowy">Nowy quiz</a></p>
+      <ul class="quizzes">
+        @for (quiz of quizzes(); track quiz.id) {
+          <li class="card" data-testid="admin-quiz">
+            <a class="title" [routerLink]="['/admin/quizy', quiz.id]">{{ quiz.title }}</a>
+            <span class="badge">{{ quiz.published ? 'Opublikowany' : 'Wersja robocza' }}</span>
+            <p class="meta">
+              Pytania: {{ quiz.questionCount }} · Partie: {{ quiz.partyCount }} · Ostatnia zmiana:
+              {{ quiz.updatedAt | date: 'dd.MM.yyyy, HH:mm' }}
+            </p>
+          </li>
+        } @empty {
+          <li data-testid="empty">Nie ma jeszcze żadnego quizu.</li>
+        }
+      </ul>
+    }
+  }
+</section>

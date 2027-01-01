@@ -171,14 +171,15 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 - **Parallel with:** S-02, S-04, S-07, S-08
 - **Blockers:** —
 - **Unknowns:**
-  - Jak nadawana jest rola admina (PRD Open Question 4)? — Owner: user. Block: no.
-  - Czy wagi pytań wpływają na neutralność wobec partii (PRD Open Question 6)? — Owner: user. Block: no.
+  - Jak nadawana jest rola admina (PRD Open Question 4)? — Rozstrzygnięte 2027-01-01: skrypt uruchamiany z GitHub Actions.
+  - Czy wagi pytań wpływają na neutralność wobec partii (PRD Open Question 6)? — Rozstrzygnięte 2027-01-01: domyślnie 2, a 1 lub 3 tylko ze względu na skutki dla obywateli.
+- **Scope note:** admin wybiera partie spośród istniejących. Nowe partie i stanowiska należą do S-06, więc quizu utworzonego w panelu nie da się opublikować przed S-06.
 - **Risk:** Zastępuje treść zasianą w S-01; pierwszy wycinek z rolą admina, więc kontrola dostępu musi być poprawna od razu.
 - **Status:** in-progress
 
 ### S-06: Admin dodaje i zmienia stanowiska partii
 
-- **Outcome:** user can jako admin dodać i zmienić stanowisko partii wobec pytania ze źródłem, datą i uzasadnieniem.
+- **Outcome:** user can jako admin dodać i zmienić stanowisko partii wobec pytania ze źródłem, datą i uzasadnieniem, a także dodać nową partię.
 - **Change ID:** admin-party-positions
 - **PRD refs:** FR-010
 - **Prerequisites:** S-05
@@ -234,9 +235,9 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 1. **Jakie są kryteria weryfikacji stanowisk partii z deklaracji (FR-010)?** — Niepodane; ryzyko subiektywności interpretacji deklaracji. Owner: user. Block: S-06.
 2. **Jakie są kryteria doboru pytań i partii do quizu?** — Niepodane w danych wejściowych. Owner: user. Block: publikacja (zob. pytanie 13).
 3. **Jaki jest stan testów, dokumentacji i repozytoriów demokratia.pl?** — Nieznany; demokratia.pl nie ma mechanizmu logowania ani kont (konta z FR-001 to nowa praca, nie reuse). Owner: user. Block: roadmap-wide (informacyjnie).
-4. **Jak użytkownik zakłada konto / loguje się i jak nadawana jest rola admina?** — Częściowo rozstrzygnięte: rejestracja i logowanie (adres e-mail + hasło, potwierdzenie, reset) 2026-11-22; rolę admina nadają inni administratorzy; otwarte: utworzenie pierwszego admina (bootstrap). Owner: user. Block: S-05.
+4. **Jak użytkownik zakłada konto / loguje się i jak nadawana jest rola admina?** — Rozstrzygnięte: rejestracja i logowanie (adres e-mail + hasło, potwierdzenie, reset) 2026-11-22; rolę admina, także pierwszemu adminowi, nadaje skrypt uruchamiany z GitHub Actions (2027-01-01). Owner: user. Block: — (rozstrzygnięte).
 5. **Jakie są zasady prywatności porównań z innymi (FR-007)?** — Niepodane; przy ~20 uczestnikach statystyki mają bardzo małą próbę. Owner: user. Block: — (FR-007 jest w Parked).
-6. **Czy wagi ważności pytań wpływają na FR-007 i na neutralność wobec partii?** — Niepodane. Owner: user. Block: S-05.
+6. **Czy wagi ważności pytań wpływają na FR-007 i na neutralność wobec partii?** — Neutralność rozstrzygnięta 2027-01-01: waga domyślnie 2, a 1 lub 3 tylko ze względu na skutki dla obywateli, nigdy ze względu na stanowiska partii. Wpływ na FR-007 pozostaje otwarty. Owner: user. Block: — (FR-007 jest w Parked).
 7. **Jak prezentować wynik zgodności, by nie sugerować fałszywej precyzji (FR-003)?** — Z rundy Sokratesa; nierozstrzygnięte. Owner: user. Block: S-01.
 8. **Jak weryfikować zapisany wynik po zmianie stanowisk partii (FR-005 bez FR-006)?** — Bez zapisanych odpowiedzi wynik nie jest weryfikowalny po zmianie stanowisk. Owner: user. Block: S-04.
 9. **Jaki jest docelowy ruch (`target_scale.qps`) i wolumen danych (`target_scale.data_volume`)?** — Niepodane; znana tylko liczba użytkowników (min 5, średnio 20, max 50). Owner: user. Block: roadmap-wide (informacyjnie).

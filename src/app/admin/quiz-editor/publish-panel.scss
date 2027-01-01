@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  margin-top: 2rem;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+
+  &:focus {
+    outline: none; // focused by script only, to keep the reading position
+  }
+}
+
+ul {
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  margin: 0 0.5rem 0 0;
+}
+
+.hint {
+  margin-bottom: 1rem;
+}
+
+.notice p {
+  margin-top: 0;
+}
+
+.notice.error {
+  margin-top: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+[role='status']:empty {
+  margin: 0;
+}

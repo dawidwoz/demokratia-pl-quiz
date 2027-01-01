@@ -1,0 +1,351 @@
+<ng-template #fieldError let-message let-id="id">
+  @if (message) {
+    <p class="field-error" [id]="id">{{ message }}</p>
+  }
+</ng-template>
+
+<section aria-labelledby="editor-heading">
+  <p><a routerLink="/admin/quizy">Wszystkie quizy</a></p>
+  <h1 id="editor-heading">{{ id() === undefined ? 'Nowy quiz' : 'Edycja quizu' }}</h1>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="meta" role="status">Wczytywanie…</p>
+    }
+    @case ('unauthenticated') {
+      <app-admin-denied reason="unauthenticated" />
+    }
+    @case ('forbidden') {
+      <app-admin-denied reason="forbidden" />
+    }
+    @case ('not-found') {
+      <p class="notice" data-testid="not-found">Nie znaleziono tego quizu.</p>
+    }
+    @case ('error') {
+      <p class="notice error" role="alert" data-testid="load-error">
+        {{ error() }}
+        <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+      </p>
+    }
+    @default {
+      @let quizForm = form();
+      @let published = quiz()?.published ?? false;
+      @if (published) {
+        <p class="notice" data-testid="published-note">
+          <strong>Ten quiz jest opublikowany.</strong> Zapisane zmiany od razu widać na stronie. Nie
+          można teraz dodawać ani usuwać pytań i zmieniać partii, bo ktoś może właśnie rozwiązywać
+          ten quiz.
+        </p>
+      } @else if (quiz()) {
+        <p class="meta" data-testid="draft-note">Wersja robocza: nie widać jej na stronie.</p>
+      }
+
+      <form [formGroup]="quizForm" novalidate>
+        <fieldset class="plain" [disabled]="saving() || publishing()">
+          <div class="field">
+            @let titleError = errorOf(quizForm.controls.title, limits.title);
+            <label for="quiz-title">Tytuł</label>
+            <input
+              id="quiz-title"
+              type="text"
+              formControlName="title"
+              aria-describedby="quiz-title-error"
+              [attr.aria-invalid]="!!titleError"
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                fieldError;
+                context: { $implicit: titleError, id: 'quiz-title-error' }
+              "
+            />
+          </div>
+          <div class="field">
+            @let descriptionError = errorOf(quizForm.controls.description, limits.description);
+            <label for="quiz-description">Opis (opcjonalny)</label>
+            <textarea
+              id="quiz-description"
+              rows="3"
+              formControlName="description"
+              aria-describedby="quiz-description-error"
+              [attr.aria-invalid]="!!descriptionError"
+            ></textarea>
+            <ng-container
+              *ngTemplateOutlet="
+                fieldError;
+                context: { $implicit: descriptionError, id: 'quiz-description-error' }
+              "
+            />
+          </div>
+
+          <fieldset class="parties" formArrayName="parties">
+            <legend>Partie w quizie</legend>
+            @for (party of parties(); track party.id; let index = $index) {
+              <label>
+                <input type="checkbox" [formControlName]="index" />
+                {{ party.name }}
+              </label>
+            }
+          </fieldset>
+
+          <h2>Pytania ({{ quizForm.controls.questions.length }})</h2>
+          <p class="visually-hidden" role="status" data-testid="announcement">
+            {{ announcement() }}
+          </p>
+          <ol class="questions" formArrayName="questions">
+            @for (
+              question of quizForm.controls.questions.controls;
+              track question;
+              let index = $index, first = $first, last = $last
+            ) {
+              @let open = expanded().has(question);
+              @let saved = stored(question);
+              @let prefix = 'question-' + index;
+              <li class="card" data-testid="question" [id]="prefix" [formGroupName]="index">
+                <h3>
+                  <button
+                    type="button"
+                    class="toggle"
+                    data-action="toggle"
+                    [attr.aria-expanded]="open"
+                    (click)="toggle(question)"
+                  >
+                    <span class="meta">Pytanie {{ index + 1 }}</span>
+                    {{ question.value.text?.trim() || 'Bez treści' }}
+                  </button>
+                </h3>
+
+                @if (open) {
+                  @let controls = question.controls;
+                  <div class="field">
+                    @let textError = errorOf(controls.text, limits.text);
+                    <label [for]="prefix + '-text'">Treść pytania</label>
+                    <textarea
+                      rows="3"
+                      formControlName="text"
+                      [id]="prefix + '-text'"
+                      [attr.aria-describedby]="prefix + '-text-error ' + prefix + '-text-warning'"
+                      [attr.aria-invalid]="!!textError"
+                    ></textarea>
+                    <ng-container
+                      *ngTemplateOutlet="
+                        fieldError;
+                        context: { $implicit: textError, id: prefix + '-text-error' }
+                      "
+                    />
+                    @if (textChanged(question)) {
+                      <p
+                        class="notice"
+                        role="status"
+                        data-testid="text-warning"
+                        [id]="prefix + '-text-warning'"
+                      >
+                        To pytanie ma zapisane stanowiska partii ({{ saved?.stanceCount }}).
+                        Sprawdź, czy po zmianie treści nadal do niego pasują.
+                      </p>
+                    }
+                  </div>
+
+                  <div class="field">
+                    @let weightError = errorOf(controls.weight);
+                    <label [for]="prefix + '-weight'">Waga</label>
+                    <select
+                      formControlName="weight"
+                      [id]="prefix + '-weight'"
+                      [attr.aria-describedby]="prefix + '-weight-hint ' + prefix + '-weight-error'"
+                      [attr.aria-invalid]="!!weightError"
+                    >
+                      @for (weight of [1, 2, 3]; track weight) {
+                        <option [ngValue]="weight">{{ weight }}</option>
+                      }
+                    </select>
+                    <p class="hint" [id]="prefix + '-weight-hint'">
+                      Domyślnie 2. Wagę 1 lub 3 wybierz tylko ze względu na skutki dla obywateli,
+                      nigdy ze względu na stanowiska partii.
+                    </p>
+                    <ng-container
+                      *ngTemplateOutlet="
+                        fieldError;
+                        context: { $implicit: weightError, id: prefix + '-weight-error' }
+                      "
+                    />
+                  </div>
+
+                  <div class="field">
+                    @let labelError = errorOf(controls.sourceLabel, limits.sourceLabel);
+                    <label [for]="prefix + '-label'">Źródło</label>
+                    <input
+                      type="text"
+                      formControlName="sourceLabel"
+                      [id]="prefix + '-label'"
+                      [attr.aria-describedby]="prefix + '-label-error'"
+                      [attr.aria-invalid]="!!labelError"
+                    />
+                    <ng-container
+                      *ngTemplateOutlet="
+                        fieldError;
+                        context: { $implicit: labelError, id: prefix + '-label-error' }
+                      "
+                    />
+                  </div>
+
+                  <div class="field">
+                    @let urlError = errorOf(controls.sourceUrl, limits.sourceUrl);
+                    <label [for]="prefix + '-url'">Adres źródła (opcjonalny)</label>
+                    <input
+                      type="url"
+                      formControlName="sourceUrl"
+                      placeholder="https://"
+                      [id]="prefix + '-url'"
+                      [attr.aria-describedby]="prefix + '-url-error'"
+                      [attr.aria-invalid]="!!urlError"
+                    />
+                    <ng-container
+                      *ngTemplateOutlet="
+                        fieldError;
+                        context: { $implicit: urlError, id: prefix + '-url-error' }
+                      "
+                    />
+                  </div>
+
+                  <div class="field">
+                    @let dateError = errorOf(controls.sourceDate);
+                    <label [for]="prefix + '-date'">Data źródła</label>
+                    <input
+                      type="text"
+                      formControlName="sourceDate"
+                      placeholder="dd/mm/rrrr"
+                      autocomplete="off"
+                      [id]="prefix + '-date'"
+                      [attr.aria-describedby]="prefix + '-date-error'"
+                      [attr.aria-invalid]="!!dateError"
+                    />
+                    <ng-container
+                      *ngTemplateOutlet="
+                        fieldError;
+                        context: { $implicit: dateError, id: prefix + '-date-error' }
+                      "
+                    />
+                  </div>
+                }
+
+                <div class="question-actions">
+                  @if (removing() === question) {
+                    <span data-testid="remove-question">
+                      Usunąć pytanie {{ index + 1 }}?
+                      @if (saved?.stanceCount) {
+                        Zapis usunie też jego stanowiska partii ({{ saved?.stanceCount }}).
+                      }
+                    </span>
+                    <button
+                      type="button"
+                      class="button"
+                      data-action="confirm-remove"
+                      (click)="confirmRemove(index)"
+                    >
+                      Usuń
+                    </button>
+                    <button
+                      type="button"
+                      class="link"
+                      data-action="cancel-remove"
+                      (click)="cancelRemove(index)"
+                    >
+                      Anuluj
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="button"
+                      data-action="move-up"
+                      [attr.aria-label]="'Przenieś pytanie ' + (index + 1) + ' wyżej'"
+                      [disabled]="first"
+                      (click)="move(index, -1)"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      class="button"
+                      data-action="move-down"
+                      [attr.aria-label]="'Przenieś pytanie ' + (index + 1) + ' niżej'"
+                      [disabled]="last"
+                      (click)="move(index, 1)"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      class="button"
+                      data-action="remove"
+                      [attr.aria-label]="'Usuń pytanie ' + (index + 1)"
+                      [disabled]="published"
+                      (click)="askRemove(question, index)"
+                    >
+                      Usuń
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+          <button
+            type="button"
+            class="button ghost"
+            data-action="add-question"
+            [disabled]="published || quizForm.controls.questions.length >= maxQuestions"
+            (click)="addQuestion()"
+          >
+            Dodaj pytanie
+          </button>
+        </fieldset>
+
+        @if (saveError(); as message) {
+          <div class="notice error" role="alert" data-testid="save-error">
+            {{ message }}
+            @if (remedy() === 'login') {
+              <a href="/logowanie" target="_blank" rel="noopener">Zaloguj się w nowej karcie</a>
+            } @else if (remedy() === 'list') {
+              <a href="/admin/quizy" target="_blank" rel="noopener"
+                >Otwórz listę quizów w nowej karcie</a
+              >
+            } @else if (remedy() === 'reload') {
+              <button type="button" class="link" data-action="discard" (click)="discardAndReload()">
+                Odrzuć moje zmiany i wczytaj ponownie
+              </button>
+            }
+          </div>
+        }
+        <div class="form-actions">
+          <button
+            type="button"
+            class="button primary"
+            data-action="save"
+            [disabled]="publishing()"
+            (click)="save()"
+          >
+            {{ saving() ? 'Zapisywanie…' : quiz() ? 'Zapisz zmiany' : 'Utwórz wersję roboczą' }}
+          </button>
+          <span role="status" data-testid="save-status">
+            @if (quizForm.dirty) {
+              Masz niezapisane zmiany.
+            } @else {
+              {{ savedMessage() }}
+            }
+          </span>
+        </div>
+      </form>
+
+      @if (quiz(); as stored) {
+        <app-publish-panel
+          [quiz]="stored"
+          [parties]="parties()"
+          [userId]="userId()"
+          [unsaved]="quizForm.dirty"
+          [saving]="saving()"
+          [(busy)]="publishing"
+          (changed)="publishingChanged($event)"
+        />
+      }
+    }
+  }
+</section>

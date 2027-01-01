@@ -15,8 +15,8 @@ export const CONTROLLER_NAME = 'Quiz Demokratia PL';
 /** E-mail address (or other contact) users write to about their data and complaints. */
 export const PRIVACY_CONTACT = 'support@quiz.demokratia.pl';
 
-/** Date from which this version applies, e.g. '2026-12-06'. */
-export const EFFECTIVE_DATE = '2026-12-28';
+/** Date from which this version applies, e.g. '2027-01-01'. */
+export const EFFECTIVE_DATE = '2027-01-01';
 
 /** Flip to true once the owner has read and approved both texts. */
 export const LEGAL_REVIEWED = true;

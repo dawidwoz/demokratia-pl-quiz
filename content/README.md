@@ -1,5 +1,7 @@
 # Quiz content
 
+**A JSON file is only the way a new quiz gets into the database.** Once a quiz is live, the database is the source of truth: correct it in the admin panel (`/admin/quizy`), not here. The panel does not change the JSON file, so the two drift apart. Stances, justifications and new parties cannot be edited in the panel yet (roadmap S-06); until then a correction to them needs a hand-written migration with `UPDATE`s.
+
 The real quiz (parties, questions, stances, justifications) is handed over as **one JSON file per quiz** in `content/quizzes/`. A validator rejects anything incomplete or inconsistent, and a generator turns the file into the seed migration that replaces the fictional sample quiz.
 
 You can fill the file yourself, or paste raw notes (a table, a list, a spreadsheet export) into the chat and ask for them to be normalised into the file. Nothing is ever invented: a missing stance, source, date or justification is reported as an error, not filled in.
@@ -22,7 +24,9 @@ You can fill the file yourself, or paste raw notes (a table, a list, a spreadshe
    node api/scripts/build-content-migration.js build content/quizzes/<slug>.json --out api/migrations/0008_seed_real_quiz.sql
    ```
 
-5. Test the migration on a scratch database before any deploy (see "Migrations" in `api/README.md`). A deployed migration cannot be undone by a rollback; corrections need a new migration.
+   Apart from removing the old sample quiz, the migration only inserts: it contains the quiz, **all its parties**, its questions and its stances, and publishes the quiz. It fails, and changes nothing, when one of the ids is already in the database. So never generate it again for a quiz that is already there, and give new quizzes ids that are free (the panel takes the next free numbers too). For a quiz with parties that already exist, create it in the panel instead.
+
+5. Test the migration on a scratch database before any deploy (see "Migrations" in `api/README.md`). A deployed migration cannot be undone by a rollback; corrections are made in the panel.
 
 The same commands exist as `npm --prefix api run content:check -- <file>` and `content:build -- <file> --out <file>`; npm runs them inside `api/`, so paths are relative to `api/` (for example `../content/quizzes/<slug>.json`).
 
@@ -57,12 +61,12 @@ A complete example is in `content/quizzes/_template.json`.
 
 | Field                                       | Rule                                                                                                                                                      |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `quiz.id`, `parties[].id`, `questions[].id` | Positive whole numbers you choose, unique within the file. Keep them stable: a later correction deletes and re-inserts the same ids.                      |
+| `quiz.id`, `parties[].id`, `questions[].id` | Positive whole numbers you choose, unique within the file and not yet used in the database.                                                               |
 | `quiz.title`                                | Required, at most 200 characters. `quiz.description` is optional text.                                                                                    |
 | `parties[].name`                            | Required, at most 120 characters, unique ignoring case and accents. At least 2 parties.                                                                   |
 | `questions`                                 | At least 8 (draft mode: at least 1). The order in the file is the order in the quiz.                                                                      |
 | `questions[].text`                          | Required, at most 500 characters.                                                                                                                         |
-| `questions[].weight`                        | Whole number 1, 2 or 3: how important the question is.                                                                                                    |
+| `questions[].weight`                        | Whole number 1, 2 or 3: how important the question is. Use 2 by default; 1 or 3 only for the effect on citizens, never because of party stances.          |
 | `source` (question and position)            | `label` required (at most 255 characters), `url` optional (`http(s)://…`, at most 500 characters), `date` required as `YYYY-MM-DD` and not in the future. |
 | `positions[].party`                         | The `id` of a party from `parties`, at most one position per party and question.                                                                          |
 | `positions[].basis`                         | `vote` (a Sejm vote) or `declaration`.                                                                                                                    |

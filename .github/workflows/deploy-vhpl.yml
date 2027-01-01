@@ -24,6 +24,7 @@
 # migration fails the job and leaves the previous code in place.
 # A rollback target without api/migrations/ skips the migration steps, and one without api/db.js skips the DB
 # smoke check. Rollback never undoes applied migrations, so keep them backward-compatible.
+# A rollback to code from before the admin panel (PR 16) makes draft quizzes public: see api/README.md.
 #
 # Why in place (no releases/ + current symlink): the cPanel Node selector records the RESOLVED path of the
 # app root and names its virtualenv after it, so a symlink that moves between releases leaves the app

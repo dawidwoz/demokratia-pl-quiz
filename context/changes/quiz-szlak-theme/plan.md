@@ -442,16 +442,16 @@ Brak zmian w bazie i API. Wycofanie to cofnięcie PR-a. Po cofnięciu PR 2 wpis 
 
 #### Automated
 
-- [x] 4.1 Testy quizu pokrywają: fokus po wyniku i po ponownym starcie, 404 bez przycisku ponowienia, niepoprawny identyfikator, błąd serwera z ponowieniem, napis w trakcie wysyłania: `npm run test:app`
-- [x] 4.2 Wszystkie testy przechodzą: `npm test`
-- [x] 4.3 Build produkcyjny przechodzi: `npm run build`
+- [x] 4.1 Testy quizu pokrywają: fokus po wyniku i po ponownym starcie, 404 bez przycisku ponowienia, niepoprawny identyfikator, błąd serwera z ponowieniem, napis w trakcie wysyłania: `npm run test:app` — aaca5df
+- [x] 4.2 Wszystkie testy przechodzą: `npm test` — aaca5df
+- [x] 4.3 Build produkcyjny przechodzi: `npm run build` — aaca5df
 
 #### Manual
 
 - [ ] 4.4 Macierz default, hover, focus-visible, disabled, error, empty, loading jest przejrzana na podglądzie w obu motywach, na komputerze i przy 390px; zrzuty są w opisie PR 1
-- [x] 4.5 Cały quiz da się przejść samą klawiaturą, od startu do szczegółów wyniku
-- [x] 4.6 Panel zapisu wyniku jest obejrzany w działającej aplikacji po zalogowaniu
-- [x] 4.7 `/quiz/999` pokazuje „Nie ma takiego quizu.” z działającym linkiem
+- [x] 4.5 Cały quiz da się przejść samą klawiaturą, od startu do szczegółów wyniku — aaca5df
+- [x] 4.6 Panel zapisu wyniku jest obejrzany w działającej aplikacji po zalogowaniu — aaca5df
+- [x] 4.7 `/quiz/999` pokazuje „Nie ma takiego quizu.” z działającym linkiem — aaca5df
 
 ### Phase 5: Przełącznik i polityka
 

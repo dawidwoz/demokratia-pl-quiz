@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { watchStorageWrites } from '../../testing/storage-watch';
 import { AuthState } from '../auth/auth-state';
+import { AuthUser } from '../auth/auth.models';
 import { PartyResult, SavedResult } from '../quiz.models';
 import { MyResults } from './my-results';
 import { topParties } from './top-parties';
@@ -27,8 +28,8 @@ const saved = (id: number, parties: PartyResult[], quizTitle = 'Sejm X kadencji'
   parties,
 });
 
-const jan = { id: 3, email: 'jan@example.com' };
-const ewa = { id: 4, email: 'ewa@example.com' };
+const jan: AuthUser = { id: 3, email: 'jan@example.com', role: 'user' };
+const ewa: AuthUser = { id: 4, email: 'ewa@example.com', role: 'user' };
 
 describe('topParties', () => {
   it('returns every party tied at the top, in stored order', () => {

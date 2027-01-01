@@ -22,6 +22,7 @@ function toUser(row) {
     email: row.email,
     passwordHash: row.password_hash,
     emailVerified: Boolean(row.email_verified),
+    role: row.role,
   };
 }
 
@@ -42,7 +43,7 @@ async function createUser({ email, passwordHash, termsVersion }) {
 // returned email with the one it asked for (see findAccount in auth-service.js).
 async function findUserByEmail(email) {
   const [rows] = await db.query(
-    'SELECT id, email, password_hash, email_verified_at IS NOT NULL AS email_verified ' +
+    'SELECT id, email, password_hash, email_verified_at IS NOT NULL AS email_verified, role ' +
       'FROM users WHERE email = ?',
     [email],
   );
@@ -68,17 +69,17 @@ async function createSession({ tokenHash, userId }) {
   );
 }
 
-// -> { id, email } while the session is inside both its absolute and idle limits and the account is
-// verified; otherwise null. Does not refresh the session (see touchSession).
+// -> { id, email, role } while the session is inside both its absolute and idle limits and the account
+// is verified; otherwise null. The role is read every time, so revoking it works from the next request. Does not refresh the session (see touchSession).
 async function getSession(tokenHash) {
   const [rows] = await db.query(
-    'SELECT u.id, u.email FROM sessions s JOIN users u ON u.id = s.user_id ' +
+    'SELECT u.id, u.email, u.role FROM sessions s JOIN users u ON u.id = s.user_id ' +
       'WHERE s.token_hash = ? AND s.expires_at > NOW() ' +
       'AND s.last_seen_at > DATE_SUB(NOW(), INTERVAL ? SECOND) ' +
       'AND u.email_verified_at IS NOT NULL',
     [tokenHash, config.SESSION_IDLE_SECONDS],
   );
-  return rows.length > 0 ? { id: rows[0].id, email: rows[0].email } : null;
+  return rows.length > 0 ? { id: rows[0].id, email: rows[0].email, role: rows[0].role } : null;
 }
 
 // Refreshes the idle timer, at most once per SESSION_TOUCH_SECONDS.

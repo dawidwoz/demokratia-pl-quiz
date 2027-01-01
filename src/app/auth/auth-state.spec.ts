@@ -4,9 +4,10 @@ import { TestBed } from '@angular/core/testing';
 
 import { environment } from '../../environments/environment';
 import { AuthState } from './auth-state';
+import { AuthUser } from './auth.models';
 import { watchStorageWrites } from '../../testing/storage-watch';
 
-const user = { id: 3, email: 'jan@example.com' };
+const user: AuthUser = { id: 3, email: 'jan@example.com', role: 'user' };
 
 describe('AuthState', () => {
   let state: AuthState;
@@ -71,6 +72,13 @@ describe('AuthState', () => {
     http.expectOne(url('login')).flush({ user });
     expect(state.user()).toEqual(user);
     expect(state.ready()).toBe(true);
+  });
+
+  it('recheck() notices that the role of the same user changed', () => {
+    state.user.set(user);
+    state.recheck();
+    http.expectOne(url('me')).flush({ user: { ...user, role: 'admin' } });
+    expect(state.user()?.role).toBe('admin');
   });
 
   it('logout() clears the user once the API confirms', () => {

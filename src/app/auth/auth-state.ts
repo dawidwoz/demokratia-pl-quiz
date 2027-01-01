@@ -17,7 +17,7 @@ export class AuthState {
 
   /** Compared by value, so hearing about the same user again does not make pages reload. */
   readonly user = signal<AuthUser | null>(null, {
-    equal: (a, b) => a?.id === b?.id && a?.email === b?.email,
+    equal: (a, b) => a?.id === b?.id && a?.email === b?.email && a?.role === b?.role,
   });
   /** False until the first `/auth/me` answer, so the header does not flash the wrong links. */
   readonly ready = signal(false);

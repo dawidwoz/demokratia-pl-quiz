@@ -2,6 +2,8 @@
 export interface AuthUser {
   id: number;
   email: string;
+  /** Only decides what the app shows; the API checks the role itself on every admin request. */
+  role: 'user' | 'admin';
 }
 
 /** Body of `GET /auth/me` and `POST /auth/login`: `user` is null for an anonymous visitor. */

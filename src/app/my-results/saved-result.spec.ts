@@ -6,6 +6,7 @@ import { Router, provideRouter } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { watchStorageWrites } from '../../testing/storage-watch';
 import { AuthState } from '../auth/auth-state';
+import { AuthUser } from '../auth/auth.models';
 import { SavedResult } from '../quiz.models';
 import { SavedResultPage } from './saved-result';
 
@@ -22,7 +23,7 @@ const saved: SavedResult = {
   ],
 };
 
-const jan = { id: 3, email: 'jan@example.com' };
+const jan: AuthUser = { id: 3, email: 'jan@example.com', role: 'user' };
 
 describe('SavedResultPage', () => {
   let fixture: ComponentFixture<SavedResultPage>;
@@ -135,7 +136,7 @@ describe('SavedResultPage', () => {
       .flush({ status: 'error', code: 'account_changed' }, { status: 409, statusText: 'Conflict' });
     http
       .expectOne(`${environment.apiBaseUrl}/auth/me`)
-      .flush({ user: { id: 4, email: 'ewa@example.com' } });
+      .flush({ user: { id: 4, email: 'ewa@example.com', role: 'user' } });
     fixture.detectChanges();
     http.expectOne(url(7)).flush({ status: 'not_found' }, { status: 404, statusText: 'NF' });
     fixture.detectChanges();

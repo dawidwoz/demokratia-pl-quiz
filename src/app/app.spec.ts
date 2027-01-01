@@ -51,7 +51,7 @@ describe('App', () => {
   });
 
   it('shows "Moje wyniki", the email and a logout button when signed in, and no sign-in links', () => {
-    auth.user.set({ id: 3, email: 'jan@example.com' });
+    auth.user.set({ id: 3, email: 'jan@example.com', role: 'user' });
     auth.ready.set(true);
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="user-email"]')?.textContent).toContain(
@@ -73,7 +73,7 @@ describe('App', () => {
 
   it('logs out through the API, clears the user and goes to the quiz list', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    auth.user.set({ id: 3, email: 'jan@example.com' });
+    auth.user.set({ id: 3, email: 'jan@example.com', role: 'user' });
     auth.ready.set(true);
     fixture.detectChanges();
     el.querySelector<HTMLButtonElement>('[data-action="logout"]')?.click();
@@ -85,7 +85,7 @@ describe('App', () => {
   });
 
   it('asks the API again when logout fails, instead of assuming', () => {
-    auth.user.set({ id: 3, email: 'jan@example.com' });
+    auth.user.set({ id: 3, email: 'jan@example.com', role: 'user' });
     auth.ready.set(true);
     fixture.detectChanges();
     el.querySelector<HTMLButtonElement>('[data-action="logout"]')?.click();
@@ -94,8 +94,8 @@ describe('App', () => {
       .flush({}, { status: 503, statusText: 'Unavailable' });
     http
       .expectOne(`${environment.apiBaseUrl}/auth/me`)
-      .flush({ user: { id: 3, email: 'jan@example.com' } });
-    expect(auth.user()).toEqual({ id: 3, email: 'jan@example.com' });
+      .flush({ user: { id: 3, email: 'jan@example.com', role: 'user' } });
+    expect(auth.user()).toEqual({ id: 3, email: 'jan@example.com', role: 'user' });
   });
 
   it('asks who is signed in when a signed-in visitor comes back to the tab, once at a time', () => {
@@ -103,7 +103,7 @@ describe('App', () => {
     window.dispatchEvent(new Event('focus'));
     http.expectNone(meUrl); // anonymous visitors cause no request
 
-    auth.user.set({ id: 3, email: 'jan@example.com' });
+    auth.user.set({ id: 3, email: 'jan@example.com', role: 'user' });
     auth.ready.set(true);
     fixture.detectChanges();
     window.dispatchEvent(new Event('focus'));
@@ -112,7 +112,7 @@ describe('App', () => {
     expect(auth.user()?.id).toBe(3); // a failed check is not a logout
 
     window.dispatchEvent(new Event('focus'));
-    http.expectOne(meUrl).flush({ user: { id: 4, email: 'ewa@example.com' } });
+    http.expectOne(meUrl).flush({ user: { id: 4, email: 'ewa@example.com', role: 'user' } });
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="user-email"]')?.textContent).toContain('ewa@');
   });

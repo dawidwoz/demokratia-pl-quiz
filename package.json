@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "npm run test:app && npm run test:api",
+    "test": "npm run test:ui && npm run test:app && npm run test:api",
+    "test:ui": "node scripts/check-ui-tokens.mjs",
     "test:app": "ng test --no-watch",
     "test:api": "npm --prefix api test"
   },

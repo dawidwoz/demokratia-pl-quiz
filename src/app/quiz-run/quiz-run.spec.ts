@@ -139,6 +139,20 @@ describe('QuizRun', () => {
     expect(submitButton()?.disabled).toBe(true);
   });
 
+  it('puts the point at the place in the quiz, whatever was answered or skipped', () => {
+    const at = () => {
+      const line = el.querySelector<HTMLElement>('app-route-line');
+      return Number(line?.style.getPropertyValue('--at'));
+    };
+    expect(at()).toBe(1 / 8);
+    answer('za');
+    for (let i = 0; i < 5; i++) skip();
+    expect(el.textContent).toContain('Pytanie 7 z 8');
+    expect(at()).toBe(0.875);
+    click('[data-action="back"]');
+    expect(at()).toBe(0.75);
+  });
+
   it('posts only the answered questions and renders the result', () => {
     answerThreeSkipRest();
     click('[data-action="back"]');
@@ -161,6 +175,7 @@ describe('QuizRun', () => {
     // The denominator is the number of questions the user answered (4), not the quiz total (8).
     expect(el.textContent).toContain('na podstawie 4 z 4 pytań');
     expect(el.textContent).toContain('brak danych');
+    expect(el.querySelector('.lead')?.textContent).toContain('Twoje odpowiedzi: 4 z 8 pytań');
   });
 
   describe('result details ("Dlaczego taki wynik")', () => {
@@ -193,6 +208,10 @@ describe('QuizRun', () => {
       );
       expect(block(4).querySelector('summary')?.textContent).toContain('Pominięte');
       expect(block(4).querySelector('summary')?.textContent).not.toContain('Twoja odpowiedź');
+      const looksSkipped = [1, 2, 3, 4].map((n) =>
+        block(n).querySelector('.your-answer')?.classList.contains('skipped'),
+      );
+      expect(looksSkipped).toEqual([false, false, false, true]);
     });
 
     it('shows each party’s stance with justification, source link and date', () => {
@@ -336,6 +355,76 @@ describe('QuizRun', () => {
     expect(el.textContent).toContain('Inne pytanie');
     expect(el.textContent).toContain('Pytanie 1 z 1');
     expect(el.querySelector('[aria-pressed="true"]')).toBeNull();
+  });
+
+  describe('when the quiz cannot be shown', () => {
+    const open = (id: string) => {
+      fixture.componentRef.setInput('id', id);
+      fixture.detectChanges();
+    };
+    const retry = () => el.querySelector('[data-action="retry"]');
+
+    it('says there is no such quiz on 404, with a way back and no retry', () => {
+      open('999');
+      http
+        .expectOne(`${environment.apiBaseUrl}/quizzes/999`)
+        .flush({ status: 'not_found' }, { status: 404, statusText: 'Not Found' });
+      fixture.detectChanges();
+      const notice = el.querySelector('[data-testid="not-found"]');
+      expect(notice?.textContent).toContain('Nie ma takiego quizu.');
+      expect(notice?.querySelector('a[href="/"]')).not.toBeNull();
+      expect(retry()).toBeNull();
+    });
+
+    it('says the same for an address that is not a quiz id, without asking the API', () => {
+      for (const id of ['abc', '0', '1.5']) {
+        open(id);
+        expect(el.querySelector('[data-testid="not-found"]')).not.toBeNull();
+        expect(retry()).toBeNull();
+      }
+    });
+
+    it('offers a retry when the server fails, and recovers', () => {
+      open('2');
+      const url = `${environment.apiBaseUrl}/quizzes/2`;
+      http.expectOne(url).flush({}, { status: 503, statusText: 'Unavailable' });
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="load-error"]')?.textContent).toContain(
+        'Nie udało się wczytać quizu.',
+      );
+      expect(el.querySelector('[data-testid="not-found"]')).toBeNull();
+      click('[data-action="retry"]');
+      expect(el.querySelector('[role="status"]')?.textContent).toContain('Ładowanie…');
+      http.expectOne(url).flush({ ...quiz, id: 2 });
+      fixture.detectChanges();
+      expect(el.textContent).toContain('Pytanie 1 z 8');
+      expect(el.querySelector('[data-testid="load-error"]')).toBeNull();
+    });
+  });
+
+  it('announces the number and the text of the next question and keeps the focus on the button', () => {
+    document.body.append(el);
+    const button = el.querySelector<HTMLButtonElement>('[data-answer="za"]')!;
+    button.focus();
+    answer('za');
+    const live = el.querySelector('[aria-live="polite"]');
+    expect(live?.textContent).toContain('Pytanie 2 z 8');
+    expect(live?.querySelector('h1')?.textContent).toBe('Pytanie 2');
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('moves the focus to the heading of the result, and of the first question after a restart', () => {
+    document.body.append(el); // only an element in the document can take the focus
+    answerThreeSkipRest();
+    click('[data-action="back"]');
+    answer('za');
+    click('[data-action="submit"]');
+    expect(submitButton()?.textContent).toContain('Liczenie wyniku…');
+    http.expectOne(`${environment.apiBaseUrl}/quizzes/1/result`).flush(result);
+    fixture.detectChanges();
+    expect(document.activeElement?.id).toBe('result-heading');
+    click('.actions button.button');
+    expect(document.activeElement?.id).toBe('question-heading');
   });
 
   it('ignores a late response from a previous id', () => {

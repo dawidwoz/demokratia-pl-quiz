@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import { environment } from '../environments/environment';
 import { unsavedChangesGuard } from './admin/unsaved-changes.guard';
 import { ForgotPassword } from './auth/forgot-password/forgot-password';
 import { Login } from './auth/login/login';
@@ -66,5 +67,6 @@ export const routes: Routes = [
       import('./admin/quiz-preview/quiz-preview').then((file) => file.QuizPreview),
     title: 'Podgląd quizu – panel admina | Z kim mi po drodze',
   },
+  ...environment.devRoutes,
   { path: '**', redirectTo: '' },
 ];

@@ -72,6 +72,8 @@ describe('SavedResultPage', () => {
     expect(parties[0].textContent).toContain('75%');
     expect(parties[0].textContent).toContain('na podstawie 12 z 12 pytań');
     expect(parties[1].textContent).toContain('brak danych');
+    expect(parties[1].textContent).toContain('Partia nie miała stanowiska');
+    expect(el.querySelector('.lead')?.textContent).toMatch(/Twoje odpowiedzi:\s+12 z 20 pytań/);
     expect(el.querySelector('[data-testid="snapshot-note"]')?.textContent).toContain(
       'Twoich odpowiedzi nie przechowujemy',
     );

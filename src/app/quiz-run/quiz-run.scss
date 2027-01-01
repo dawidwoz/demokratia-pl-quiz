@@ -1,111 +1,135 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
 h1 {
-  margin: 0.25rem 0 0.75rem;
-  font-size: 1.5rem;
+  margin: var(--space-3) 0;
   line-height: 1.3;
 }
 
 .source {
-  margin: 0 0 1.25rem;
+  margin: 0 0 var(--space-5);
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
+}
+
+.loading {
+  // About as tall as a question, so the footer does not jump when the quiz arrives.
+  min-height: 24rem;
 }
 
 .answers {
   display: grid;
-  gap: 0.6rem;
-  margin-bottom: 1rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.results {
-  display: grid;
-  gap: 0.75rem;
-  list-style: none;
-  margin: 1rem 0;
-  padding: 0;
-}
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.value {
-  font-size: 1.4rem;
-  font-weight: 700;
+  gap: var(--space-2);
 }
 
 .muted {
   color: var(--muted);
 }
 
+// One readable column, or from 56rem the parties next to the reasons.
+.result-layout {
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+@container (min-width: 56rem) {
+  .result-layout {
+    max-width: none;
+  }
+
+  .columns {
+    grid-template-columns: 22rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .lead,
+  .save {
+    max-width: var(--content-width);
+  }
+}
+
 .save {
-  margin: 1.5rem 0 1rem;
+  margin: var(--space-5) 0 var(--space-4);
 
   h2 {
-    margin: 0 0 0.75rem;
-    font-size: 1.2rem;
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
   }
 
   .notice {
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--space-3);
   }
 }
 
-.details {
-  margin: 1.5rem 0;
-
-  h2 {
-    margin: 0 0 0.25rem;
-    font-size: 1.2rem;
-  }
+.details h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
 }
 
 .question {
-  margin-top: 0.6rem;
-  padding: 0.75rem 1rem;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
 
   summary {
     cursor: pointer;
     font-weight: 600;
 
     &:focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-      border-radius: 0.25rem;
+      border-radius: var(--radius-sm);
     }
   }
 
+  // Looks like the button chosen in the quiz. One colour for every answer, so none seems right or wrong.
   .your-answer {
     display: block;
-    margin-top: 0.15rem;
-    color: var(--muted);
-    font-size: 0.9rem;
-    font-weight: 400;
+    width: fit-content;
+    margin-top: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: var(--text-sm);
+
+    &.skipped {
+      border: 1px dashed var(--border-strong);
+      background: none;
+      color: var(--muted);
+      font-weight: 400;
+    }
   }
 }
 
 .positions {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
   list-style: none;
-  margin: 0.75rem 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
 
   li {
-    padding-top: 0.75rem;
+    padding-top: var(--space-3);
     border-top: 1px solid var(--border);
 
     // Angular drops the whitespace between the name and the stance, so space them in CSS.
     strong {
-      margin-right: 0.35rem;
+      margin-right: var(--space-1);
     }
 
     &:first-child {
@@ -120,25 +144,11 @@ h1 {
 }
 
 .justification {
-  margin: 0.25rem 0;
+  margin: var(--space-1) 0;
 }
 
 .position-source {
   margin: 0;
   color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.bar {
-  height: 0.6rem;
-  margin: 0.5rem 0;
-  border-radius: 999px;
-  background: var(--track);
-  overflow: hidden;
-
-  span {
-    display: block;
-    height: 100%;
-    background: var(--accent);
-  }
+  font-size: var(--text-sm);
 }

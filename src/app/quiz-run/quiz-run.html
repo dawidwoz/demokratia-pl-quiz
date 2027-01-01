@@ -1,13 +1,20 @@
-@if (loadFailed()) {
-  <p class="notice error" role="alert">
-    Nie udało się wczytać quizu.
-    <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+@if (notFound()) {
+  <p class="notice" role="alert" data-testid="not-found">
+    Nie ma takiego quizu.
     <a routerLink="/">Wróć do listy</a>
   </p>
+} @else if (loadFailed()) {
+  <p class="notice error" role="alert" data-testid="load-error">Nie udało się wczytać quizu.</p>
+  <div class="actions">
+    <button type="button" class="button" data-action="retry" (click)="load()">
+      Spróbuj ponownie
+    </button>
+    <a class="button" routerLink="/">Wróć do listy</a>
+  </div>
 } @else if (quiz(); as quiz) {
   @if (result(); as result) {
-    <section aria-labelledby="result-heading">
-      <h1 id="result-heading">Twój wynik</h1>
+    <section class="result-layout" aria-labelledby="result-heading">
+      <h1 id="result-heading" tabindex="-1">Twój wynik</h1>
       @if (quiz.isSample) {
         <p class="notice">
           To quiz przykładowy: partie i ich stanowiska są zmyślone i służą tylko do sprawdzenia
@@ -15,93 +22,69 @@
         </p>
       }
       <p class="lead">
-        Odpowiedziałeś na {{ result.answered }} z {{ result.total }} pytań. Wynik pokazuje, jak
-        często Twoje odpowiedzi zgadzały się ze stanowiskiem każdej partii, z uwzględnieniem wagi
-        pytań. To orientacyjna wskazówka, a nie rekomendacja.
+        Twoje odpowiedzi: {{ result.answered }} z {{ result.total }} pytań. Wynik pokazuje, jak
+        często zgadzały się ze stanowiskiem każdej partii, z uwzględnieniem wagi pytań. To
+        orientacyjna wskazówka, a nie rekomendacja.
       </p>
-      <ol class="results">
-        @for (party of result.parties; track party.id) {
-          <li class="card">
-            <div class="row">
-              <strong>{{ party.name }}</strong>
-              @if (party.percent === null) {
-                <span class="value muted">brak danych</span>
-              } @else {
-                <span class="value">{{ party.percent }}%</span>
-              }
-            </div>
-            @if (party.percent !== null) {
-              <div
-                class="bar"
-                role="img"
-                [attr.aria-label]="party.name + ': ' + party.percent + '% zgodności'"
-              >
-                <span [style.width.%]="party.percent"></span>
-              </div>
-            }
-            <p class="meta">
-              @if (party.counted === 0) {
-                Partia nie ma stanowiska w żadnym z pytań, na które odpowiedziałeś.
-              } @else {
-                na podstawie {{ party.counted }} z {{ result.answered }} pytań
-              }
-            </p>
-          </li>
-        }
-      </ol>
-      <section class="details" aria-labelledby="details-heading">
-        <h2 id="details-heading">Dlaczego taki wynik</h2>
-        <p class="meta">
-          Stanowisko każdej partii w każdym pytaniu, z uzasadnieniem i źródłem. Rozwiń pytanie, aby
-          je zobaczyć.
-        </p>
-        @for (item of details(); track item.id) {
-          <details class="card question" data-testid="question-details">
-            <summary>
-              {{ item.number }}. {{ item.text }}
-              <span class="your-answer">
-                @if (item.answer) {
-                  Twoja odpowiedź: {{ item.answer }}
-                } @else {
-                  Pominięte
-                }
-              </span>
-            </summary>
-            <ul class="positions">
-              @for (row of item.parties; track row.id) {
-                <li>
-                  <strong>{{ row.name }}:</strong>
-                  @if (row.position; as position) {
-                    <span class="stance">{{ labels[position.stance] }}</span>
-                    <p class="justification">
-                      @if (position.justification) {
-                        {{ position.justification }}
-                      } @else {
-                        <span class="muted">Brak uzasadnienia w danych</span>
-                      }
-                    </p>
-                    <p class="position-source">
-                      Źródło:
-                      @if (position.source.url) {
-                        <a [href]="position.source.url" target="_blank" rel="noopener noreferrer">{{
-                          position.source.label
-                        }}</a>
-                      } @else {
-                        {{ position.source.label }}
-                      }
-                      @if (position.source.date) {
-                        ({{ position.source.date | date: 'dd.MM.yyyy' }})
-                      }
-                    </p>
+      <div class="columns">
+        <app-party-results [parties]="result.parties" [answered]="result.answered" />
+        <section class="details" aria-labelledby="details-heading">
+          <h2 id="details-heading">Dlaczego taki wynik</h2>
+          <p class="meta">
+            Stanowisko każdej partii w każdym pytaniu, z uzasadnieniem i źródłem. Rozwiń pytanie,
+            aby je zobaczyć.
+          </p>
+          @for (item of details(); track item.id) {
+            <details class="card question" data-testid="question-details">
+              <summary>
+                {{ item.number }}. {{ item.text }}
+                <span class="your-answer" [class.skipped]="!item.answer">
+                  @if (item.answer) {
+                    Twoja odpowiedź: {{ item.answer }}
                   } @else {
-                    <span class="muted">Brak stanowiska</span>
+                    Pominięte
                   }
-                </li>
-              }
-            </ul>
-          </details>
-        }
-      </section>
+                </span>
+              </summary>
+              <ul class="positions">
+                @for (row of item.parties; track row.id) {
+                  <li>
+                    <strong>{{ row.name }}:</strong>
+                    @if (row.position; as position) {
+                      <span class="stance">{{ labels[position.stance] }}</span>
+                      <p class="justification">
+                        @if (position.justification) {
+                          {{ position.justification }}
+                        } @else {
+                          <span class="muted">Brak uzasadnienia w danych</span>
+                        }
+                      </p>
+                      <p class="position-source">
+                        Źródło:
+                        @if (position.source.url) {
+                          <a
+                            [href]="position.source.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >{{ position.source.label }}</a
+                          >
+                        } @else {
+                          {{ position.source.label }}
+                        }
+                        @if (position.source.date) {
+                          ({{ position.source.date | date: 'dd.MM.yyyy' }})
+                        }
+                      </p>
+                    } @else {
+                      <span class="muted">Brak stanowiska</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </details>
+          }
+        </section>
+      </div>
       @if (auth.ready()) {
         @if (auth.user()) {
           <section class="card save" aria-labelledby="save-heading" data-testid="save-panel">
@@ -169,8 +152,12 @@
       @if (quiz.isSample) {
         <p class="notice">Quiz przykładowy: dane są zmyślone.</p>
       }
-      <p class="meta" aria-live="polite">Pytanie {{ index() + 1 }} z {{ total() }}</p>
-      <h1 id="question-heading">{{ question.text }}</h1>
+      <!-- The focus stays on the answer button, so the next question has to be announced. -->
+      <div aria-live="polite" aria-atomic="true">
+        <p class="meta">Pytanie {{ index() + 1 }} z {{ total() }}</p>
+        <app-route-line [value]="position()" animated />
+        <h1 id="question-heading" tabindex="-1">{{ question.text }}</h1>
+      </div>
       <p class="source">
         Źródło:
         @if (question.source.url) {
@@ -228,7 +215,7 @@
             [disabled]="!canSubmit() || submitting()"
             (click)="submit()"
           >
-            Pokaż wynik
+            {{ submitting() ? 'Liczenie wyniku…' : 'Pokaż wynik' }}
           </button>
         }
       </div>
@@ -250,5 +237,5 @@
     </p>
   }
 } @else {
-  <p>Ładowanie…</p>
+  <p class="loading" role="status">Ładowanie…</p>
 }

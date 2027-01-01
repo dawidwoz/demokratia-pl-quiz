@@ -1,0 +1,28 @@
+<ol class="card">
+  @for (party of parties(); track party.id) {
+    <li data-testid="party">
+      <div class="row">
+        <strong>{{ party.name }}</strong>
+        @if (party.percent === null) {
+          <span class="value muted">brak danych</span>
+        } @else {
+          <span class="value">{{ party.percent }}%</span>
+        }
+      </div>
+      @if (party.percent !== null) {
+        <app-route-line
+          [value]="party.percent"
+          [label]="party.name + ': ' + party.percent + '% zgodności'"
+        />
+      }
+      <p class="meta">
+        @if (party.counted === 0) {
+          Partia {{ saved() ? 'nie miała' : 'nie ma' }} stanowiska w żadnym z pytań, na które padła
+          Twoja odpowiedź.
+        } @else {
+          na podstawie {{ party.counted }} z {{ answered() }} pytań
+        }
+      </p>
+    </li>
+  }
+</ol>

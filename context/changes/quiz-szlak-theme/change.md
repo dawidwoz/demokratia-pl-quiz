@@ -1,7 +1,7 @@
 ---
 change_id: quiz-szlak-theme
 title: Motyw „Szlak” (jasny i ciemny) z przełącznikiem dla widoku quizu i wyniku
-status: implementing
+status: implemented
 created: 2027-01-01
 updated: 2027-01-01
 archived_at: null
@@ -64,3 +64,8 @@ widok /quiz/:id, motyw Szlak (petrol, jasny i ciemny), przelacznik motywu z zapa
 3. Brak tokenu kontrolek: przyciski i pola używają `--border` o kontraście 1,38:1 (jasny) i 1,33:1 (ciemny), więc granice odpowiedzi słabo widać.
 4. Brak `color-scheme`: w trybie ciemnym natywne kontrolki (checkbox zgody, paski przewijania) mogą zostać jasne.
 5. Przypadkowa architektura: postęp to tylko tekst (`quiz-run.html:172`), ładowanie to goły tekst (`:253`), a `quiz-run.ts` nie przenosi fokusu po pokazaniu wyniku. Przy okazji: „Odpowiedziałeś” (`:18`, `:44`) to forma męska.
+
+### Zamknięcie
+
+- PR 1 (fazy 1–4) scalony 2027-01-01 bez zrzutów w opisie: decyzja właściciela; stany z punktu 4.4 są sprawdzone na podglądzie.
+- Poza planem: w wyniku przy każdym pytaniu jest wyraźnie oznaczona odpowiedź użytkownika (na prośbę właściciela).

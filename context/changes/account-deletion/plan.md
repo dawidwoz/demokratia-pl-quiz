@@ -409,15 +409,15 @@ One password hash per attempt, in the same queue as login (2 at once, 20 waiting
 #### Manual
 
 - [x] 3.4 The owner has read and approved both texts and the confirmation mail, and the effective date is right — b699161
-- [ ] 3.5 The pull request contains phases 1 to 3 together and its CI run is green
+- [x] 3.5 The pull request contains phases 1 to 3 together and its CI run is green
 
 ### Phase 4: Release and production check
 
 #### Automated
 
-- [ ] 4.1 The deploy workflow finishes with a green smoke check
+- [x] 4.1 The deploy workflow finishes with a green smoke check
 
 #### Manual
 
-- [ ] 4.2 On `quiz.demokratia.pl`, a new test account with one saved result can be deleted, the confirmation mail arrives, and logging in afterwards fails
-- [ ] 4.3 The legal pages show version 3 and the right date
+- [x] 4.2 On `quiz.demokratia.pl`, a new test account with one saved result can be deleted, the confirmation mail arrives, and logging in afterwards fails
+- [x] 4.3 The legal pages show version 3 and the right date

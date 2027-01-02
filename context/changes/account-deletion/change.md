@@ -1,7 +1,7 @@
 ---
 change_id: account-deletion
 title: Account deletion
-status: implementing
+status: implemented
 created: 2027-01-02
 updated: 2027-01-02
 archived_at: null

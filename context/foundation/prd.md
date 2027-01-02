@@ -73,6 +73,7 @@ Pierwszy przepływ MVP (zablokowany przez użytkownika):
 ### Konta
 - FR-001: User can register an account and log in. Priority: must-have
   > Socrates: Counter-argument considered: "konto odstrasza niezdecydowanego wyborcę." Resolution: FR bez zmian; konto pozostaje opcjonalne dla quizu (quiz bez konta, konto tylko do zapisu/eksportu/porównania).
+  > Zmiana (S-08, 2027-01-02): eksport nie wymaga już konta, zob. FR-008.
 
 ### Quiz i wynik
 - FR-002: User (including anonymous) can take a quiz chosen from a list of quizzes. Priority: must-have

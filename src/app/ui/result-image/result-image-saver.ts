@@ -71,6 +71,8 @@ export class ResultImageSaver {
    */
   private palette(): Palette {
     const probe = this.document.createElement('span');
+    // In a high-contrast mode the browser would give every token the same system colour.
+    probe.style.setProperty('forced-color-adjust', 'none');
     this.document.body.append(probe);
     try {
       return Object.fromEntries(

@@ -89,6 +89,13 @@ describe('ResultImageSaver', () => {
     expect(document.body.childElementCount).toBe(before);
   });
 
+  it('reads its own colours in a high-contrast mode too', async () => {
+    useCanvas(fakeContext().context, png);
+    const setProperty = vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty');
+    await saver.create(content);
+    expect(setProperty.mock.calls[0]).toEqual(['forced-color-adjust', 'none']);
+  });
+
   it('rejects when the browser has no 2D canvas', async () => {
     useCanvas(null, png);
     await expect(saver.create(content)).rejects.toThrow('canvas is not available');

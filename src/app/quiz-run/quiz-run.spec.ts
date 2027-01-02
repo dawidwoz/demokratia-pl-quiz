@@ -460,6 +460,16 @@ describe('QuizRun', () => {
       expect(exportButton()).not.toBeNull();
     });
 
+    it('is offered to a signed-in user too', () => {
+      const auth = TestBed.inject(AuthState);
+      auth.user.set({ id: 3, email: 'jan@example.com', role: 'user' });
+      auth.ready.set(true);
+      showResult();
+      http.expectOne(`${environment.apiBaseUrl}/results`).flush({ results: [] });
+      fixture.detectChanges();
+      expect(exportButton()).not.toBeNull();
+    });
+
     it('makes the image from the result shown, without a request or a storage write', async () => {
       const saver = TestBed.inject(ResultImageSaver);
       const create = vi.spyOn(saver, 'create').mockResolvedValue(png);

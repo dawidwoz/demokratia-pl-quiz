@@ -1,7 +1,7 @@
 ---
 change_id: result-image-export
 title: Result image export
-status: implementing
+status: impl_reviewed
 created: 2027-01-02
 updated: 2027-01-02
 archived_at: null

@@ -254,15 +254,15 @@ No data migration and no API change. The change goes live with the usual manual 
 
 #### Automated
 
-- [x] 2.1 All tests pass
-- [x] 2.2 Production build passes without a budget warning
-- [x] 2.3 Changed files are formatted
+- [x] 2.1 All tests pass — 73ac4f6
+- [x] 2.2 Production build passes without a budget warning — 73ac4f6
+- [x] 2.3 Changed files are formatted — 73ac4f6
 
 #### Manual
 
-- [ ] 2.4 Downloaded preview image is readable and correct in both themes
-- [ ] 2.5 Button, hint and all four states look right in both themes, on a desktop and at 390px
-- [ ] 2.6 Real quiz without logging in gives an image that matches the page
-- [ ] 2.7 Saved result gives an image with the save date
-- [ ] 2.8 Download works in Chrome or Edge, in Firefox and on a phone
-- [ ] 2.9 Owner accepts the privacy sentence and the changed FR-008
+- [x] 2.4 Downloaded preview image is readable and correct in both themes — 73ac4f6
+- [x] 2.5 Button, hint and all four states look right in both themes, on a desktop and at 390px — 73ac4f6
+- [x] 2.6 Real quiz without logging in gives an image that matches the page — 73ac4f6
+- [x] 2.7 Saved result gives an image with the save date — 73ac4f6
+- [x] 2.8 Download works in Chrome or Edge, in Firefox and on a phone — 73ac4f6
+- [x] 2.9 Owner accepts the privacy sentence and the changed FR-008 — 73ac4f6

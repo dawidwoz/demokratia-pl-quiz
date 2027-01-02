@@ -5,6 +5,7 @@ import {
   BarItem,
   ImageItem,
   ImageLayout,
+  MarkItem,
   MeasureText,
   TextItem,
   layoutResultImage,
@@ -90,6 +91,21 @@ describe('layoutResultImage', () => {
     expect(disclaimer.y).toBeGreaterThan(address.y);
     const sizes = texts(items).map((item) => item.font.size);
     expect(disclaimer.font.size).toBe(Math.min(...sizes));
+  });
+
+  it('starts with one logo, in the line of the brand and clear of its text', () => {
+    const { items } = layout([party('Alfa', 50)]);
+    const marks = items.filter((item): item is MarkItem => item.kind === 'mark');
+    expect(marks).toHaveLength(1);
+    const [mark] = marks;
+    const [brand, title] = texts(items);
+    expect(brand.text).toBe('Z kim mi po drodze');
+    expect(mark.x).toBe(title.x);
+    expect(brand.x).toBeGreaterThan(mark.x + mark.size);
+    expect(mark.y).toBeLessThan(brand.y);
+    expect(mark.y + mark.size).toBeGreaterThan(brand.y);
+    expect(mark.y + mark.size).toBeLessThan(title.y - title.font.size * 0.8);
+    expect(mark.colour).toBe(brand.colour);
   });
 
   it('grows with the number of parties', () => {

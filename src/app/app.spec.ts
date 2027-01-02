@@ -36,6 +36,14 @@ describe('App', () => {
     expect(el.querySelector('.brand')?.textContent).toContain('Z kim mi po drodze');
   });
 
+  it('shows the logo next to the name, and only the name is read out', () => {
+    const brand = el.querySelector('a.brand');
+    expect(brand?.getAttribute('href')).toBe('/');
+    expect(brand?.querySelector('app-logo svg')).not.toBeNull();
+    const read = Array.from(brand?.children ?? []).filter((part) => !part.closest('[aria-hidden]'));
+    expect(read.map((part) => part.textContent)).toEqual(['Z kim mi po drodze']);
+  });
+
   it('offers sign-in and sign-up to an anonymous visitor', () => {
     auth.ready.set(true);
     fixture.detectChanges();

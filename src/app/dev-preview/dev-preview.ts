@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 
+import { Logo } from '../ui/logo/logo';
 import { PreviewTile } from './preview-tile';
 import { SCENARIOS } from './scenarios';
 
@@ -9,7 +10,7 @@ import { SCENARIOS } from './scenarios';
  */
 @Component({
   selector: 'app-dev-preview',
-  imports: [PreviewTile],
+  imports: [Logo, PreviewTile],
   templateUrl: './dev-preview.html',
   styleUrl: './dev-preview.scss',
 })

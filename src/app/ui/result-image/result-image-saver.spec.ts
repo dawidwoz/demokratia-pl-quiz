@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { watchStorageWrites } from '../../../testing/storage-watch';
+import { LOGO_MARK } from '../logo/logo-mark';
 import { ResultImageContent, resultImageContent } from './result-image-content';
 import { IMAGE_FILE_NAME, ResultImageSaver } from './result-image-saver';
 
@@ -17,9 +18,20 @@ const content: ResultImageContent = resultImageContent({
   isSample: false,
 });
 
-/** Records the texts drawn and every colour used; jsdom has no canvas of its own. */
+/** jsdom has no Path2D. */
+class FakePath {
+  constructor(readonly d: string) {}
+}
+
+/**
+ * Records the texts drawn, the paths stroked and every colour used, and how deep the saved states are;
+ * jsdom has no canvas of its own.
+ */
 function fakeContext() {
   const drawn: string[] = [];
+  const paths: { d: string; depth: number }[] = [];
+  const moved: number[] = [];
+  let depth = 0;
   const colours = new Set<string>();
   const context = {
     font: '',
@@ -32,14 +44,23 @@ function fakeContext() {
       colours.add(value);
     },
     measureText: (text: string) => ({ width: text.length * 10 }),
-    fillText: (text: string) => drawn.push(text),
+    fillText: (text: string) => {
+      expect(depth).toBe(0); // a logo that leaves its scale behind would move everything after it
+      drawn.push(text);
+    },
+    save: () => depth++,
+    restore: () => depth--,
+    translate: () => moved.push(depth),
+    scale: () => moved.push(depth),
     beginPath: () => undefined,
     roundRect: () => undefined,
     arc: () => undefined,
     fill: () => undefined,
-    stroke: () => undefined,
+    stroke: (path?: FakePath) => {
+      if (path) paths.push({ d: path.d, depth });
+    },
   };
-  return { context, drawn, colours };
+  return { context, drawn, colours, paths, moved, depth: () => depth };
 }
 
 describe('ResultImageSaver', () => {
@@ -53,6 +74,7 @@ describe('ResultImageSaver', () => {
 
   beforeEach(() => {
     saver = TestBed.inject(ResultImageSaver);
+    vi.stubGlobal('Path2D', FakePath);
   });
 
   afterEach(() => {
@@ -68,6 +90,15 @@ describe('ResultImageSaver', () => {
     for (const text of ['Quiz', 'Alfa', '75%', 'Beta', 'brak danych', 'quiz.demokratia.pl']) {
       expect(drawn).toContain(text);
     }
+  });
+
+  it('draws the shared logo once and puts the canvas back as it was', async () => {
+    const { context, paths, moved, depth } = fakeContext();
+    useCanvas(context, png);
+    await saver.create(content);
+    expect(paths).toEqual([{ d: LOGO_MARK.route.d, depth: 1 }]);
+    expect(moved).toEqual([1, 1]); // moved and scaled only inside the saved state
+    expect(depth()).toBe(0);
   });
 
   it('paints with computed colours, never with a raw token, and leaves no probe behind', async () => {

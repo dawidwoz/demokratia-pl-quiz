@@ -14,7 +14,10 @@
         }
       } catch (error) {}
     </script>
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!-- Without sizes on the .ico, Chrome would take it instead of the sharper SVG. -->
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   </head>
   <body>
     <app-root></app-root>

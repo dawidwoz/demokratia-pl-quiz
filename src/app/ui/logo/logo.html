@@ -1,0 +1,16 @@
+<svg [attr.viewBox]="viewBox">
+  <path class="line" [attr.d]="mark.route.d" [attr.stroke-width]="mark.route.width" />
+  <circle
+    class="line"
+    [attr.cx]="mark.ring.x"
+    [attr.cy]="mark.ring.y"
+    [attr.r]="mark.ring.radius"
+    [attr.stroke-width]="mark.ring.width"
+  />
+  <circle
+    class="start"
+    [attr.cx]="mark.start.x"
+    [attr.cy]="mark.start.y"
+    [attr.r]="mark.start.radius"
+  />
+</svg>

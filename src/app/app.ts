@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
 
 import { AuthState } from './auth/auth-state';
 import { Theme, ThemeState } from './theme';
+import { Logo } from './ui/logo/logo';
 
 const THEME_NAMES: Record<Theme, string> = {
   system: 'systemowy',
@@ -12,7 +13,7 @@ const THEME_NAMES: Record<Theme, string> = {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, Logo],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   host: {

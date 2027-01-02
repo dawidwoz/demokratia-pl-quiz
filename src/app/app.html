@@ -1,5 +1,5 @@
 <header class="site-header">
-  <a class="brand" routerLink="/">Z kim mi po drodze</a>
+  <a class="brand" routerLink="/"><app-logo /><span>Z kim mi po drodze</span></a>
   @if (auth.ready()) {
     <nav class="account" aria-label="Konto">
       @if (auth.user(); as user) {

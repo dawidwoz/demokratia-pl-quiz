@@ -811,3 +811,155 @@ test('mails go to the stored address', async () => {
     [['reset', 'Jan@Example.com']],
   );
 });
+
+// ---------------------------------------------------------------- delete account
+
+// A registered, logged-in account plus a call that deletes it from that session.
+async function setupDeletion(overrides) {
+  const env = setup(overrides);
+  const user = await registerAndVerify(env);
+  const { setSession } = await login(env);
+  env.mailer.sent.length = 0;
+  const remove = (password = PASSWORD, extra = {}) =>
+    env.service.deleteAccount(
+      { password },
+      env.ctx({ sessionToken: setSession, shownUser: String(user.id), ...extra }),
+    );
+  return { env, user, remove, sessionToken: setSession };
+}
+
+test('deleteAccount: the right password deletes the account, its sessions and tokens, then mails', async () => {
+  const { env, user, remove } = await setupDeletion();
+  await login(env); // another device
+  await env.service.forgotPassword({ email: user.email }, env.ctx());
+  const other = await registerAndVerify(env, 'ola@example.com');
+  await login(env, 'ola@example.com');
+  env.mailer.sent.length = 0;
+
+  const result = await remove();
+  assert.deepEqual([result.status, result.body], [200, { status: 'ok' }]);
+  assert.equal(result.clearSession, true);
+  assert.deepEqual([...env.store.users.keys()], [other.id]);
+  assert.deepEqual(
+    [...env.store.sessions.values()].map((session) => session.userId),
+    [other.id],
+  );
+  assert.equal(env.store.tokens.size, 0);
+
+  assert.deepEqual(env.mailer.sent, [], 'no mail before the response');
+  await env.flush(result);
+  assert.deepEqual(env.mailer.sent, [{ type: 'account-deleted', to: 'jan@example.com' }]);
+});
+
+test('deleteAccount: the address can register again as a new account', async () => {
+  const { env, user, remove } = await setupDeletion();
+  assert.equal((await remove()).status, 200);
+  const again = await registerAndVerify(env, 'jan@example.com', 'a different passphrase');
+  assert.notEqual(again.id, user.id);
+});
+
+test('deleteAccount: a malformed body is 400 and deletes nothing', async () => {
+  const { env, user, sessionToken } = await setupDeletion();
+  const ctx = env.ctx({ sessionToken, shownUser: String(user.id) });
+  for (const body of [
+    null,
+    [],
+    {},
+    { password: 1 },
+    { password: '' },
+    { password: 'x'.repeat(1025) },
+  ]) {
+    const result = await env.service.deleteAccount(body, ctx);
+    assert.deepEqual([result.status, result.body.code], [400, 'invalid_request']);
+  }
+  assert.ok(env.store.users.has(user.id));
+});
+
+test('deleteAccount: without a live session it is 401, and a stale cookie is cleared', async () => {
+  const { env, user, remove, sessionToken } = await setupDeletion();
+  const anonymous = await remove(PASSWORD, { sessionToken: null });
+  assert.deepEqual([anonymous.status, anonymous.body.code], [401, 'unauthenticated']);
+  assert.equal(anonymous.clearSession, false);
+  env.store.expireSession(hashToken(sessionToken));
+  const expired = await remove();
+  assert.deepEqual([expired.status, expired.body.code], [401, 'unauthenticated']);
+  assert.equal(expired.clearSession, true);
+  assert.ok(env.store.users.has(user.id));
+});
+
+test('deleteAccount: a page showing another user, or none, is 409 and deletes nothing', async () => {
+  const { env, user, remove } = await setupDeletion();
+  for (const shownUser of [String(user.id + 1), '', undefined]) {
+    const result = await remove(PASSWORD, { shownUser });
+    assert.deepEqual([result.status, result.body.code], [409, 'account_changed']);
+  }
+  assert.ok(env.store.users.has(user.id));
+  assert.equal(env.store.sessions.size, 1);
+});
+
+test('deleteAccount: a wrong password is 403 and keeps the account and the session', async () => {
+  const { env, user, remove } = await setupDeletion();
+  const result = await remove('not the password');
+  assert.deepEqual([result.status, result.body.code], [403, 'wrong_password']);
+  assert.ok(!result.clearSession && !result.after);
+  assert.ok(env.store.users.has(user.id));
+  assert.equal(env.store.sessions.size, 1);
+});
+
+test('deleteAccount: the 6th attempt in 15 minutes is 429, login still works, then the limit lifts', async () => {
+  const { env, user, remove } = await setupDeletion();
+  const codes = [];
+  for (let i = 0; i < 6; i += 1) codes.push((await remove('not the password')).status);
+  assert.deepEqual(codes, [403, 403, 403, 403, 403, 429]);
+  assert.equal((await remove()).status, 429, 'the right password does not get past the limit');
+  assert.ok(env.store.users.has(user.id));
+  assert.equal((await login(env)).status, 200);
+  env.clock.advance(15 * 60 * 1000);
+  assert.equal((await remove()).status, 200);
+});
+
+test('deleteAccount: parallel attempts cannot exceed the limit', async () => {
+  const { remove } = await setupDeletion();
+  const results = await Promise.all(Array.from({ length: 8 }, () => remove('not the password')));
+  const count = (status) => results.filter((result) => result.status === status).length;
+  assert.deepEqual([count(403), count(429)], [5, 3]);
+});
+
+test('deleteAccount: failed logins do not use up the attempts', async () => {
+  const { env, remove } = await setupDeletion();
+  for (let i = 0; i < 6; i += 1) await login(env, 'jan@example.com', 'not the password');
+  assert.equal((await login(env)).status, 429);
+  assert.equal((await remove()).status, 200);
+});
+
+test('deleteAccount: the last admin is refused, an admin with a colleague is not', async () => {
+  const { env, user, remove } = await setupDeletion();
+  const colleague = await registerAndVerify(env, 'ola@example.com');
+  user.role = 'admin';
+  const refused = await remove();
+  assert.deepEqual([refused.status, refused.body.code], [409, 'last_admin']);
+  assert.ok(!refused.clearSession && !refused.after);
+  assert.ok(env.store.users.has(user.id));
+  colleague.role = 'admin';
+  assert.equal((await remove()).status, 200);
+  assert.deepEqual([...env.store.users.keys()], [colleague.id]);
+});
+
+test('deleteAccount: an account deleted meanwhile is 401, without a mail', async () => {
+  const { env, remove } = await setupDeletion();
+  env.store.deleteUser = async () => 'not_found';
+  const result = await remove();
+  assert.deepEqual([result.status, result.body.code], [401, 'unauthenticated']);
+  assert.ok(result.clearSession && !result.after);
+});
+
+test('deleteAccount: with the mail budget used up the account is still deleted, without a mail', async () => {
+  const { env, user, remove } = await setupDeletion({
+    config: { ...config, LIMITS: { ...config.LIMITS, mailGlobal: { max: 1, windowMs: 3600000 } } },
+  });
+  const result = await remove(); // registering spent the only mail
+  assert.equal(result.status, 200);
+  await env.flush(result);
+  assert.ok(!env.store.users.has(user.id));
+  assert.deepEqual(env.mailer.sent, []);
+});

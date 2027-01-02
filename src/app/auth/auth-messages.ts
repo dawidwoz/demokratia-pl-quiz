@@ -77,6 +77,28 @@ export function resetMessage(problem: ApiProblem): string {
   );
 }
 
+/** The request may have been carried out although no usable answer came back. */
+export function isOutcomeUnknown(problem: ApiProblem): boolean {
+  return problem.status < 400 || problem.status >= 500;
+}
+
+export function deleteAccountMessage(problem: ApiProblem): string {
+  // Before the shared messages: those would suggest that nothing happened.
+  if (isOutcomeUnknown(problem))
+    return 'Nie udało się potwierdzić, czy konto zostało usunięte. Spróbuj ponownie za chwilę.';
+  if (problem.status === 401) return 'Sesja wygasła. Zaloguj się ponownie, aby usunąć konto.';
+  switch (problem.code) {
+    case 'wrong_password':
+      return 'Nieprawidłowe hasło.';
+    case 'last_admin':
+      return 'To jedyne konto administratora serwisu, więc nie można go teraz usunąć. Najpierw trzeba nadać tę rolę innej osobie.';
+    case 'account_changed':
+      return 'Konto nie zostało usunięte: w tej przeglądarce zalogowano inne konto.';
+    default:
+      return genericMessage(problem);
+  }
+}
+
 export function genericMessage(problem: ApiProblem): string {
   return common(problem) ?? GENERIC;
 }

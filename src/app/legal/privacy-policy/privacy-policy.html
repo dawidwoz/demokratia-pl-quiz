@@ -60,7 +60,8 @@
   <ul>
     <li>
       założenie i prowadzenie konta oraz wysyłanie wiadomości związanych z kontem (potwierdzenie
-      adresu, ustawienie hasła) – art. 6 ust. 1 lit. b RODO (wykonanie umowy o prowadzenie konta);
+      adresu, ustawienie hasła, potwierdzenie usunięcia konta) – art. 6 ust. 1 lit. b RODO
+      (wykonanie umowy o prowadzenie konta);
     </li>
     <li>
       bezpieczeństwo serwisu i zapobieganie nadużyciom, w tym ograniczanie liczby prób logowania –
@@ -111,7 +112,8 @@
   <p>
     Po zalogowaniu ustawiamy jeden techniczny plik cookie <code>__Host-sid</code> z identyfikatorem
     sesji (HttpOnly, Secure, SameSite=Lax, ważny do 8 godzin). Jest niezbędny do działania konta i
-    znika po wylogowaniu. Nie używamy plików cookie analitycznych ani reklamowych.
+    znika po wylogowaniu lub usunięciu konta. Nie używamy plików cookie analitycznych ani
+    reklamowych.
   </p>
   <p>
     Jeśli wybierzesz jasny lub ciemny motyw, zapamiętujemy ten wybór w pamięci lokalnej Twojej
@@ -132,9 +134,10 @@
     dokonano przed jej wycofaniem.
   </p>
   <p>
-    Aby skorzystać z pozostałych praw, napisz na adres {{ contact }}. Samodzielne usuwanie konta w
-    serwisie jest planowane; do czasu jego udostępnienia usuniemy konto wraz ze wszystkimi
-    powiązanymi danymi na Twoją prośbę.
+    Konto możesz usunąć samodzielnie na stronie <a routerLink="/konto">„Twoje konto”</a>. Usuwamy
+    wtedy od razu konto, zapisane wyniki i sesje, a na adres e-mail konta wysyłamy jedną wiadomość z
+    potwierdzeniem. Możesz też poprosić nas o usunięcie konta. W tej sprawie i aby skorzystać z
+    pozostałych praw, napisz na adres {{ contact }}.
   </p>
 
   <h2>8. Czy podanie danych jest obowiązkowe</h2>

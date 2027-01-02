@@ -94,4 +94,25 @@ describe('AuthState', () => {
     http.expectOne(url('logout')).flush({}, { status: 503, statusText: 'Unavailable' });
     expect(state.user()).toEqual(user);
   });
+
+  it('deleteAccount() clears the user, and an older /me answer cannot bring them back', () => {
+    state.user.set(user);
+    state.refresh();
+    const refresh = http.expectOne(url('me'));
+    state.recheck();
+    const recheck = http.expectOne(url('me'));
+    state.deleteAccount('secret', 3).subscribe();
+    http.expectOne(url('delete-account')).flush({ status: 'ok' });
+    expect(state.user()).toBeNull();
+    expect([refresh.cancelled, recheck.cancelled]).toEqual([true, true]);
+  });
+
+  it('deleteAccount() keeps the user when the API refuses', () => {
+    state.user.set(user);
+    state.deleteAccount('wrong', 3).subscribe({ error: () => undefined });
+    http
+      .expectOne(url('delete-account'))
+      .flush({ code: 'wrong_password' }, { status: 403, statusText: 'x' });
+    expect(state.user()).toEqual(user);
+  });
 });

@@ -9,6 +9,7 @@ describe('routes', () => {
       'quiz/:id',
       'moje-wyniki',
       'moje-wyniki/:id',
+      'konto',
       'rejestracja',
       'logowanie',
       'weryfikacja',

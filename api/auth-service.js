@@ -1,8 +1,8 @@
 'use strict';
 
-// Account logic: register, verify email, resend, login, logout, me, forgot/reset password. No HTTP
+// Account logic: register, verify email, resend, login, logout, me, forgot/reset password, delete account. No HTTP
 // here (see auth-routes.js) and no SQL (see auth-store.js): both are injected, so tests drive every
-// branch with fakes. Every method takes (body, { ip, sessionToken }) and returns
+// branch with fakes. Every method takes (body, { ip, sessionToken, shownUser }) and returns
 //   { status, body, setSession?, clearSession?, after? }
 // where `after` is work (sending mail) the caller runs once the response has been written, so response
 // time does not reveal whether an account exists.
@@ -59,6 +59,7 @@ function createAuthService({
   const limiters = {
     loginFailuresPerEmail: createLimiter({ ...limits.loginFailuresPerEmail, now }),
     loginPerIp: createLimiter({ ...limits.loginPerIp, now }),
+    deleteAttemptsPerUser: createLimiter({ ...limits.deleteAttemptsPerUser, now }),
     mailPerEmail: createLimiter({ ...limits.mailPerEmail, now }),
     mailPerIp: createLimiter({ ...limits.mailPerIp, now }),
     mailGlobal: createLimiter({ ...limits.mailGlobal, now }),
@@ -283,6 +284,47 @@ function createAuthService({
     return ok();
   }
 
+  // Deletes the caller's own account with everything stored about them, after checking the password
+  // again. `shownUser` is the user the page is showing (X-Quiz-User, see results-routes.js): tabs share one
+  // cookie, so an old page must not delete the account someone else has logged in to since.
+  // A wrong password is 403, not 401, so the page can tell it from an ended session.
+  async function deleteAccount(body, { sessionToken, shownUser }) {
+    if (
+      !isObject(body) ||
+      typeof body.password !== 'string' ||
+      body.password === '' ||
+      body.password.length > MAX_LOGIN_PASSWORD_LENGTH
+    ) {
+      return invalidRequest();
+    }
+    const unauthenticated = () => ({
+      ...failure(401, 'unauthenticated'),
+      clearSession: Boolean(sessionToken),
+    });
+    const caller = await currentUser(sessionToken);
+    if (!caller) return unauthenticated();
+    const key = String(caller.id);
+    if (shownUser !== key) return failure(409, 'account_changed');
+
+    // Counted before the slow hash, so parallel requests cannot get more attempts than the limit.
+    if (!limiters.deleteAttemptsPerUser.hit(key)) return rateLimited();
+    const user = await store.findUserById(caller.id);
+    if (!user) return unauthenticated();
+    if (!(await passwords.verifyPassword(body.password, user.passwordHash))) {
+      return failure(403, 'wrong_password');
+    }
+    limiters.deleteAttemptsPerUser.reset(key);
+
+    const outcome = await store.deleteUser(user.id);
+    if (outcome === 'not_found') return unauthenticated();
+    if (outcome === 'last_admin') return failure(409, 'last_admin');
+    // The account is gone either way: with the mail budget used up, only the confirmation is skipped.
+    return ok({
+      clearSession: true,
+      after: mailBudgetLeft() ? deliver(() => mailer.sendAccountDeleted(user.email)) : undefined,
+    });
+  }
+
   return {
     register,
     verifyEmail,
@@ -293,6 +335,7 @@ function createAuthService({
     me,
     currentUser,
     resetPassword,
+    deleteAccount,
   };
 }
 

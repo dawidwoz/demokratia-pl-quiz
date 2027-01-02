@@ -98,6 +98,7 @@ function createMailer(env = process.env, deps = {}) {
       send(to, (origin) =>
         templates.alreadyRegistered(`${origin}/logowanie`, `${origin}/zapomniane-haslo`),
       ),
+    sendAccountDeleted: (to) => send(to, () => templates.accountDeleted()),
   };
 }
 

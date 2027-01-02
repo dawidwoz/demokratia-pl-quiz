@@ -49,7 +49,7 @@ Wyborca szukający partii zgodnej ze swoimi poglądami nie ma dobrego sposobu, b
 | S-04 | save-quiz-result                | zapisać swój wynik na koncie i zobaczyć go ponownie (tylko ja)               | S-01, S-03                            | FR-005                            | done |
 | S-05 | admin-quiz-management           | jako admin dodać i zmienić quiz z pytaniami, źródłem i wagą                  | S-01, S-03                            | FR-009                            | done |
 | S-06 | admin-party-positions           | jako admin dodać i zmienić stanowisko partii ze źródłem i uzasadnieniem      | S-05                                  | FR-010                            | done |
-| S-07 | account-deletion                | usunąć swoje konto razem ze wszystkimi wynikami                              | S-04                                  | FR-001, FR-005                    | proposed |
+| S-07 | account-deletion                | usunąć swoje konto razem ze wszystkimi wynikami                              | S-04                                  | FR-001, FR-005                    | in-progress |
 | S-08 | result-image-export             | wyeksportować swój wynik jako obraz PNG                                      | S-01, S-03                            | FR-008                            | proposed |
 
 ## Streams
@@ -201,7 +201,7 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Wymóg prywatności z PRD; po S-04, bo dopiero wtedy jest co usuwać, a pominięcie go łamie obietnicę wobec użytkownika.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-08: Użytkownik eksportuje wynik jako obraz
 

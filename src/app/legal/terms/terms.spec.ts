@@ -56,9 +56,12 @@ describe('Terms', () => {
     expect(text()).toContain('nie jest rekomendacją wyborczą');
   });
 
-  it('describes account verification and deletion on request', () => {
-    expect(text()).toContain('wygasa po 24 godzinach');
-    expect(text()).toContain('poprosić o usunięcie konta');
+  it('describes account verification, and deletion on its own page or on request', () => {
+    const body = text().replace(/\s+/g, ' ');
+    expect(body).toContain('wygasa po 24 godzinach');
+    expect(body).toContain('usunąć konto na stronie „Twoje konto” albo poprosić nas o to');
+    expect(body).toContain('wraz ze wszystkimi zapisanymi wynikami');
+    expect(el.querySelector('a[href="/konto"]')).not.toBeNull();
   });
 
   it('links to the Polityka Prywatności', () => {

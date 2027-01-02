@@ -52,15 +52,17 @@ Optional accounts: register with email and password, verify the address by mail,
 | `GET /api/auth/me`                   | -                                     | `200 {"user":{id,email,role}}` or `200 {"user":null}` (anonymous is not an error)                                                                                                                                                        |
 | `POST /api/auth/forgot-password`     | `{email}`                             | always `202`; a reset mail goes only to verified accounts                                                                                                                                                                                |
 | `POST /api/auth/reset-password`      | `{token, password}`                   | `200` (all sessions of the user are ended), `400 invalid_token` (single use, 1 h), `422 invalid_password`                                                                                                                                |
+| `POST /api/auth/delete-account`      | `{password}`                          | `200`, account deleted, cookie cleared; `401 unauthenticated` (no valid session), `409 account_changed` (`X-Quiz-User`, see below), `403 wrong_password`, `409 last_admin`                                                               |
 
 Common errors: `400 invalid_request`, `403 csrf_rejected`, `413 payload_too_large`, `429 rate_limited`, `503 unavailable`. Anything else under `/api/auth/` is `404`.
 
+- **Deleting an account:** the logged-in user deletes only their own account and must send the password again. It happens at once and cannot be undone: one `DELETE` on `users` also removes the sessions, email tokens and saved results (`ON DELETE CASCADE`). The request must carry `X-Quiz-User: <id>`, as for `/api/results`, so an old tab cannot delete an account someone else has logged in to since. The only remaining admin is refused (`last_admin`). One confirmation mail goes out after the response; a mail failure or an empty mail budget does not change the result. After a `503` or a lost connection the account may already be gone.
 - **Session:** an opaque random id in the cookie `__Host-sid` (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`); only its SHA-256 is stored in `sessions`. Idle timeout 30 min, absolute 8 h, a new session at every login. Tunables: `auth-config.js`.
 - **CSRF:** every POST must be same-origin: `Sec-Fetch-Site: same-origin`, or (when the header is absent) an `Origin` naming this host. Otherwise `403 csrf_rejected` before the body is read.
 - **Email matching:** the `users.email` column ignores case and accents, so `auth-service.js` accepts only an exact match of the normalised address, and mails go to the stored address. An address that differs from an existing one only by accents cannot be registered; the answer is the usual `202`, without a mail.
 - **Passwords:** 10 to 128 characters, no composition rules, a bundled list of common passwords is refused (`data/common-passwords.txt`), hashed with scrypt N=2^15, r=8, p=3 (`node scripts/measure-scrypt.js` times it on the machine at hand).
 - **Privacy:** nothing logs an email, a password, a token or a request body; errors log a short code only (for example `auth request failed: ECONNREFUSED`); a missing or invalid mail setting logs `auth mail failed: MISSING_CONFIG: <NAMES>` (variable names only, never values). Mail links carry the token in the URL fragment (`/weryfikacja#token=...`, `/reset-hasla#token=...`), so it never reaches server logs. Client addresses are used only as in-memory rate-limit keys and are never stored.
-- **Limits** (in memory, reset by a restart): 5 failed logins per email per 15 min, 30 logins per client address per 10 min, 3 mails per email and 10 per client address per hour, 200 mails per hour overall (the host allows 250).
+- **Limits** (in memory, reset by a restart): 5 failed logins per email per 15 min, 30 logins per client address per 10 min, 5 password attempts per user per 15 min when deleting the account (counted apart from logins), 3 mails per email and 10 per client address per hour, 200 mails per hour overall (the host allows 250).
 
 ## Saved results (`/api/results`)
 
@@ -114,7 +116,7 @@ Errors: `401 unauthenticated`, `403 forbidden` (no role) or `csrf_rejected`, `40
 
 ### Granting the admin role
 
-Only `scripts/set-admin.js` changes a role. It takes the numeric account id, never an email; the person finds it at `/api/auth/me` when logged in. It refuses an account without a verified email and refuses to revoke the last admin.
+Only `scripts/set-admin.js` changes a role. It takes the numeric account id, never an email; the person finds it at `/api/auth/me` when logged in. It refuses an account without a verified email and refuses to revoke the last admin. Deleting an account follows the same rule: the last admin cannot delete theirs before someone else has the role.
 
 - **Production:** run the GitHub workflow "Set admin role (manual)" (`.github/workflows/set-admin.yml`) with `grant` or `revoke` and the id. Anyone who may run workflows in this repository can use it, and its log is public. Before granting the role, have the person reset their password at `/zapomniane-haslo`.
 - **Locally:** `node scripts/set-admin.js grant <user-id>`, with `DB_*` set and the migrations applied.

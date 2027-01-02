@@ -46,4 +46,13 @@ export class AuthApi {
   resetPassword(token: string, password: string): Observable<StatusResponse> {
     return this.http.post<StatusResponse>(`${this.base}/reset-password`, { token, password });
   }
+
+  /** `userId` is the account the page is showing; the API refuses when another one is signed in. */
+  deleteAccount(password: string, userId: number): Observable<StatusResponse> {
+    return this.http.post<StatusResponse>(
+      `${this.base}/delete-account`,
+      { password },
+      { headers: { 'X-Quiz-User': String(userId) } },
+    );
+  }
 }

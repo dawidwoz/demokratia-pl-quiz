@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { environment } from '../environments/environment';
 import { unsavedChangesGuard } from './admin/unsaved-changes.guard';
+import { Account } from './auth/account/account';
 import { ForgotPassword } from './auth/forgot-password/forgot-password';
 import { Login } from './auth/login/login';
 import { Register } from './auth/register/register';
@@ -23,6 +24,7 @@ export const routes: Routes = [
     component: SavedResultPage,
     title: 'Zapisany wynik | Z kim mi po drodze',
   },
+  { path: 'konto', component: Account, title: 'Twoje konto | Z kim mi po drodze' },
   { path: 'rejestracja', component: Register, title: 'Rejestracja | Z kim mi po drodze' },
   { path: 'logowanie', component: Login, title: 'Logowanie | Z kim mi po drodze' },
   {

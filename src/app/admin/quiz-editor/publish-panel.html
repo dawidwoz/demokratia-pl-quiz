@@ -3,6 +3,10 @@
   <p>
     <span class="badge">{{ quiz().published ? 'Opublikowany' : 'Wersja robocza' }}</span>
     <a [routerLink]="['/admin/quizy', quiz().id, 'podglad']">Podgląd zapisanej wersji</a>
+    ·
+    <a [routerLink]="['/admin/quizy', quiz().id, 'stanowiska']" data-testid="stances-link"
+      >Stanowiska partii</a
+    >
   </p>
 
   @if (!quiz().published) {
@@ -15,8 +19,8 @@
       </ul>
       @if (lacksStances()) {
         <p class="hint" data-testid="stances-hint">
-          Stanowisk partii nie można jeszcze dodawać w panelu. Quiz bez stanowisk pozostaje wersją
-          roboczą.
+          Brakujące stanowiska dodasz na stronie
+          <a [routerLink]="['/admin/quizy', quiz().id, 'stanowiska']">Stanowiska partii</a>.
         </p>
       }
     }

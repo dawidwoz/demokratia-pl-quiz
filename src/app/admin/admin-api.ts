@@ -5,8 +5,10 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   AdminPartiesResponse,
+  AdminPositionsResponse,
   AdminQuizListResponse,
   AdminQuizResponse,
+  PositionsUpdate,
   QuizInput,
   QuizUpdate,
 } from './admin.models';
@@ -43,6 +45,24 @@ export class AdminApi {
     return this.http.post<AdminQuizResponse>(`${this.base}/quizzes/${id}`, quiz, {
       headers: pageUser(userId),
     });
+  }
+
+  positions(id: number): Observable<AdminPositionsResponse> {
+    return this.http.get<AdminPositionsResponse>(`${this.base}/quizzes/${id}/positions`);
+  }
+
+  /** Saves all stances of one question; answers with those of the whole quiz. */
+  savePositions(
+    id: number,
+    questionId: number,
+    update: PositionsUpdate,
+    userId: number,
+  ): Observable<AdminPositionsResponse> {
+    return this.http.post<AdminPositionsResponse>(
+      `${this.base}/quizzes/${id}/questions/${questionId}/positions`,
+      update,
+      { headers: pageUser(userId) },
+    );
   }
 
   /** version: as last loaded; an older one is refused (409 quiz_changed). */

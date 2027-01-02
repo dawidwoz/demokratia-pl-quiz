@@ -1,20 +1,20 @@
-import {
-  AbstractControl,
-  FormArray,
-  FormControl,
-  FormGroup,
-  ValidationErrors,
-  ValidatorFn,
-} from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup } from '@angular/forms';
 
 import { Party } from '../../quiz.models';
 import { LIMITS } from '../admin-messages';
 import { AdminQuestion, AdminQuiz, FieldError, QuizInput } from '../admin.models';
+import {
+  date,
+  field,
+  revalidateControls,
+  setServerError,
+  text,
+  toIsoDate,
+  toShownDate,
+  url,
+} from '../form-fields';
 
-/**
- * The editor's form and its conversion to and from the API types. Every control reports at most one
- * error, `{ reason }`, with the reason codes of the API, so a local and a server error look the same.
- */
+/** The editor's form and its conversion to and from the API types. Errors: see form-fields.ts. */
 export type QuestionForm = FormGroup<{
   id: FormControl<number | null>;
   text: FormControl<string>;
@@ -34,52 +34,6 @@ export type QuizForm = FormGroup<{
 }>;
 
 const DEFAULT_WEIGHT = 2;
-
-// Characters as the database counts them, not UTF-16 units.
-const length = (value: string) => Array.from(value).length;
-
-function isHttpUrl(value: string): boolean {
-  try {
-    return ['http:', 'https:'].includes(new URL(value).protocol);
-  } catch {
-    return false;
-  }
-}
-
-function text(max: number, required = true): ValidatorFn {
-  return ({ value }: AbstractControl<string>): ValidationErrors | null => {
-    const trimmed = value.trim();
-    if (trimmed === '') return required ? { reason: 'required' } : null;
-    return length(trimmed) > max ? { reason: 'too_long' } : null;
-  };
-}
-
-const url: ValidatorFn = (control) => {
-  const value = (control.value as string).trim();
-  if (value !== '' && !isHttpUrl(value)) return { reason: 'invalid_url' };
-  return text(LIMITS.sourceUrl, false)(control);
-};
-
-/** "2026-01-31" -> "31/01/2026". */
-const toShownDate = (iso: string) => iso.split('-').reverse().join('/');
-
-/** "31/01/2026" (also with dots, dashes or single digits) -> "2026-01-31"; null if there is no such day. */
-function toIsoDate(shown: string): string | null {
-  const match = /^(\d{1,2})([/.-])(\d{1,2})\2(\d{4})$/.exec(shown.trim());
-  if (!match) return null;
-  const iso = `${match[4]}-${match[3].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
-  const date = new Date(`${iso}T00:00:00Z`);
-  // A day such as 31/02 is either refused or moved to the next month.
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso) ? iso : null;
-}
-
-const date: ValidatorFn = ({ value }) => {
-  if (value.trim() === '') return { reason: 'required' };
-  return toIsoDate(value) ? null : { reason: 'invalid_date' };
-};
-
-const field = (value: string, validator: ValidatorFn) =>
-  new FormControl(value, { nonNullable: true, validators: validator });
 
 export function questionForm(question?: AdminQuestion): QuestionForm {
   return new FormGroup({
@@ -135,21 +89,6 @@ const QUESTION_FIELDS: Record<string, keyof QuestionForm['controls']> = {
   'source.date': 'sourceDate',
 };
 
-/**
- * Validators that repeat what the server said about a value, until the value changes. A plain setErrors()
- * would not do: Angular validates a control again when its card is opened, which would drop the error.
- */
-const serverValidators = new WeakMap<AbstractControl, ValidatorFn>();
-
-function setServerError(control: AbstractControl, reason: string): void {
-  const rejected: unknown = control.value;
-  const validator: ValidatorFn = ({ value }) => (value === rejected ? { reason } : null);
-  serverValidators.set(control, validator);
-  control.addValidators(validator);
-  control.updateValueAndValidity();
-  control.markAsTouched();
-}
-
 /** Puts each server error on its control and returns the ones that belong to no single field. */
 export function applyFieldErrors(form: QuizForm, errors: FieldError[]): FieldError[] {
   return errors.filter(({ path, reason }) => {
@@ -169,14 +108,9 @@ function controlAt(form: QuizForm, path: string): AbstractControl | undefined {
 /** Runs the local validators again, which also drops the server errors of the previous save. */
 export function revalidate(form: QuizForm): void {
   const { title, description, questions } = form.controls;
-  const controls = [
+  revalidateControls([
     title,
     description,
-    ...questions.controls.flatMap((q) => Object.values(q.controls)),
-  ];
-  for (const control of controls) {
-    const validator = serverValidators.get(control);
-    if (validator) control.removeValidators(validator);
-    control.updateValueAndValidity();
-  }
+    ...questions.controls.flatMap((question) => Object.values(question.controls)),
+  ]);
 }

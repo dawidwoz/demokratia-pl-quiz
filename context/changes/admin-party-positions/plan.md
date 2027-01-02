@@ -305,29 +305,29 @@ No migration. Rolling back to the previous version leaves all entered data valid
 
 #### Automated
 
-- [x] 1.1 All tests pass: `npm test`
-- [ ] 1.2 Database tests pass locally against a scratch database or in CI: `npm --prefix api run test:db`
-- [x] 1.3 The real quiz file still validates: `node api/scripts/build-content-migration.js check content/quizzes/sejm-x-kadencja.json`
+- [x] 1.1 All tests pass: `npm test` — 81dfd7a
+- [x] 1.2 Database tests pass locally against a scratch database or in CI: `npm --prefix api run test:db` — 81dfd7a
+- [x] 1.3 The real quiz file still validates: `node api/scripts/build-content-migration.js check content/quizzes/sejm-x-kadencja.json` — 81dfd7a
 
 #### Manual
 
-- [ ] 1.4 The live-quiz flow still works locally: open the quiz, answer, see the result with stances
+- [x] 1.4 The live-quiz flow still works locally: open the quiz, answer, see the result with stances — 81dfd7a
 
 ### Phase 2: "Stanowiska partii" page
 
 #### Automated
 
-- [ ] 2.1 All tests pass: `npm test`
-- [ ] 2.2 The app builds: `npm run build`
-- [ ] 2.3 Changed files are formatted: `npx prettier --check --end-of-line auto src/app/admin src/styles.scss`
+- [x] 2.1 All tests pass: `npm test`
+- [x] 2.2 The app builds: `npm run build`
+- [x] 2.3 Changed files are formatted: `npx prettier --check --end-of-line auto src/app/admin src/styles.scss`
 
 #### Manual
 
-- [ ] 2.4 In the live quiz locally, a changed justification appears in the result after saving
-- [ ] 2.5 Removing the last stance of a question in a published quiz is refused with a clear message, and the form keeps the changes
-- [ ] 2.6 The page is usable with the keyboard alone, and focus lands on the first invalid field
-- [ ] 2.7 The page looks right in the light and dark theme, on a desktop and at 390px, and no party stands out
-- [ ] 2.8 The quiz editor's text areas and weight select look the same as before
+- [x] 2.4 In the live quiz locally, a changed justification appears in the result after saving
+- [x] 2.5 Removing the last stance of a question in a published quiz is refused with a clear message, and the form keeps the changes
+- [x] 2.6 The page is usable with the keyboard alone, and focus lands on the first invalid field
+- [x] 2.7 The page looks right in the light and dark theme, on a desktop and at 390px, and no party stands out
+- [x] 2.8 The quiz editor's text areas and weight select look the same as before
 
 ### Phase 3: "Partie" page and documents
 

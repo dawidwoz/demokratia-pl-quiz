@@ -20,7 +20,8 @@ describe('AdminApi', () => {
     api.quizzes().subscribe();
     api.parties().subscribe();
     api.quiz(7).subscribe();
-    for (const path of ['quizzes', 'parties', 'quizzes/7']) {
+    api.positions(7).subscribe();
+    for (const path of ['quizzes', 'parties', 'quizzes/7', 'quizzes/7/positions']) {
       const { request } = http.expectOne({ method: 'GET', url: `${base}/${path}` });
       expect(request.headers.has('X-Quiz-User')).toBe(false);
     }
@@ -35,6 +36,13 @@ describe('AdminApi', () => {
     const save = http.expectOne({ method: 'POST', url: `${base}/quizzes/7` }).request;
     expect(save.body).toEqual(update);
     expect(save.headers.get('X-Quiz-User')).toBe('3');
+
+    const positions = { version: 2, positions: [], removedPartyIds: [1] };
+    api.savePositions(7, 11, positions, 3).subscribe();
+    const url = `${base}/quizzes/7/questions/11/positions`;
+    const stances = http.expectOne({ method: 'POST', url }).request;
+    expect(stances.body).toEqual(positions);
+    expect(stances.headers.get('X-Quiz-User')).toBe('3');
     http.verify();
   });
 });
@@ -47,6 +55,7 @@ describe('admin messages', () => {
       { status: 409, code: 'account_changed' },
       { status: 409, code: 'quiz_changed' },
       { status: 422, code: 'quiz_published' },
+      { status: 422, code: 'last_stance' },
       { status: 400, code: 'invalid_request' },
       { status: 413, code: 'payload_too_large' },
       { status: 404, code: null },

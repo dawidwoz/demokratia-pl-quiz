@@ -1,6 +1,6 @@
 // Payload types of the admin API (api/admin-routes.js). Keep in sync with the API.
 
-import { Party, QuestionSource } from '../quiz.models';
+import { Party, PartyPosition, QuestionSource } from '../quiz.models';
 
 export interface AdminQuizSummary {
   id: number;
@@ -60,6 +60,19 @@ export interface QuizUpdate extends QuizInput {
   removedQuestionIds: number[];
 }
 
+/** A party's stance on one question. Without a stance there is no entry. */
+export interface AdminPosition extends PartyPosition {
+  questionId: number;
+}
+
+/** All stances of one question, as they are sent. */
+export interface PositionsUpdate {
+  version: number;
+  positions: PartyPosition[];
+  /** Every stored stance of the question must be either in `positions` or named here by its party. */
+  removedPartyIds: number[];
+}
+
 /** One value the admin has to correct, e.g. `{ path: 'questions.3.source.url', reason: 'too_long' }`. */
 export interface FieldError {
   path: string;
@@ -76,4 +89,11 @@ export interface AdminPartiesResponse {
 
 export interface AdminQuizResponse {
   quiz: AdminQuiz;
+}
+
+export interface AdminPositionsResponse {
+  quiz: AdminQuiz;
+  /** The parties of the quiz, by id. */
+  parties: Party[];
+  positions: AdminPosition[];
 }

@@ -11,6 +11,7 @@ export const LIMITS = {
   text: 500,
   sourceLabel: 255,
   sourceUrl: 500,
+  justification: 1000,
 } as const;
 export const MAX_QUESTIONS = 100;
 /** What a published quiz needs at least; also from api/quiz-rules.js. */
@@ -27,6 +28,7 @@ const BY_CODE: Record<string, string> = {
   account_changed: `W tej przeglądarce zalogowano inne konto. ${NOT_SAVED} Zaloguj się ponownie na poprzednie konto i zapisz jeszcze raz.`,
   quiz_changed: `Ten quiz zmieniono w innym miejscu. ${NOT_SAVED} Skopiuj to, co chcesz zachować, a potem wczytaj quiz ponownie.`,
   quiz_published: `W opublikowanym quizie nie można dodawać ani usuwać pytań i partii. ${NOT_SAVED}`,
+  last_stance: `W opublikowanym quizie każde pytanie i każda partia muszą mieć co najmniej jedno stanowisko. ${NOT_SAVED}`,
   invalid_request: `Serwer nie przyjął tych danych. ${NOT_SAVED} Skopiuj je i wczytaj stronę ponownie.`,
   payload_too_large: `Quiz jest za duży, żeby go zapisać. ${NOT_SAVED} Skróć teksty.`,
   not_found: `Tego quizu już nie ma. ${NOT_SAVED}`,
@@ -71,9 +73,10 @@ export function publishMessage(problem: ApiProblem): string {
   return (code && PUBLISH_BY_CODE[code]) || genericMessage(problem);
 }
 
-/** The `problems` of a 422 not_publishable answer; empty for anything else. */
+/** The `problems` of a 422 not_publishable or last_stance answer; empty for anything else. */
 export function readPublishProblems(error: unknown): PublishProblem[] {
-  if (!(error instanceof HttpErrorResponse) || error.error?.code !== 'not_publishable') return [];
+  if (!(error instanceof HttpErrorResponse)) return [];
+  if (!['not_publishable', 'last_stance'].includes(error.error?.code)) return [];
   const problems: unknown = error.error.problems;
   return Array.isArray(problems) ? (problems as PublishProblem[]) : [];
 }

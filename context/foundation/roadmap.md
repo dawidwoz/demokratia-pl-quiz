@@ -9,7 +9,7 @@ main_goal: speed
 top_blocker: capacity
 milestone_id: voter-quiz-mvp
 milestone_seq: 1
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Z kim mi po drodze
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-01: MVP quizu zgodności z partiami** — Status: open
+**M-01: MVP quizu zgodności z partiami** — Status: done
 
 - **Intent:** Wyborca (także bez konta) przechodzi quiz i dostaje wynik zgodności z partiami liczony z udokumentowanych stanowisk, a admin może utrzymywać treść quizu; zalogowany użytkownik może zapisać wynik. Bez dat — kamień milowy jest ograniczony rezultatem.
 - **Source materials:** `context/foundation/prd.md` (v1)
@@ -50,7 +50,7 @@ Wyborca szukający partii zgodnej ze swoimi poglądami nie ma dobrego sposobu, b
 | S-05 | admin-quiz-management           | jako admin dodać i zmienić quiz z pytaniami, źródłem i wagą                  | S-01, S-03                            | FR-009                            | done |
 | S-06 | admin-party-positions           | jako admin dodać i zmienić stanowisko partii ze źródłem i uzasadnieniem      | S-05                                  | FR-010                            | done |
 | S-07 | account-deletion                | usunąć swoje konto razem ze wszystkimi wynikami                              | S-04                                  | FR-001, FR-005                    | done |
-| S-08 | result-image-export             | wyeksportować swój wynik jako obraz PNG                                      | S-01, S-03                            | FR-008                            | in-progress |
+| S-08 | result-image-export             | wyeksportować swój wynik jako obraz PNG                                      | S-01, S-03                            | FR-008                            | done |
 
 ## Streams
 
@@ -213,7 +213,7 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Nice-to-have z przepływu MVP (krok 5); ostatni w kolejności i pierwszy do przeniesienia do `## Parked`, jeśli moc przerobowa zawiedzie.
-- **Status:** in-progress
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -259,7 +259,7 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 
 ## Milestone History
 
-(Brak — to pierwszy kamień milowy.)
+- **M-01: MVP quizu zgodności z partiami** (`voter-quiz-mvp`) — closed 2027-01-02. Wyborca bez konta przechodzi quiz, widzi zgodność z partiami wraz z uzasadnieniem i pobiera wynik jako obraz; zalogowany użytkownik zapisuje wynik i może usunąć konto, a admin utrzymuje treść quizu w panelu.
 
 ## Done
 
@@ -270,3 +270,4 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 - **S-05: jako admin dodać i zmienić quiz wraz z pytaniami, źródłem pytania i wagą ważności (1–3)** — Archived 2027-01-02 → `context/archive/2027-01-01-admin-quiz-management/`. Lesson: —.
 - **S-06: jako admin dodać i zmienić stanowisko partii wobec pytania ze źródłem, datą i uzasadnieniem, a także dodać nową partię** — Archived 2027-01-02 → `context/archive/2027-01-02-admin-party-positions/`. Lesson: —.
 - **S-07: usunąć swoje konto razem ze wszystkimi zapisanymi wynikami** — Archived 2027-01-02 → `context/archive/2027-01-02-account-deletion/`. Lesson: —.
+- **S-08: wyeksportować swój wynik jako obraz PNG, także bez konta (zmiana FR-008, 2027-01-02)** — Archived 2027-01-02 → `context/archive/2027-01-02-result-image-export/`. Lesson: —.

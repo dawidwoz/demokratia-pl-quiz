@@ -1,10 +1,10 @@
 ---
 change_id: result-image-export
 title: Result image export
-status: impl_reviewed
+status: archived
 created: 2027-01-02
 updated: 2027-01-02
-archived_at: null
+archived_at: 2027-01-02T13:22:56Z
 ---
 
 ## Notes

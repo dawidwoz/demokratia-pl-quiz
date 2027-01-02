@@ -80,8 +80,5 @@
     </button>
   }
 
-  @if (error(); as text) {
-    <p class="notice error" role="alert" data-testid="publish-error">{{ text }}</p>
-  }
   <p role="status" data-testid="publish-status">{{ message() }}</p>
 </section>

@@ -37,7 +37,7 @@ export class PreviewBackend
   getQuiz(): Observable<Quiz> {
     const load = this.scenario.load;
     if (load === 'no-questions') return of({ ...PREVIEW_QUIZ, questions: [] });
-    return reply(load, PREVIEW_QUIZ);
+    return reply(load, { ...PREVIEW_QUIZ, isSample: this.scenario.sample ?? false });
   }
 
   submitAnswers(): Observable<QuizResult> {

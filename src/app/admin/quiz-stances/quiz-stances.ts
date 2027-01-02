@@ -39,6 +39,7 @@ import {
   stancesForm,
   toPositions,
 } from './stances-form';
+import { Banners } from '../../ui/banners/banners';
 
 type State = 'loading' | 'ready' | 'unauthenticated' | 'forbidden' | 'not-found' | 'error';
 
@@ -52,7 +53,7 @@ type State = 'loading' | 'ready' | 'unauthenticated' | 'forbidden' | 'not-found'
  */
 @Component({
   selector: 'app-quiz-stances',
-  imports: [AdminDenied, DatePipe, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
+  imports: [Banners, AdminDenied, DatePipe, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
   templateUrl: './quiz-stances.html',
   styleUrls: ['../question-cards.scss', './quiz-stances.scss'],
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },

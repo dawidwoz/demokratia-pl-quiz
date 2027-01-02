@@ -2,10 +2,11 @@ import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { EFFECTIVE_DATE, LEGAL_REVIEWED, PRIVACY_CONTACT, TERMS_VERSION } from '../legal.config';
+import { Banners } from '../../ui/banners/banners';
 
 @Component({
   selector: 'app-terms',
-  imports: [RouterLink],
+  imports: [Banners, RouterLink],
   templateUrl: './terms.html',
 })
 export class Terms {

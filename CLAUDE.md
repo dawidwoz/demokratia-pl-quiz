@@ -19,7 +19,7 @@ npm start                          # ng serve, http://localhost:4200
 npx ng generate component <name>   # schematics default to SCSS and skipTests: true
 npx prettier --write <files>       # no lint script; Prettier is the only formatter
 npm test                           # style guard, app tests, then api tests; fails if any fails
-npm run test:ui                    # style guard: no literal colours outside src/styles.scss, palette contrast
+npm run test:ui                    # style guard: no literal colours outside src/styles.scss, palette contrast, banners in place
 npm run test:app                   # app only: ng test --no-watch (Vitest + jsdom)
 npm run test:api                   # api only: node --test, no database needed
 npm --prefix api run test:db       # real SQL tests; needs AUTH_DB_TEST=1 and DB_* of a scratch database (see api/README.md)
@@ -37,7 +37,8 @@ App specs live next to the code as `src/**/*.spec.ts` (not `*.test.ts`, which wo
 The look ("Szlak": petrol, a route line with a point) is described in `context/changes/quiz-szlak-theme/`, or in `context/archive/` once that change is archived.
 
 - Colours, spacing, radii and type sizes are tokens in `src/styles.scss`. In views use `var(--...)`: no literal colours (`npm run test:ui` rejects them) and no sizes outside the scales. A colour is one `light-dark(light, dark)` pair, so never style a theme with `prefers-color-scheme`. The theme button sets `data-theme` on `<html>`; the script in `src/index.html` does the same before the first paint and must use the same key.
-- Look in `src/app/ui/` (`route-line`, `party-results`) and at the global classes (`.button`, `.card`, `.notice`, `.field`, `.badge`) before creating a new component or class.
+- Banners (`.notice`) go in `<app-banners>` (`src/app/ui/banners/`), directly under the page's `h1`, on the question screen above the progress line: errors first, then results of actions, then standing notes. It scrolls to a new alert or status. `npm run test:ui` rejects a `.notice` anywhere else. A message about one field stays at the field (`.field-error`, `.hint`).
+- Look in `src/app/ui/` (`banners`, `route-line`, `party-results`) and at the global classes (`.button`, `.card`, `.notice`, `.field`, `.badge`) before creating a new component or class.
 - Stay neutral: every party looks the same. No party colours or logos, no highlighted first place, no animated results. Text addressed to the user avoids gendered forms ("Twoje odpowiedzi: 15 z 20 pytań", not "Odpowiedziałeś").
 - When a screen replaces another one, move the focus to its heading (`tabindex="-1"`, see `quiz-run.ts`).
 - `http://localhost:4200/dev/podglad` (development builds only) shows every state of the quiz view without the API. Add new states to `src/app/dev-preview/scenarios.ts` and check both themes, on a desktop and at 390px.

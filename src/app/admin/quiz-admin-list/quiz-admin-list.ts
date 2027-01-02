@@ -8,13 +8,14 @@ import { AuthState } from '../../auth/auth-state';
 import { AdminApi } from '../admin-api';
 import { AdminDenied } from '../admin-denied';
 import { AdminQuizSummary } from '../admin.models';
+import { Banners } from '../../ui/banners/banners';
 
 type State = 'loading' | 'ready' | 'unauthenticated' | 'forbidden' | 'error';
 
 /** Every quiz with its state, drafts included. Follows the signed-in user, like "Moje wyniki". */
 @Component({
   selector: 'app-quiz-admin-list',
-  imports: [AdminDenied, DatePipe, RouterLink],
+  imports: [Banners, AdminDenied, DatePipe, RouterLink],
   templateUrl: './quiz-admin-list.html',
   styleUrl: './quiz-admin-list.scss',
 })

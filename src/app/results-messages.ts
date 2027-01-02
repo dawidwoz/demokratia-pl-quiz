@@ -10,6 +10,9 @@ export const NOT_DELETED =
 export const CONSENT_OUTDATED =
   'Polityka Prywatności zmieniła się od czasu otwarcia tej strony. Aby zapisać wynik, odśwież stronę i rozwiąż quiz ponownie.';
 
+export const IMAGE_READY = 'Obraz gotowy. Szukaj go w pobranych plikach.';
+export const IMAGE_FAILED = 'Nie udało się utworzyć obrazu. Spróbuj ponownie.';
+
 /** What to tell the user when saving a result failed. */
 export function saveMessage(problem: ApiProblem): string {
   if (problem.status === 401) return SESSION_EXPIRED;

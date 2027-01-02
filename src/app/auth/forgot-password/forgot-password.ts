@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 
 import { AuthApi } from '../auth-api';
 import { genericMessage, readProblem } from '../auth-messages';
+import { Banners } from '../../ui/banners/banners';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [Banners, ReactiveFormsModule, RouterLink],
   templateUrl: './forgot-password.html',
 })
 export class ForgotPassword {

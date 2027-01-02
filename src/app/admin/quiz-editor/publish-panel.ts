@@ -44,6 +44,8 @@ export class PublishPanel {
   readonly saving = input.required<boolean>();
   /** True while this panel's own request runs. */
   readonly busy = model(false);
+  /** Why the last attempt failed; the page shows it among its banners. */
+  readonly error = model('');
   /** The quiz as the server returned it. */
   readonly changed = output<AdminQuiz>();
 
@@ -58,7 +60,6 @@ export class PublishPanel {
   /** Whether unpublishing leaves the site without any quiz; null when that could not be checked. */
   protected readonly onlyPublished = signal<boolean | null>(null);
   protected readonly message = signal('');
-  protected readonly error = signal('');
 
   protected publish(): void {
     if (this.quiz().problems.length > 0 || this.unsaved()) return;

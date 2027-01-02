@@ -9,6 +9,7 @@ import { PartyResult, SavedResult } from '../quiz.models';
 import { ResultsApi } from '../results-api';
 import { LOGIN_REQUIRED, NOT_DELETED } from '../results-messages';
 import { topParties } from './top-parties';
+import { Banners } from '../ui/banners/banners';
 
 type State = 'loading' | 'ready' | 'unauthenticated' | 'error';
 
@@ -20,7 +21,7 @@ type State = 'loading' | 'ready' | 'unauthenticated' | 'error';
  */
 @Component({
   selector: 'app-my-results',
-  imports: [DatePipe, RouterLink],
+  imports: [Banners, DatePipe, RouterLink],
   templateUrl: './my-results.html',
   styleUrl: './my-results.scss',
 })

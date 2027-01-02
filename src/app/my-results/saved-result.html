@@ -1,34 +1,48 @@
 <section aria-labelledby="saved-result-heading">
-  @if (notice(); as message) {
-    <p class="notice error" role="alert" data-testid="account-changed">{{ message }}</p>
-  }
+  <h1 id="saved-result-heading">{{ result()?.quizTitle ?? 'Zapisany wynik' }}</h1>
+  <app-banners>
+    @if (notice(); as message) {
+      <p class="notice error" role="alert" data-testid="account-changed">{{ message }}</p>
+    }
+  </app-banners>
   @switch (state()) {
     @case ('loading') {
-      <h1 id="saved-result-heading">Zapisany wynik</h1>
       <p class="meta" role="status">Wczytywanie…</p>
     }
     @case ('unauthenticated') {
-      <h1 id="saved-result-heading">Zapisany wynik</h1>
-      <p class="notice" data-testid="login-required">
-        {{ loginRequired }} <a routerLink="/logowanie">Zaloguj się</a>
-      </p>
+      <app-banners>
+        <p class="notice" data-testid="login-required">
+          {{ loginRequired }} <a routerLink="/logowanie">Zaloguj się</a>
+        </p>
+      </app-banners>
     }
     @case ('not-found') {
-      <h1 id="saved-result-heading">Zapisany wynik</h1>
-      <p class="notice" data-testid="not-found">
-        Nie znaleziono wyniku. <a routerLink="/moje-wyniki">Wróć do zapisanych wyników</a>
-      </p>
+      <app-banners>
+        <p class="notice" data-testid="not-found">
+          Nie znaleziono wyniku. <a routerLink="/moje-wyniki">Wróć do zapisanych wyników</a>
+        </p>
+      </app-banners>
     }
     @case ('error') {
-      <h1 id="saved-result-heading">Zapisany wynik</h1>
-      <p class="notice error" role="alert" data-testid="load-error">
-        {{ error() }}
-        <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
-      </p>
+      <app-banners>
+        <p class="notice error" role="alert" data-testid="load-error">
+          {{ error() }}
+          <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+        </p>
+      </app-banners>
     }
     @default {
       @if (result(); as result) {
-        <h1 id="saved-result-heading">{{ result.quizTitle }}</h1>
+        <app-banners>
+          @if (error(); as message) {
+            <p class="notice error" role="alert" data-testid="delete-error">{{ message }}</p>
+          }
+          @if (imageOutcome() === 'failed') {
+            <p class="notice error" role="alert" data-testid="image-error">{{ imageFailed }}</p>
+          } @else if (imageOutcome() === 'done') {
+            <p class="notice" role="status" data-testid="image-ready">{{ imageReady }}</p>
+          }
+        </app-banners>
         <p class="lead">
           Wynik zapisany {{ result.savedAt | date: 'dd.MM.yyyy, HH:mm' }}. Twoje odpowiedzi:
           {{ result.answered }} z {{ result.total }} pytań.
@@ -45,10 +59,8 @@
           [total]="result.total"
           [date]="result.savedAt"
           [saved]="true"
+          (outcome)="imageOutcome.set($event)"
         />
-        @if (error(); as message) {
-          <p class="notice error" role="alert" data-testid="delete-error">{{ message }}</p>
-        }
         <div class="actions">
           @if (confirming()) {
             <span>Usunąć ten wynik?</span>

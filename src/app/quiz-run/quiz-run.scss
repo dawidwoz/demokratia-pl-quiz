@@ -35,16 +35,32 @@ h1 {
   color: var(--muted);
 }
 
-// One readable column, or from 56rem the parties next to the reasons.
+// One readable column, or from 56rem the result and its actions next to the reasons. Both columns start
+// with a heading and one line of text, so their first cards line up.
 .result-layout {
   max-width: var(--content-width);
   margin-inline: auto;
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.3;
+  }
 }
 
 .columns {
   display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+}
+
+.summary {
+  display: grid;
   gap: var(--space-5);
-  margin: var(--space-4) 0 var(--space-5);
+}
+
+app-party-results {
+  margin-top: var(--space-3);
 }
 
 @container (min-width: 56rem) {
@@ -55,56 +71,52 @@ h1 {
   .columns {
     grid-template-columns: 22rem minmax(0, 1fr);
     align-items: start;
-    gap: var(--space-6);
   }
 
-  .lead,
-  .save {
+  .lead {
     max-width: var(--content-width);
   }
 }
 
 .save {
-  margin: var(--space-5) 0 var(--space-4);
-
-  h2 {
-    margin: 0 0 var(--space-3);
-    font-size: var(--text-lg);
+  .field {
+    margin-top: var(--space-3);
   }
 
-  .notice {
-    margin: 0 0 var(--space-3);
+  .form-actions {
+    margin: var(--space-4) 0 0;
   }
-}
-
-.details h2 {
-  margin: 0 0 var(--space-1);
-  font-size: var(--text-lg);
 }
 
 .question {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
   padding: var(--space-3) var(--space-4);
+
+  // The marker hangs in the margin, so every line below starts at the same edge as the question.
+  summary,
+  .positions {
+    margin-left: var(--space-4);
+  }
 
   summary {
     cursor: pointer;
     font-weight: 600;
+    list-style-position: outside;
 
     &:focus-visible {
       border-radius: var(--radius-sm);
     }
   }
 
-  // Looks like the button chosen in the quiz. One colour for every answer, so none seems right or wrong.
+  // Easy to spot, but not a button. One look for every answer, so none seems right or wrong.
   .your-answer {
     display: block;
     width: fit-content;
     margin-top: var(--space-2);
     padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--accent);
-    border-radius: var(--radius-pill);
-    background: var(--accent);
-    color: var(--accent-text);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--note-bg);
     font-size: var(--text-sm);
 
     &.skipped {
@@ -120,7 +132,7 @@ h1 {
   display: grid;
   gap: var(--space-3);
   list-style: none;
-  margin: var(--space-3) 0 0;
+  margin-block: var(--space-3) 0;
   padding: 0;
 
   li {
@@ -131,10 +143,25 @@ h1 {
     strong {
       margin-right: var(--space-1);
     }
+  }
+}
 
-    &:first-child {
-      padding-top: 0;
-      border-top: 0;
+// With enough room the stances stand in a column of their own, easy to compare down the list.
+@container (min-width: 36rem) {
+  .positions li {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    column-gap: var(--space-4);
+
+    > * {
+      grid-column: 2;
+    }
+
+    strong {
+      grid-column: 1;
+      grid-row: 1 / span 3;
+      margin-right: 0;
+      overflow-wrap: anywhere;
     }
   }
 }

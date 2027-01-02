@@ -1,10 +1,14 @@
 @if (notFound()) {
-  <p class="notice" role="alert" data-testid="not-found">
-    Nie ma takiego quizu.
-    <a routerLink="/">Wróć do listy</a>
-  </p>
+  <app-banners>
+    <p class="notice" role="alert" data-testid="not-found">
+      Nie ma takiego quizu.
+      <a routerLink="/">Wróć do listy</a>
+    </p>
+  </app-banners>
 } @else if (loadFailed()) {
-  <p class="notice error" role="alert" data-testid="load-error">Nie udało się wczytać quizu.</p>
+  <app-banners>
+    <p class="notice error" role="alert" data-testid="load-error">Nie udało się wczytać quizu.</p>
+  </app-banners>
   <div class="actions">
     <button type="button" class="button" data-action="retry" (click)="load()">
       Spróbuj ponownie
@@ -15,25 +19,106 @@
   @if (result(); as result) {
     <section class="result-layout" aria-labelledby="result-heading">
       <h1 id="result-heading" tabindex="-1">Twój wynik</h1>
-      @if (quiz.isSample) {
-        <p class="notice">
-          To quiz przykładowy: partie i ich stanowiska są zmyślone i służą tylko do sprawdzenia
-          działania aplikacji.
-        </p>
-      }
+      <app-banners>
+        @if (saveError(); as message) {
+          <p class="notice error" role="alert" data-testid="save-error">{{ message }}</p>
+        }
+        @if (imageOutcome() === 'failed') {
+          <p class="notice error" role="alert" data-testid="image-error">{{ imageFailed }}</p>
+        } @else if (imageOutcome() === 'done') {
+          <p class="notice" role="status" data-testid="image-ready">{{ imageReady }}</p>
+        }
+        @if (auth.ready()) {
+          @if (!auth.user()) {
+            <p class="notice" data-testid="save-hint">
+              Aby zapisywać wyniki, zaloguj się przed rozwiązaniem quizu:
+              <a routerLink="/logowanie">zaloguj się</a> lub
+              <a routerLink="/rejestracja">załóż konto</a>.
+            </p>
+          } @else if (savedId(); as savedId) {
+            <p class="notice" role="status" tabindex="-1" data-testid="saved">
+              Wynik zapisany.
+              <a [routerLink]="['/moje-wyniki', savedId]">Zobacz zapisany wynik</a>
+            </p>
+          } @else if (capReached()) {
+            <p class="notice" id="cap-warning" data-testid="cap-warning">
+              Masz już {{ maxSaved }} zapisanych wyników tego quizu. Zapisanie nowego usunie
+              najstarszy.
+            </p>
+          }
+        }
+        @if (quiz.isSample) {
+          <p class="notice">
+            To quiz przykładowy: partie i ich stanowiska są zmyślone i służą tylko do sprawdzenia
+            działania aplikacji.
+          </p>
+        }
+      </app-banners>
       <p class="lead">
         Twoje odpowiedzi: {{ result.answered }} z {{ result.total }} pytań. Wynik pokazuje, jak
-        często zgadzały się ze stanowiskiem każdej partii, z uwzględnieniem wagi pytań. To
-        orientacyjna wskazówka, a nie rekomendacja.
+        często zgadzały się ze stanowiskiem każdej partii. To orientacyjna wskazówka, a nie
+        rekomendacja.
       </p>
       <div class="columns">
-        <app-party-results [parties]="result.parties" [answered]="result.answered" />
+        <div class="summary">
+          <section aria-labelledby="parties-heading">
+            <h2 id="parties-heading">Zgodność z partiami</h2>
+            <p class="meta">Uwzględnia wagę pytań.</p>
+            <app-party-results [parties]="result.parties" [answered]="result.answered" />
+          </section>
+          <app-result-image
+            [quizTitle]="quiz.title"
+            [parties]="result.parties"
+            [answered]="result.answered"
+            [total]="result.total"
+            [date]="resultDate()"
+            [isSample]="quiz.isSample"
+            (outcome)="imageOutcome.set($event)"
+          />
+          @if (auth.ready() && auth.user() && savedId() === null) {
+            <section class="card save" aria-labelledby="save-heading" data-testid="save-panel">
+              <h2 id="save-heading">Zapisz wynik</h2>
+              <div class="field checkbox">
+                <input
+                  id="save-consent"
+                  type="checkbox"
+                  data-testid="save-consent"
+                  [checked]="consent()"
+                  (change)="setConsent($event)"
+                />
+                <label for="save-consent">
+                  Wyrażam zgodę na zapisanie tego wyniku na moim koncie. Wynik może ujawniać moje
+                  poglądy polityczne. Zgodę wycofam, usuwając wynik w „Moje wyniki”. Szczegóły:
+                  <a routerLink="/polityka-prywatnosci" target="_blank">Polityka Prywatności</a>.
+                </label>
+              </div>
+              <p class="hint">
+                Przechowujemy wynik przez 365 dni. Twoich odpowiedzi nie zapisujemy.
+              </p>
+              <div class="form-actions">
+                <button
+                  type="button"
+                  class="button primary"
+                  data-action="save"
+                  [attr.aria-describedby]="capReached() ? 'cap-warning' : null"
+                  [disabled]="!consent() || saving()"
+                  (click)="save()"
+                >
+                  {{ saving() ? 'Zapisywanie…' : 'Zapisz wynik' }}
+                </button>
+              </div>
+            </section>
+          }
+          <div class="actions">
+            <button type="button" class="button" data-action="restart" (click)="restart()">
+              Rozwiąż jeszcze raz
+            </button>
+            <a class="button" routerLink="/">Inne quizy</a>
+          </div>
+        </div>
         <section class="details" aria-labelledby="details-heading">
           <h2 id="details-heading">Dlaczego taki wynik</h2>
-          <p class="meta">
-            Stanowisko każdej partii w każdym pytaniu, z uzasadnieniem i źródłem. Rozwiń pytanie,
-            aby je zobaczyć.
-          </p>
+          <p class="meta">Rozwiń pytanie, aby zobaczyć stanowiska, uzasadnienia i źródła.</p>
           @for (item of details(); track item.id) {
             <details class="card question" data-testid="question-details">
               <summary>
@@ -85,81 +170,24 @@
           }
         </section>
       </div>
-      <app-result-image
-        [quizTitle]="quiz.title"
-        [parties]="result.parties"
-        [answered]="result.answered"
-        [total]="result.total"
-        [date]="resultDate()"
-        [isSample]="quiz.isSample"
-      />
-      @if (auth.ready()) {
-        @if (auth.user()) {
-          <section class="card save" aria-labelledby="save-heading" data-testid="save-panel">
-            <h2 id="save-heading">Zapisz wynik</h2>
-            @if (savedId(); as savedId) {
-              <p class="notice" role="status" data-testid="saved">
-                Wynik zapisany.
-                <a [routerLink]="['/moje-wyniki', savedId]">Zobacz zapisany wynik</a>
-              </p>
-            } @else {
-              @if (capReached()) {
-                <p class="notice" data-testid="cap-warning">
-                  Masz już {{ maxSaved }} zapisanych wyników tego quizu. Zapisanie nowego usunie
-                  najstarszy.
-                </p>
-              }
-              <div class="field checkbox">
-                <input
-                  id="save-consent"
-                  type="checkbox"
-                  data-testid="save-consent"
-                  [checked]="consent()"
-                  (change)="setConsent($event)"
-                />
-                <label for="save-consent">
-                  Wyrażam zgodę na zapisanie tego wyniku na moim koncie. Wynik może ujawniać moje
-                  poglądy polityczne. Zgodę wycofam, usuwając wynik w „Moje wyniki”. Szczegóły:
-                  <a routerLink="/polityka-prywatnosci" target="_blank">Polityka Prywatności</a>.
-                </label>
-              </div>
-              <p class="hint">
-                Przechowujemy wynik przez 365 dni. Twoich odpowiedzi nie zapisujemy.
-              </p>
-              <div class="form-actions">
-                <button
-                  type="button"
-                  class="button primary"
-                  data-action="save"
-                  [disabled]="!consent() || saving()"
-                  (click)="save()"
-                >
-                  {{ saving() ? 'Zapisywanie…' : 'Zapisz wynik' }}
-                </button>
-              </div>
-            }
-          </section>
-        } @else {
-          <p class="notice" data-testid="save-hint">
-            Aby zapisywać wyniki, zaloguj się przed rozwiązaniem quizu:
-            <a routerLink="/logowanie">zaloguj się</a> lub
-            <a routerLink="/rejestracja">załóż konto</a>.
-          </p>
-        }
-      }
-      @if (saveError(); as message) {
-        <p class="notice error" role="alert" data-testid="save-error">{{ message }}</p>
-      }
-      <div class="actions">
-        <button type="button" class="button" (click)="restart()">Rozwiąż jeszcze raz</button>
-        <a class="button" routerLink="/">Inne quizy</a>
-      </div>
     </section>
   } @else if (question(); as question) {
     <section aria-labelledby="question-heading">
-      @if (quiz.isSample) {
-        <p class="notice">Quiz przykładowy: dane są zmyślone.</p>
-      }
+      <app-banners>
+        @if (submitError(); as error) {
+          <p class="notice error" role="alert">{{ error }}</p>
+        }
+        @if (isLast() && !canSubmit()) {
+          <p class="notice" data-testid="gate-hint">
+            Aby zobaczyć wynik, odpowiedz na co najmniej {{ quiz.minAnswered }} z
+            {{ total() }} pytań (masz {{ answeredCount() }}). Pomiń lub cofnij się i uzupełnij
+            odpowiedzi.
+          </p>
+        }
+        @if (quiz.isSample) {
+          <p class="notice">Quiz przykładowy: dane są zmyślone.</p>
+        }
+      </app-banners>
       <!-- The focus stays on the answer button, so the next question has to be announced. -->
       <div aria-live="polite" aria-atomic="true">
         <p class="meta">Pytanie {{ index() + 1 }} z {{ total() }}</p>
@@ -227,22 +255,14 @@
           </button>
         }
       </div>
-
-      @if (isLast() && !canSubmit()) {
-        <p class="notice" data-testid="gate-hint">
-          Aby zobaczyć wynik, odpowiedz na co najmniej {{ quiz.minAnswered }} z {{ total() }} pytań
-          (masz {{ answeredCount() }}). Pomiń lub cofnij się i uzupełnij odpowiedzi.
-        </p>
-      }
-      @if (submitError(); as error) {
-        <p class="notice error" role="alert">{{ error }}</p>
-      }
     </section>
   } @else {
-    <p class="notice">
-      Ten quiz nie ma jeszcze pytań.
-      <a routerLink="/">Wróć do listy</a>
-    </p>
+    <app-banners>
+      <p class="notice">
+        Ten quiz nie ma jeszcze pytań.
+        <a routerLink="/">Wróć do listy</a>
+      </p>
+    </app-banners>
   }
 } @else {
   <p class="loading" role="status">Ładowanie…</p>

@@ -10,11 +10,12 @@ import {
   resetMessage,
 } from '../auth-messages';
 import { readFragmentToken } from '../fragment-token';
+import { Banners } from '../../ui/banners/banners';
 
 /** Landing page of the reset mail: `/reset-hasla#token=...`. */
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [Banners, ReactiveFormsModule, RouterLink],
   templateUrl: './reset-password.html',
 })
 export class ResetPassword implements OnInit {

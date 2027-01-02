@@ -20,6 +20,7 @@ import {
 } from '../auth-messages';
 import { AuthState } from '../auth-state';
 import { AuthUser } from '../auth.models';
+import { Banners } from '../../ui/banners/banners';
 
 /**
  * "Twoje konto": the signed-in user deletes their own account, with all saved results, after entering the
@@ -28,7 +29,7 @@ import { AuthUser } from '../auth.models';
  */
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [Banners, ReactiveFormsModule, RouterLink],
   templateUrl: './account.html',
 })
 export class Account {

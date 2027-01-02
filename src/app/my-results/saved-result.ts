@@ -1,5 +1,14 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
@@ -7,9 +16,10 @@ import { genericMessage, readProblem } from '../auth/auth-messages';
 import { AuthState } from '../auth/auth-state';
 import { SavedResult } from '../quiz.models';
 import { ResultsApi } from '../results-api';
-import { LOGIN_REQUIRED, NOT_DELETED } from '../results-messages';
+import { IMAGE_FAILED, IMAGE_READY, LOGIN_REQUIRED, NOT_DELETED } from '../results-messages';
 import { PartyResults } from '../ui/party-results/party-results';
-import { ResultImage } from '../ui/result-image/result-image';
+import { ImageOutcome, ResultImage } from '../ui/result-image/result-image';
+import { Banners } from '../ui/banners/banners';
 
 type State = 'loading' | 'ready' | 'unauthenticated' | 'not-found' | 'error';
 
@@ -21,7 +31,7 @@ type State = 'loading' | 'ready' | 'unauthenticated' | 'not-found' | 'error';
  */
 @Component({
   selector: 'app-saved-result',
-  imports: [DatePipe, PartyResults, ResultImage, RouterLink],
+  imports: [Banners, DatePipe, PartyResults, ResultImage, RouterLink],
   templateUrl: './saved-result.html',
   styleUrl: './saved-result.scss',
 })
@@ -37,6 +47,13 @@ export class SavedResultPage {
 
   protected readonly state = signal<State>('loading');
   protected readonly result = signal<SavedResult | null>(null);
+  /** How the image export of this result ended. */
+  protected readonly imageOutcome = linkedSignal<unknown, ImageOutcome>({
+    source: this.result,
+    computation: () => null,
+  });
+  protected readonly imageReady = IMAGE_READY;
+  protected readonly imageFailed = IMAGE_FAILED;
   protected readonly error = signal<string | null>(null);
   /** Stays up while the page switches to another account. */
   protected readonly notice = signal<string | null>(null);

@@ -2,8 +2,27 @@
   <h1>Zaloguj się</h1>
 
   @if (auth.user(); as user) {
-    <p class="notice" role="status">Jesteś zalogowany jako {{ user.email }}.</p>
+    <app-banners>
+      <p class="notice" role="status">Jesteś zalogowany jako {{ user.email }}.</p>
+    </app-banners>
   } @else {
+    <app-banners>
+      @if (error(); as message) {
+        <p class="notice error" role="alert" data-testid="form-error">
+          {{ message }}
+          @if (needsVerification()) {
+            <button type="button" class="link" data-action="resend" (click)="resend()">
+              Wyślij link ponownie
+            </button>
+          }
+        </p>
+      }
+      @if (resent()) {
+        <p class="notice" role="status" data-testid="resent">
+          Jeśli konto czeka na potwierdzenie, wysłaliśmy nowy link. Sprawdź skrzynkę.
+        </p>
+      }
+    </app-banners>
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <div class="field">
         <label for="login-email">Adres e-mail</label>
@@ -33,22 +52,6 @@
           <p class="field-error" role="alert">Podaj hasło.</p>
         }
       </div>
-
-      @if (error(); as message) {
-        <p class="notice error" role="alert" data-testid="form-error">
-          {{ message }}
-          @if (needsVerification()) {
-            <button type="button" class="link" data-action="resend" (click)="resend()">
-              Wyślij link ponownie
-            </button>
-          }
-        </p>
-      }
-      @if (resent()) {
-        <p class="notice" role="status" data-testid="resent">
-          Jeśli konto czeka na potwierdzenie, wysłaliśmy nowy link. Sprawdź skrzynkę.
-        </p>
-      }
 
       <div class="form-actions">
         <button type="submit" class="button primary" [disabled]="submitting()">

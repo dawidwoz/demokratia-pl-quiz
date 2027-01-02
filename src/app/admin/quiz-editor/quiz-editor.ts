@@ -40,6 +40,7 @@ import {
   revalidate,
   toQuizInput,
 } from './quiz-form';
+import { Banners } from '../../ui/banners/banners';
 
 type State = 'loading' | 'ready' | 'unauthenticated' | 'forbidden' | 'not-found' | 'error';
 
@@ -54,7 +55,7 @@ type State = 'loading' | 'ready' | 'unauthenticated' | 'forbidden' | 'not-found'
  */
 @Component({
   selector: 'app-quiz-editor',
-  imports: [AdminDenied, NgTemplateOutlet, PublishPanel, ReactiveFormsModule, RouterLink],
+  imports: [Banners, AdminDenied, NgTemplateOutlet, PublishPanel, ReactiveFormsModule, RouterLink],
   templateUrl: './quiz-editor.html',
   styleUrls: ['../question-cards.scss', './quiz-editor.scss'],
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
@@ -90,6 +91,8 @@ export class QuizEditor implements HasUnsavedChanges {
   protected readonly saving = signal(false);
   /** The publish panel waits for the server. */
   protected readonly publishing = signal(false);
+  /** Why publishing or unpublishing failed. */
+  protected readonly publishError = signal('');
   protected readonly saveError = signal('');
   /** Which way out to offer next to the save error. */
   protected readonly remedy = signal<'login' | 'reload' | 'list' | null>(null);
@@ -330,6 +333,7 @@ export class QuizEditor implements HasUnsavedChanges {
 
   private clearSaveError(): void {
     this.saveError.set('');
+    this.publishError.set('');
     this.remedy.set(null);
   }
 

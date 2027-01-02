@@ -16,6 +16,11 @@ export class PreviewImageSaver extends ResultImageSaver {
   override create(content: ResultImageContent): Promise<Blob> {
     if (this.reply === 'pending') return new Promise(() => undefined);
     if (this.reply === 'fail') return Promise.reject(new Error('preview'));
+    if (this.reply === 'done') return Promise.resolve(new Blob());
     return super.create(content);
+  }
+
+  override download(image: Blob): void {
+    if (this.reply !== 'done') super.download(image); // opening the preview must not save a file
   }
 }

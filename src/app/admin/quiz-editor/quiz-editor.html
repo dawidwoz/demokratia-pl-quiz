@@ -19,24 +19,50 @@
       <app-admin-denied reason="forbidden" />
     }
     @case ('not-found') {
-      <p class="notice" data-testid="not-found">Nie znaleziono tego quizu.</p>
+      <app-banners>
+        <p class="notice" data-testid="not-found">Nie znaleziono tego quizu.</p>
+      </app-banners>
     }
     @case ('error') {
-      <p class="notice error" role="alert" data-testid="load-error">
-        {{ error() }}
-        <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
-      </p>
+      <app-banners>
+        <p class="notice error" role="alert" data-testid="load-error">
+          {{ error() }}
+          <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+        </p>
+      </app-banners>
     }
     @default {
       @let quizForm = form();
       @let published = quiz()?.published ?? false;
-      @if (published) {
-        <p class="notice" data-testid="published-note">
-          <strong>Ten quiz jest opublikowany.</strong> Zapisane zmiany od razu widać na stronie. Nie
-          można teraz dodawać ani usuwać pytań i zmieniać partii, bo ktoś może właśnie rozwiązywać
-          ten quiz.
-        </p>
-      } @else if (quiz()) {
+      <app-banners>
+        @if (saveError(); as message) {
+          <div class="notice error" role="alert" data-testid="save-error">
+            {{ message }}
+            @if (remedy() === 'login') {
+              <a href="/logowanie" target="_blank" rel="noopener">Zaloguj się w nowej karcie</a>
+            } @else if (remedy() === 'list') {
+              <a href="/admin/quizy" target="_blank" rel="noopener"
+                >Otwórz listę quizów w nowej karcie</a
+              >
+            } @else if (remedy() === 'reload') {
+              <button type="button" class="link" data-action="discard" (click)="discardAndReload()">
+                Odrzuć moje zmiany i wczytaj ponownie
+              </button>
+            }
+          </div>
+        }
+        @if (publishError(); as message) {
+          <p class="notice error" role="alert" data-testid="publish-error">{{ message }}</p>
+        }
+        @if (published) {
+          <p class="notice" data-testid="published-note">
+            <strong>Ten quiz jest opublikowany.</strong> Zapisane zmiany od razu widać na stronie.
+            Nie można teraz dodawać ani usuwać pytań i zmieniać partii, bo ktoś może właśnie
+            rozwiązywać ten quiz.
+          </p>
+        }
+      </app-banners>
+      @if (quiz() && !published) {
         <p class="meta" data-testid="draft-note">Wersja robocza: nie widać jej na stronie.</p>
       }
 
@@ -134,7 +160,7 @@
                     />
                     @if (textChanged(question)) {
                       <p
-                        class="notice"
+                        class="hint"
                         role="status"
                         data-testid="text-warning"
                         [id]="prefix + '-text-warning'"
@@ -299,22 +325,6 @@
           </button>
         </fieldset>
 
-        @if (saveError(); as message) {
-          <div class="notice error" role="alert" data-testid="save-error">
-            {{ message }}
-            @if (remedy() === 'login') {
-              <a href="/logowanie" target="_blank" rel="noopener">Zaloguj się w nowej karcie</a>
-            } @else if (remedy() === 'list') {
-              <a href="/admin/quizy" target="_blank" rel="noopener"
-                >Otwórz listę quizów w nowej karcie</a
-              >
-            } @else if (remedy() === 'reload') {
-              <button type="button" class="link" data-action="discard" (click)="discardAndReload()">
-                Odrzuć moje zmiany i wczytaj ponownie
-              </button>
-            }
-          </div>
-        }
         <div class="form-actions">
           <button
             type="button"
@@ -343,6 +353,7 @@
           [unsaved]="quizForm.dirty"
           [saving]="saving()"
           [(busy)]="publishing"
+          [(error)]="publishError"
           (changed)="publishingChanged($event)"
         />
       }

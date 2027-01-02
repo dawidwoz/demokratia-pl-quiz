@@ -1,13 +1,14 @@
 <article class="legal">
   <h1>Regulamin</h1>
+  <app-banners>
+    @if (!reviewed()) {
+      <p class="notice" role="note" data-testid="draft-banner">
+        <strong>Wersja robocza.</strong> Ten tekst czeka na przegląd właściciela serwisu, nie
+        stanowi porady prawnej i nie obowiązuje, dopóki nie zostanie zatwierdzony.
+      </p>
+    }
+  </app-banners>
   <p class="meta">Wersja {{ version }}, obowiązuje od {{ effectiveDate }}</p>
-
-  @if (!reviewed()) {
-    <p class="notice" role="note" data-testid="draft-banner">
-      <strong>Wersja robocza.</strong> Ten tekst czeka na przegląd właściciela serwisu, nie stanowi
-      porady prawnej i nie obowiązuje, dopóki nie zostanie zatwierdzony.
-    </p>
-  }
 
   <h2>1. Postanowienia ogólne</h2>
   <p>

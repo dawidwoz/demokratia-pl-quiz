@@ -486,6 +486,8 @@ describe('QuizRun', () => {
         ['Partia B', 'brak danych'],
       ]);
       expect(download).toHaveBeenCalledWith(png);
+      fixture.detectChanges();
+      expect(el.querySelector('app-banners [data-testid="image-ready"]')).not.toBeNull();
       expect(storageWrites).not.toHaveBeenCalled();
       // afterEach checks that no request was sent.
     });
@@ -582,6 +584,20 @@ describe('QuizRun', () => {
       expect(done?.querySelector('a')?.getAttribute('href')).toBe('/moje-wyniki/42');
       expect(saveButton()).toBeNull();
       expect(storageWrites).not.toHaveBeenCalled();
+    });
+
+    it('moves the focus to the "saved" banner, because the save panel is gone', () => {
+      document.body.append(el);
+      signIn();
+      showResult();
+      http.expectOne(resultsUrl).flush(savedList(0));
+      fixture.detectChanges();
+      tickConsent();
+      click('[data-action="save"]');
+      http.expectOne({ method: 'POST', url: resultsUrl }).flush({ result: saved(42) });
+      fixture.detectChanges();
+      expect(panel()).toBeNull();
+      expect(document.activeElement).toBe(el.querySelector('app-banners [data-testid="saved"]'));
     });
 
     it('warns at 10 saved results of this quiz that the oldest will be deleted', () => {

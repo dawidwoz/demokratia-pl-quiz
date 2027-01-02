@@ -37,6 +37,17 @@ describe('AdminApi', () => {
     expect(save.body).toEqual(update);
     expect(save.headers.get('X-Quiz-User')).toBe('3');
 
+    api.createParty('Nowa', 3).subscribe();
+    api.renameParty(5, 'Inna', 3).subscribe();
+    for (const [path, name] of [
+      ['parties', 'Nowa'],
+      ['parties/5', 'Inna'],
+    ]) {
+      const { request } = http.expectOne({ method: 'POST', url: `${base}/${path}` });
+      expect(request.body).toEqual({ name });
+      expect(request.headers.get('X-Quiz-User')).toBe('3');
+    }
+
     const positions = { version: 2, positions: [], removedPartyIds: [1] };
     api.savePositions(7, 11, positions, 3).subscribe();
     const url = `${base}/quizzes/7/questions/11/positions`;
@@ -77,11 +88,12 @@ describe('admin messages', () => {
     }
   });
 
-  it('reads field errors only from an invalid_quiz answer', () => {
+  it('reads field errors only from an answer about invalid fields', () => {
     const errors = [{ path: 'title', reason: 'required' }];
     const answer = (code: string) =>
       new HttpErrorResponse({ status: 422, error: { code, errors } });
     expect(readFieldErrors(answer('invalid_quiz'))).toEqual(errors);
+    expect(readFieldErrors(answer('invalid_party'))).toEqual(errors);
     expect(readFieldErrors(answer('not_publishable'))).toEqual([]);
     expect(readFieldErrors(new HttpErrorResponse({ status: 502, error: '<html>' }))).toEqual([]);
     expect(readFieldErrors(new Error('x'))).toEqual([]);

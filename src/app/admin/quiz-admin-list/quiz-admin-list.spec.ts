@@ -65,6 +65,7 @@ describe('QuizAdminList', () => {
     expect(items[0].querySelector('a')?.getAttribute('href')).toBe('/admin/quizy/101');
     expect(items[0].textContent).toMatch(/Pytania: 20 · Partie: 8 .*28\.12\.2026/s);
     expect(el.querySelector('a[href="/admin/quizy/nowy"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/admin/partie"]')).not.toBeNull();
   });
 
   it('hides the list when the API says the role or the session is gone', () => {

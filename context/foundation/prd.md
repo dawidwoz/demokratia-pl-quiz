@@ -97,7 +97,7 @@ Pierwszy przepływ MVP (zablokowany przez użytkownika):
 - FR-009: Admin can add and modify quizzes. Priority: must-have
   > Socrates: Counter-argument considered: "panel admina można zastąpić prostszym wprowadzaniem danych." Resolution: FR bez zmian; w kontroli krzyżowej rozstrzygnięto, że MVP ma pełny panel admina w aplikacji.
 - FR-010: Admin can add and modify party positions with a source. Priority: must-have
-  > Socrates: Counter-argument considered: "weryfikacja stanowisk z deklaracji bywa subiektywna." Resolution: FR bez zmian; kryteria weryfikacji deklaracji pozostają otwarte.
+  > Socrates: Counter-argument considered: "weryfikacja stanowisk z deklaracji bywa subiektywna." Resolution: FR bez zmian; kryteria weryfikacji deklaracji ustalono 2027-01-02 (zob. Open Question 1).
 - FR-011: Admin can use AI to draft vote summaries and justifications, and must approve them before publication. Priority: nice-to-have
   > Socrates: Counter-argument considered: "AI może wprowadzić błędne lub stronnicze uzasadnienia." Resolution: FR zawiera wymóg zatwierdzenia przez admina przed publikacją; nice-to-have, poza rdzeniem MVP.
 
@@ -121,11 +121,13 @@ Aplikacja liczy dla każdej partii ważoną zgodność między odpowiedziami uż
 
 **Stanowisko partii.** Dla pytań opartych na głosowaniach Sejmu stanowiskiem klubu jest większość klubu; gdy większość wstrzymała się, wstrzymanie jest osobnym stanowiskiem; przy podziale klubu po równo (np. 50/50) klub nie ma stanowiska i pytanie nie liczy się dla tej partii. Dla pytań opartych na deklaracjach stanowisko pochodzi z deklaracji. W obu przypadkach użytkownik widzi uzasadnienie.
 
+**Stanowiska i partie w panelu (S-06, 2027-01-02).** Stanowisko z głosowania wymaga ponad połowy całego klubu, a nieobecni też się liczą (ustalone w S-02); jeśli żadna opcja nie ma ponad połowy, klub nie ma stanowiska. Stanowisko z deklaracji wymaga wyraźnej wypowiedzi partii w tej sprawie, z linkiem do źródła. Admin wpisuje gotowe stanowisko (za / przeciw / wstrzymuję się / brak) z uzasadnieniem, źródłem i datą. Panel przypomina o tych zasadach, ale ich nie sprawdza i nie zapisuje liczby głosów. Partie można dodawać i zmieniać ich nazwy, nie można ich usuwać. Nowa nazwa pojawia się od razu we wszystkich quizach, a zapisane wyniki zachowują starą.
+
 **Wynik.** Zgodność z każdą partią z quizu: suma wag pytań ze zgodną odpowiedzią podzielona przez sumę wag pytań, na które użytkownik odpowiedział i dla których partia ma stanowisko. Zgodność pełna = ta sama odpowiedź (za / przeciw / wstrzymuję się); rozbieżność za↔wstrzymuję się liczy się jako 0,25 pełnej zgodności; za↔przeciw = 0. Pominięte pytania nie biorą udziału w wyniku. Jeśli użytkownik pominął więcej niż połowę pytań, wynik nie jest pokazywany (brak wyniku).
 
 **Doprecyzowania (S-01, 2026-11-11).** Odpowiedź „wstrzymuję się” liczy się jako odpowiedź (nie jako pominięcie); wynik wymaga co najmniej połowy odpowiedzi (dla 8 pytań: 4, dla 9: 5). Rozbieżność przeciw↔wstrzymuję się liczy się, symetrycznie do za↔wstrzymuję się, jako 0,25 pełnej zgodności. Partia, która nie ma stanowiska w żadnym z pytań, na które użytkownik odpowiedział, nie dostaje liczby: pokazujemy „brak danych”, a nie 0%. Wynik pokazujemy jako zaokrąglony do całości procent (połowa w górę) wraz z liczbą pytań, na której się opiera („na podstawie k z M pytań”, gdzie M to liczba pytań, na które użytkownik odpowiedział, a k to liczba z nich, w których partia ma stanowisko), co częściowo odpowiada na pytanie otwarte 7.
 
-**Publikacja quizu (S-05, 2027-01-01).** Nowy quiz jest wersją roboczą, niewidoczną dla użytkowników, dopóki admin go nie opublikuje. Opublikować można quiz, który ma co najmniej 8 pytań i 2 partie, każde pytanie ma stanowisko co najmniej jednej partii z quizu, a każda partia ma stanowisko w co najmniej jednym pytaniu. W opublikowanym quizie można zmieniać treść, źródła, wagi i kolejność pytań; dodanie lub usunięcie pytania i zmiana partii wymagają wycofania z publikacji. Quizu nie można usunąć, można go tylko wycofać.
+**Publikacja quizu (S-05, 2027-01-01).** Nowy quiz jest wersją roboczą, niewidoczną dla użytkowników, dopóki admin go nie opublikuje. Opublikować można quiz, który ma co najmniej 8 pytań i 2 partie, każde pytanie ma stanowisko co najmniej jednej partii z quizu, a każda partia ma stanowisko w co najmniej jednym pytaniu. W opublikowanym quizie można zmieniać treść, źródła, wagi i kolejność pytań; dodanie lub usunięcie pytania i zmiana partii wymagają wycofania z publikacji. Można też dodawać, zmieniać i usuwać stanowiska partii, oprócz ostatniego stanowiska w pytaniu i ostatniego stanowiska partii (S-06, 2027-01-02). Quizu nie można usunąć, można go tylko wycofać.
 
 ## Access Control
 
@@ -147,7 +149,7 @@ Dwie role: **użytkownik** i **admin**.
 
 ## Open Questions
 
-1. **Jakie są kryteria weryfikacji stanowisk partii z deklaracji (FR-010)?** — Niepodane; ryzyko subiektywności interpretacji deklaracji. Owner: user.
+1. **Jakie są kryteria weryfikacji stanowisk partii z deklaracji (FR-010)?** — Rozstrzygnięte 2027-01-02 (zmiana `admin-party-positions`): liczy się tylko wyraźna wypowiedź partii w danej sprawie, z linkiem do źródła; bez niej partia nie ma stanowiska. Owner: user.
 2. **Jakie są kryteria doboru pytań i partii do quizu?** — Niepodane w danych wejściowych. Owner: user.
 3. **Jaki jest stan testów, dokumentacji i repozytoriów demokratia.pl?** — Zamknięte 2026-11-03 jako nieistotne: projekt jest całkowicie niezależny od demokratia.pl (współdzieli tylko domenę wdrożenia). Konta z FR-001 to nowa praca, nie reuse. Owner: user.
 4. **Jak użytkownik zakłada konto / loguje się i jak nadawana jest rola admina?** — Rozstrzygnięte: rejestracja i logowanie to adres e-mail i hasło z potwierdzeniem adresu i resetem hasła (2026-11-22); rolę admina, także pierwszemu adminowi, nadaje skrypt uruchamiany z GitHub Actions (2027-01-01, zob. Access Control). Owner: user.

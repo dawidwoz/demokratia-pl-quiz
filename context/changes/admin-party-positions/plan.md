@@ -317,29 +317,29 @@ No migration. Rolling back to the previous version leaves all entered data valid
 
 #### Automated
 
-- [x] 2.1 All tests pass: `npm test`
-- [x] 2.2 The app builds: `npm run build`
-- [x] 2.3 Changed files are formatted: `npx prettier --check --end-of-line auto src/app/admin src/styles.scss`
+- [x] 2.1 All tests pass: `npm test` — 3060ed1
+- [x] 2.2 The app builds: `npm run build` — 3060ed1
+- [x] 2.3 Changed files are formatted: `npx prettier --check --end-of-line auto src/app/admin src/styles.scss` — 3060ed1
 
 #### Manual
 
-- [x] 2.4 In the live quiz locally, a changed justification appears in the result after saving
-- [x] 2.5 Removing the last stance of a question in a published quiz is refused with a clear message, and the form keeps the changes
-- [x] 2.6 The page is usable with the keyboard alone, and focus lands on the first invalid field
-- [x] 2.7 The page looks right in the light and dark theme, on a desktop and at 390px, and no party stands out
-- [x] 2.8 The quiz editor's text areas and weight select look the same as before
+- [x] 2.4 In the live quiz locally, a changed justification appears in the result after saving — 3060ed1
+- [x] 2.5 Removing the last stance of a question in a published quiz is refused with a clear message, and the form keeps the changes — 3060ed1
+- [x] 2.6 The page is usable with the keyboard alone, and focus lands on the first invalid field — 3060ed1
+- [x] 2.7 The page looks right in the light and dark theme, on a desktop and at 390px, and no party stands out — 3060ed1
+- [x] 2.8 The quiz editor's text areas and weight select look the same as before — 3060ed1
 
 ### Phase 3: "Partie" page and documents
 
 #### Automated
 
-- [ ] 3.1 All tests pass: `npm test`
-- [ ] 3.2 The app builds: `npm run build`
-- [ ] 3.3 Changed files are formatted: `npx prettier --check --end-of-line auto src/app/admin api/README.md content/README.md`
+- [x] 3.1 All tests pass: `npm test`
+- [x] 3.2 The app builds: `npm run build`
+- [x] 3.3 Changed files are formatted: `npx prettier --check --end-of-line auto src/app/admin api/README.md content/README.md`
 
 #### Manual
 
-- [ ] 3.4 Using only the panel: add a party, create a quiz with 8 questions and that party, enter stances, publish it, take it and see the result
-- [ ] 3.5 Adding a party whose name already exists shows a message at the field
-- [ ] 3.6 A renamed party has the new name in the quiz, while an already saved result keeps the old name
-- [ ] 3.7 The owner has read and accepted the new PRD wording
+- [x] 3.4 Using only the panel: add a party, create a quiz with 8 questions and that party, enter stances, publish it, take it and see the result
+- [x] 3.5 Adding a party whose name already exists shows a message at the field
+- [x] 3.6 A renamed party has the new name in the quiz, while an already saved result keeps the old name
+- [x] 3.7 The owner has read and accepted the new PRD wording

@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   AdminPartiesResponse,
+  AdminPartyResponse,
   AdminPositionsResponse,
   AdminQuizListResponse,
   AdminQuizResponse,
@@ -29,6 +30,22 @@ export class AdminApi {
 
   parties(): Observable<AdminPartiesResponse> {
     return this.http.get<AdminPartiesResponse>(`${this.base}/parties`);
+  }
+
+  createParty(name: string, userId: number): Observable<AdminPartyResponse> {
+    return this.http.post<AdminPartyResponse>(
+      `${this.base}/parties`,
+      { name },
+      { headers: pageUser(userId) },
+    );
+  }
+
+  renameParty(id: number, name: string, userId: number): Observable<AdminPartyResponse> {
+    return this.http.post<AdminPartyResponse>(
+      `${this.base}/parties/${id}`,
+      { name },
+      { headers: pageUser(userId) },
+    );
   }
 
   quiz(id: number): Observable<AdminQuizResponse> {

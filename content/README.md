@@ -1,6 +1,6 @@
 # Quiz content
 
-**A JSON file is only the way a new quiz gets into the database.** Once a quiz is live, the database is the source of truth: correct it in the admin panel (`/admin/quizy`), not here. The panel does not change the JSON file, so the two drift apart. Stances, justifications and new parties cannot be edited in the panel yet (roadmap S-06); until then a correction to them needs a hand-written migration with `UPDATE`s.
+**A JSON file is only the way a new quiz gets into the database.** Once a quiz is live, the database is the source of truth: correct it in the admin panel, not here: the quiz at `/admin/quizy`, its stances and justifications on its "Stanowiska partii" page, party names at `/admin/partie`. The panel does not change the JSON file, so the two drift apart.
 
 The real quiz (parties, questions, stances, justifications) is handed over as **one JSON file per quiz** in `content/quizzes/`. A validator rejects anything incomplete or inconsistent, and a generator turns the file into the seed migration that replaces the fictional sample quiz.
 
@@ -87,6 +87,8 @@ A vote-based stance needs **more than half of the whole club**, absent members c
 | 50  | 30      | 10         | `brak` (exactly half is not more than half)      |
 | 40  | 40      | 10         | `brak`                                           |
 | 10  | 12      | 60         | `wstrzymuje` (abstaining is a stance of its own) |
+
+The admin panel asks for the finished stance. It reminds of this rule but does not check it, so count the votes before entering a stance there. A stance from a declaration needs an explicit statement by the party on the matter, with a link to it.
 
 When `votes` is given, the validator checks that your `stance` matches the counts, the same way for every party. Use `"stance": "brak"` together with `votes` to document a club that had no majority; no row is written for it. Without `votes` the stance is taken as you wrote it and the validator only warns, because it cannot check the rule. If a party simply has no stance (for example no clear declaration), leave the position out instead of using `brak`.
 

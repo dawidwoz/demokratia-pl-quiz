@@ -74,6 +74,12 @@ export const routes: Routes = [
     canDeactivate: [unsavedChangesGuard],
     title: 'Stanowiska partii – panel admina | Z kim mi po drodze',
   },
+  {
+    path: 'admin/partie',
+    loadComponent: () => import('./admin/party-list/party-list').then((file) => file.PartyList),
+    canDeactivate: [unsavedChangesGuard],
+    title: 'Partie – panel admina | Z kim mi po drodze',
+  },
   ...environment.devRoutes,
   { path: '**', redirectTo: '' },
 ];

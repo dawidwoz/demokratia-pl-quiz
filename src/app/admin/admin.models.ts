@@ -87,6 +87,10 @@ export interface AdminPartiesResponse {
   parties: Party[];
 }
 
+export interface AdminPartyResponse {
+  party: Party;
+}
+
 export interface AdminQuizResponse {
   quiz: AdminQuiz;
 }

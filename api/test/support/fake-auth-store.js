@@ -56,6 +56,11 @@ function createFakeStore() {
       const user = store.userByEmail(email);
       return user ? { ...user } : null;
     },
+    async findUserById(id) {
+      record('findUserById');
+      const user = users.get(id);
+      return user ? { ...user } : null;
+    },
     async markEmailVerified(userId) {
       record('markEmailVerified');
       users.get(userId).emailVerified = true;
@@ -106,6 +111,17 @@ function createFakeStore() {
       record('deleteEmailTokensForUser');
       for (const [hash, token] of tokens) if (token.userId === userId) tokens.delete(hash);
     },
+    async deleteUser(id) {
+      record('deleteUser');
+      const user = users.get(id);
+      if (!user) return 'not_found';
+      const admins = [...users.values()].filter((candidate) => candidate.role === 'admin');
+      if (user.role === 'admin' && admins.length === 1) return 'last_admin';
+      users.delete(id);
+      for (const [hash, session] of sessions) if (session.userId === id) sessions.delete(hash);
+      for (const [hash, token] of tokens) if (token.userId === id) tokens.delete(hash);
+      return 'deleted';
+    },
     async purgeExpired() {
       record('purgeExpired');
       return { sessions: 0, tokens: 0, users: 0 };
@@ -130,6 +146,10 @@ function createFakeMailer() {
     },
     async sendAlreadyRegistered(to) {
       sent.push({ type: 'already-registered', to });
+      if (mailer.failWith) throw mailer.failWith;
+    },
+    async sendAccountDeleted(to) {
+      sent.push({ type: 'account-deleted', to });
       if (mailer.failWith) throw mailer.failWith;
     },
   };

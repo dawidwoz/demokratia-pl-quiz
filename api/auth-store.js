@@ -50,6 +50,15 @@ async function findUserByEmail(email) {
   return rows.length > 0 ? toUser(rows[0]) : null;
 }
 
+async function findUserById(id) {
+  const [rows] = await db.query(
+    'SELECT id, email, password_hash, email_verified_at IS NOT NULL AS email_verified, role ' +
+      'FROM users WHERE id = ?',
+    [id],
+  );
+  return rows.length > 0 ? toUser(rows[0]) : null;
+}
+
 async function markEmailVerified(userId) {
   await db.write(
     'UPDATE users SET email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = ?',
@@ -130,6 +139,23 @@ async function deleteEmailTokensForUser(userId) {
   await db.write('DELETE FROM email_tokens WHERE user_id = ?', [userId]);
 }
 
+// Deletes the account; its sessions, email tokens and saved results go with it (ON DELETE CASCADE).
+// -> 'deleted', 'not_found', or 'last_admin' when it is the only admin left (nothing is deleted then).
+// Locks the admins first, in the same order as scripts/set-admin.js, so two deletions, or a deletion and a
+// revoke, at the same time cannot remove the last two admins.
+async function deleteUser(id) {
+  return db.transaction(async (tx) => {
+    const [admins] = await tx.query(
+      "SELECT id FROM users WHERE role = 'admin' ORDER BY id FOR UPDATE",
+    );
+    const [rows] = await tx.query('SELECT role FROM users WHERE id = ? FOR UPDATE', [id]);
+    if (rows.length === 0) return 'not_found';
+    if (rows[0].role === 'admin' && admins.length === 1) return 'last_admin';
+    await tx.query('DELETE FROM users WHERE id = ?', [id]);
+    return 'deleted';
+  });
+}
+
 // Housekeeping: expired sessions and tokens, and accounts that never verified their email.
 async function purgeExpired() {
   const [sessions] = await db.write(
@@ -154,6 +180,7 @@ module.exports = {
   DuplicateEmailError,
   createUser,
   findUserByEmail,
+  findUserById,
   markEmailVerified,
   updatePassword,
   createSession,
@@ -164,5 +191,6 @@ module.exports = {
   replaceEmailToken,
   consumeEmailToken,
   deleteEmailTokensForUser,
+  deleteUser,
   purgeExpired,
 };

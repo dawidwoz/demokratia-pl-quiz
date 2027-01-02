@@ -24,6 +24,7 @@ const ROUTES = {
   'POST /api/auth/logout': { name: 'logout', body: false },
   'POST /api/auth/forgot-password': { name: 'forgotPassword', body: true },
   'POST /api/auth/reset-password': { name: 'resetPassword', body: true },
+  'POST /api/auth/delete-account': { name: 'deleteAccount', body: true },
   'GET /api/auth/me': { name: 'me', body: false },
 };
 
@@ -121,6 +122,7 @@ function createAuthRoutes({ service, env = process.env }) {
       result = await service[route.name](body, {
         ip: clientIp(req),
         sessionToken: readSessionToken(req),
+        shownUser: req.headers['x-quiz-user'], // only deleteAccount checks it
       });
     } catch (error) {
       // The real code (HASH_BUSY, ECONNREFUSED, ...) goes to the log only; the caller gets a fixed one.

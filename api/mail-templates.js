@@ -59,4 +59,19 @@ function alreadyRegistered(loginUrl, forgotUrl) {
   };
 }
 
-module.exports = { verification, passwordReset, alreadyRegistered };
+function accountDeleted() {
+  return {
+    subject: 'Konto usunięte – Z kim mi po drodze',
+    text: [
+      'Dzień dobry,',
+      '',
+      'konto w serwisie „Z kim mi po drodze” założone na ten adres e-mail zostało usunięte razem ze wszystkimi zapisanymi wynikami. Tej operacji nie można cofnąć.',
+      '',
+      'Jeśli to nie była Twoja decyzja, ktoś mógł poznać Twoje hasło. Zmień je wszędzie tam, gdzie go używasz, i napisz do nas, odpowiadając na tę wiadomość.',
+      '',
+      SIGNATURE,
+    ].join('\n'),
+  };
+}
+
+module.exports = { verification, passwordReset, alreadyRegistered, accountDeleted };

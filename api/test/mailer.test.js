@@ -61,6 +61,17 @@ test('sendReset() links to the reset page; sendAlreadyRegistered() links to logi
   assert.ok(!transport.sent[1].text.includes('#token='));
 });
 
+test('sendAccountDeleted() confirms the deletion in plain text, without any link', async () => {
+  const transport = fakeTransport();
+  await createMailer(ENV, { transport }).sendAccountDeleted('jan@example.com');
+  const [message] = transport.sent;
+  assert.equal(message.to, 'jan@example.com');
+  assert.match(message.subject, /Konto usunięte/);
+  assert.match(message.text, /razem ze wszystkimi zapisanymi wynikami/);
+  assert.ok(!message.text.includes('http'));
+  assert.equal(message.html, undefined, 'text only');
+});
+
 test('links use only the origin of PUBLIC_BASE_URL (no stray path)', async () => {
   const transport = fakeTransport();
   await createMailer(

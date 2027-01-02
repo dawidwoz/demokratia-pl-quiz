@@ -610,3 +610,99 @@ test('only upper-case setting names are ever logged from a MISSING_CONFIG error'
     assert.deepEqual(lines, ['auth mail failed: MISSING_CONFIG: SMTP_USER']);
   });
 });
+
+// ------------------------------------------------------------ delete account
+
+async function loginAs(api, email = 'jan@example.com') {
+  const response = await api.post('/api/auth/login', { email, password: PASSWORD });
+  assert.equal(response.status, 200);
+  const { user } = await response.json();
+  return { id: user.id, cookie: cookieHeader(sessionCookie(response)) };
+}
+
+const deleteAccount = (api, { cookie, id }, password = PASSWORD, headers = {}) =>
+  api.post(
+    '/api/auth/delete-account',
+    { password },
+    { Cookie: cookie, 'X-Quiz-User': String(id), ...headers },
+  );
+
+test('delete-account over HTTP: cookie cleared, other sessions ended, login refused, mail sent', async () => {
+  await withAuth(async (api) => {
+    await registerVerified(api);
+    const here = await loginAs(api);
+    const elsewhere = await loginAs(api);
+
+    const response = await deleteAccount(api, here);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.match(sessionCookie(response), /Max-Age=0/);
+    assert.deepEqual(await response.json(), { status: 'ok' });
+
+    const me = await api.get('/api/auth/me', { Cookie: elsewhere.cookie });
+    assert.deepEqual(await me.json(), { user: null });
+    const login = await api.post('/api/auth/login', {
+      email: 'jan@example.com',
+      password: PASSWORD,
+    });
+    assert.equal(login.status, 401);
+    await settle();
+    assert.deepEqual(api.mailer.sent.at(-1), { type: 'account-deleted', to: 'jan@example.com' });
+
+    const repeated = await deleteAccount(api, here);
+    assert.deepEqual([repeated.status, (await repeated.json()).code], [401, 'unauthenticated']);
+  });
+});
+
+test('delete-account: another origin, another shown user or no X-Quiz-User deletes nothing', async () => {
+  await withAuth(async (api) => {
+    await registerVerified(api);
+    const session = await loginAs(api);
+    const foreign = await deleteAccount(api, session, PASSWORD, { 'Sec-Fetch-Site': 'cross-site' });
+    assert.deepEqual([foreign.status, (await foreign.json()).code], [403, 'csrf_rejected']);
+    const changed = await deleteAccount(api, { ...session, id: session.id + 1 });
+    assert.deepEqual([changed.status, (await changed.json()).code], [409, 'account_changed']);
+    const missing = await api.post(
+      '/api/auth/delete-account',
+      { password: PASSWORD },
+      { Cookie: session.cookie },
+    );
+    assert.equal(missing.status, 409);
+    assert.equal(api.store.users.size, 1);
+    assert.equal(api.store.sessions.size, 1);
+  });
+});
+
+test('delete-account logs nothing, and a failing mail still gives 200 and logs a short code', async () => {
+  await withAuth(async (api) => {
+    await registerVerified(api);
+    const session = await loginAs(api);
+    const quiet = await captureConsole(async () => {
+      assert.equal((await deleteAccount(api, session, 'not the password')).status, 403);
+    });
+    assert.deepEqual(quiet, []);
+    api.mailer.failWith = Object.assign(new Error('to jan@example.com'), { code: 'ECONNREFUSED' });
+    const lines = await captureConsole(async () => {
+      assert.equal((await deleteAccount(api, session)).status, 200);
+      await settle();
+    });
+    assert.deepEqual(lines, ['auth mail failed: ECONNREFUSED']);
+    assert.equal(api.store.users.size, 0);
+  });
+});
+
+test('delete-account: a database failure is 503 and the session cookie is kept', async () => {
+  await withAuth(async (api) => {
+    await registerVerified(api);
+    const session = await loginAs(api);
+    api.store.deleteUser = async () => {
+      throw Object.assign(new Error('down'), { code: 'ECONNREFUSED' });
+    };
+    const lines = await captureConsole(async () => {
+      const response = await deleteAccount(api, session);
+      assert.deepEqual([response.status, (await response.json()).code], [503, 'unavailable']);
+      assert.equal(response.headers.get('set-cookie'), null);
+    });
+    assert.deepEqual(lines, ['auth request failed: ECONNREFUSED']);
+  });
+});

@@ -42,6 +42,8 @@ module.exports = {
     // failed logins per email, and login attempts per client address
     loginFailuresPerEmail: { max: 5, windowMs: 15 * MINUTE * 1000 },
     loginPerIp: { max: 30, windowMs: 10 * MINUTE * 1000 },
+    // password attempts when deleting the account, per user; separate, so they never block logging in
+    deleteAttemptsPerUser: { max: 5, windowMs: 15 * MINUTE * 1000 },
     // register / forgot-password / resend-verification
     mailPerEmail: { max: 3, windowMs: HOUR * 1000 },
     mailPerIp: { max: 10, windowMs: HOUR * 1000 },

@@ -112,6 +112,65 @@ test('deleting a user cascades to sessions and email tokens', { skip }, async ()
   assert.equal(Number(tokens[0].n), 0);
 });
 
+async function countFor(table, userId) {
+  const column = table === 'users' ? 'id' : 'user_id';
+  const [[row]] = await db.query(`SELECT COUNT(*) AS n FROM ${table} WHERE ${column} = ?`, [
+    userId,
+  ]);
+  return Number(row.n);
+}
+
+const TABLES = ['users', 'sessions', 'email_tokens', 'saved_results'];
+
+test(
+  "deleteUser() removes the user's rows from every table and nobody else's",
+  { skip },
+  async () => {
+    await clean();
+    const ids = [await newUser('a@example.com'), await newUser('b@example.com')];
+    for (const [index, userId] of ids.entries()) {
+      await store.createSession({ tokenHash: String(index).repeat(64), userId });
+      await store.replaceEmailToken({
+        userId,
+        purpose: 'reset',
+        tokenHash: String(index + 5).repeat(64),
+        ttlSeconds: 60,
+      });
+      await db.write(
+        'INSERT INTO saved_results (user_id, quiz_id, quiz_title, answered, total, parties_json, consent_version) ' +
+          "VALUES (?, 1, 'Quiz', 8, 8, '[]', '1')",
+        [userId],
+      );
+    }
+    assert.equal((await store.findUserById(ids[0])).email, 'a@example.com');
+    assert.equal(await store.deleteUser(ids[0]), 'deleted');
+    for (const table of TABLES) {
+      assert.equal(await countFor(table, ids[0]), 0, table);
+      assert.equal(await countFor(table, ids[1]), 1, table);
+    }
+    assert.equal(await store.findUserById(ids[0]), null);
+    assert.equal(await store.deleteUser(ids[0]), 'not_found');
+  },
+);
+
+test(
+  'deleteUser() refuses the last admin, also when two are deleted at once',
+  { skip },
+  async () => {
+    await clean();
+    const a = await newUser('a@example.com');
+    const b = await newUser('b@example.com');
+    await db.write("UPDATE users SET role = 'admin' WHERE id = ?", [a]);
+    assert.equal(await store.deleteUser(a), 'last_admin');
+    assert.equal(await countFor('users', a), 1);
+
+    await db.write("UPDATE users SET role = 'admin' WHERE id = ?", [b]);
+    const outcomes = await Promise.all([store.deleteUser(a), store.deleteUser(b)]);
+    assert.deepEqual(outcomes.sort(), ['deleted', 'last_admin']);
+    assert.equal((await countFor('users', a)) + (await countFor('users', b)), 1);
+  },
+);
+
 test('a fresh session resolves to its user; an unknown hash does not', { skip }, async () => {
   await clean();
   const id = await newUser();

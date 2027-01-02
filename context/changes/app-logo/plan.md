@@ -331,10 +331,10 @@ Bez zmian w bazie i API. Zmiana trafia na produkcję przy ręcznym wdrożeniu. C
 
 #### Automated
 
-- [x] 4.1 Strażnik przechodzi: `npm run test:ui`
-- [x] 4.2 Strażnik odrzuca zmieniony kształt, zmieniony kolor i link do brakującego pliku (każdy przypadek sprawdzony na tymczasowej zmianie i cofnięty)
-- [x] 4.3 Wszystkie testy i build przechodzą: `npm test`, `npm run build`
+- [x] 4.1 Strażnik przechodzi: `npm run test:ui` — c0a6148
+- [x] 4.2 Strażnik odrzuca zmieniony kształt, zmieniony kolor i link do brakującego pliku (każdy przypadek sprawdzony na tymczasowej zmianie i cofnięty) — c0a6148
+- [x] 4.3 Wszystkie testy i build przechodzą: `npm test`, `npm run build` — c0a6148
 
 #### Manual
 
-- [x] 4.4 Macierz stanów z „Testing Strategy” jest obejrzana na podglądzie w obu motywach, na komputerze i przy 390 px
+- [x] 4.4 Macierz stanów z „Testing Strategy” jest obejrzana na podglądzie w obu motywach, na komputerze i przy 390 px — c0a6148

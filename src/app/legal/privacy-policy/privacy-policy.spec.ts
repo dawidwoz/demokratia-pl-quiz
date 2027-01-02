@@ -83,8 +83,20 @@ describe('PrivacyPolicy', () => {
     expect(body).toContain('Niczego więcej w pamięci lokalnej nie zapisujemy');
   });
 
-  it('describes account deletion honestly: by request until self-service exists', () => {
-    expect(text()).toContain('na Twoją prośbę');
+  it('describes deleting the account: on its own page or on request, at once, with one mail', () => {
+    const body = text().replace(/\s+/g, ' ');
+    for (const fact of [
+      'Konto możesz usunąć samodzielnie na stronie „Twoje konto”',
+      'od razu konto, zapisane wyniki i sesje',
+      'jedną wiadomość z potwierdzeniem',
+      'Możesz też poprosić nas o usunięcie konta',
+      'ustawienie hasła, potwierdzenie usunięcia konta',
+      'znika po wylogowaniu lub usunięciu konta',
+    ]) {
+      expect(body).toContain(fact);
+    }
+    expect(body).not.toContain('jest planowane');
+    expect(el.querySelector('a[href="/konto"]')).not.toBeNull();
   });
 
   it('links to the Regulamin', () => {

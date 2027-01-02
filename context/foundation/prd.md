@@ -138,6 +138,7 @@ Dwie role: **użytkownik** i **admin**.
 - **Admin** zarządza pytaniami i stanowiskami partii ze wskazaniem źródła.
 - Rolę admina, także pierwszemu adminowi, nadaje i odbiera tylko skrypt `api/scripts/set-admin.js`, uruchamiany na produkcji ręcznym workflow GitHub „Set admin role” (S-05, 2027-01-01). Panel nie zarządza rolami. Może to zrobić każdy, kto ma prawo uruchamiać workflow w repozytorium; zastępuje to w MVP zasadę „rolę nadają inni administratorzy” z 2026-11-03.
 - Rejestracja i logowanie (decyzja 2026-11-22, zmiana `account-registration-login`): adres e-mail i hasło, adres potwierdzany linkiem z wiadomości, reset hasła linkiem, sesja w ciasteczku HttpOnly.
+- Usuwanie konta (S-07, 2027-01-02): użytkownik sam usuwa swoje konto na stronie „Twoje konto”, podając ponownie hasło. Konto, sesje i zapisane wyniki znikają od razu i nie można tego cofnąć; na adres konta wychodzi jedna wiadomość z potwierdzeniem. Ostatni admin nie może usunąć swojego konta, dopóki ktoś inny nie dostanie tej roli.
 - Niepodane (patrz Open Questions): zasady prywatności porównań z innymi.
 
 ## Non-Goals

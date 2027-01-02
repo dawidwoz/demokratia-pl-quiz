@@ -386,29 +386,29 @@ One password hash per attempt, in the same queue as login (2 at once, 20 waiting
 
 #### Automated
 
-- [x] 2.1 App tests pass, including every page state and error above, the stale re-check and no storage writes: `npm run test:app`
-- [x] 2.2 Style guard passes: `npm run test:ui`
-- [x] 2.3 Production build succeeds: `npm run build`
-- [x] 2.4 Formatting is clean on changed files: `npx prettier --check src`
+- [x] 2.1 App tests pass, including every page state and error above, the stale re-check and no storage writes: `npm run test:app` — 4ea9ad0
+- [x] 2.2 Style guard passes: `npm run test:ui` — 4ea9ad0
+- [x] 2.3 Production build succeeds: `npm run build` — 4ea9ad0
+- [x] 2.4 Formatting is clean on changed files: `npx prettier --check src` — 4ea9ad0
 
 #### Manual
 
-- [x] 2.5 With the local app, a user with saved results deletes the account, sees the confirmation and can no longer log in; the same address can register again with an empty "Moje wyniki"
-- [x] 2.6 A second tab that was signed in shows the signed-out header when it gets the focus
-- [x] 2.7 A page left open for one account refuses to delete after another account logs in in a second tab
-- [x] 2.8 The page and header look right in both themes, on a desktop and at 390px, and the form works with the keyboard only
+- [x] 2.5 With the local app, a user with saved results deletes the account, sees the confirmation and can no longer log in; the same address can register again with an empty "Moje wyniki" — 4ea9ad0
+- [x] 2.6 A second tab that was signed in shows the signed-out header when it gets the focus — 4ea9ad0
+- [x] 2.7 A page left open for one account refuses to delete after another account logs in in a second tab — 4ea9ad0
+- [x] 2.8 The page and header look right in both themes, on a desktop and at 390px, and the form works with the keyboard only — 4ea9ad0
 
 ### Phase 3: Legal texts and project documents
 
 #### Automated
 
-- [ ] 3.1 The whole test suite passes, including the check that both `TERMS_VERSION` values match: `npm test`
-- [ ] 3.2 The go-live guard passes after the review: `node scripts/check-go-live.mjs`
-- [ ] 3.3 Production build succeeds after the version change: `npm run build`
+- [x] 3.1 The whole test suite passes, including the check that both `TERMS_VERSION` values match: `npm test`
+- [x] 3.2 The go-live guard passes after the review: `node scripts/check-go-live.mjs`
+- [x] 3.3 Production build succeeds after the version change: `npm run build`
 
 #### Manual
 
-- [ ] 3.4 The owner has read and approved both texts and the confirmation mail, and the effective date is right
+- [x] 3.4 The owner has read and approved both texts and the confirmation mail, and the effective date is right
 - [ ] 3.5 The pull request contains phases 1 to 3 together and its CI run is green
 
 ### Phase 4: Release and production check

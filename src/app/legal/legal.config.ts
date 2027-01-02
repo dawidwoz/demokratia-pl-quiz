@@ -7,7 +7,7 @@
  */
 
 /** Version of the Regulamin / Polityka Prywatności that registration records as accepted. */
-export const TERMS_VERSION = '2';
+export const TERMS_VERSION = '3';
 
 /** Who is the data controller: name (and address, if any) as it should read in the Polityka Prywatności. */
 export const CONTROLLER_NAME = 'Quiz Demokratia PL';
@@ -16,7 +16,7 @@ export const CONTROLLER_NAME = 'Quiz Demokratia PL';
 export const PRIVACY_CONTACT = 'support@quiz.demokratia.pl';
 
 /** Date from which this version applies, e.g. '2027-01-01'. */
-export const EFFECTIVE_DATE = '2027-01-01';
+export const EFFECTIVE_DATE = '2027-01-02';
 
 /** Flip to true once the owner has read and approved both texts. */
 export const LEGAL_REVIEWED = true;

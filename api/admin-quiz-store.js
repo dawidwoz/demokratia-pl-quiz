@@ -1,10 +1,11 @@
 'use strict';
 
-// All SQL of the admin panel (change admin-quiz-management, S-05). Each operation runs in one transaction.
-// Writes lock the quiz row first, so two saves of one quiz run one after the other, and every check comes
-// before the first write. Results: { status: 'ok', quiz } or { status: <refusal> }, where a refusal is
-// 'not_found', 'quiz_changed' (stale version), 'invalid_request', 'quiz_published' (structure change of a
-// published quiz) or 'not_publishable' (with `problems`).
+// All SQL of the admin panel (changes admin-quiz-management, S-05, and admin-party-positions, S-06). Each
+// operation on a quiz runs in one transaction. Writes lock the quiz row first, so two saves of one quiz run
+// one after the other, and every check comes before the first write (a refusal is returned, not thrown, so
+// it commits). Results: { status: 'ok', ... } or { status: <refusal> }, where a refusal is 'not_found',
+// 'quiz_changed' (stale version), 'invalid_request', 'quiz_published' (structure change of a published
+// quiz), 'not_publishable' or 'last_stance' (both with `problems`), or 'duplicate' (party name).
 //
 // Deleting a question deletes its stances (ON DELETE CASCADE). So questions are updated in place by id, and
 // only those the caller names in removedQuestionIds are deleted. Never use REPLACE, ON DUPLICATE KEY
@@ -12,6 +13,8 @@
 
 const db = require('./db');
 const { publishProblems } = require('./quiz-rules');
+
+const DUPLICATE_KEY = 'ER_DUP_ENTRY';
 
 // Larger than any real sort_order: moves rows out of the way of UNIQUE (quiz_id, sort_order).
 const ORDER_OFFSET = 1000000;
@@ -238,4 +241,148 @@ async function setPublished(id, { version, published }) {
   });
 }
 
-module.exports = { listQuizzes, listParties, getQuiz, createQuiz, saveQuiz, setPublished };
+// --------------------------------------------------------------- stances
+
+// -> { quiz, parties, positions } for the stances page, or null. Only parties of the quiz: a party that was
+// dropped from it keeps its stances in the database, but they are neither shown nor changed here.
+async function readPositions(tx, quizId) {
+  const quiz = await readQuiz(tx, quizId);
+  if (!quiz) return null;
+  const [parties] = await tx.query(
+    'SELECT p.id, p.name FROM parties p JOIN quiz_parties qp ON qp.party_id = p.id ' +
+      'WHERE qp.quiz_id = ? ORDER BY p.id',
+    [quizId],
+  );
+  const [positions] = await tx.query(
+    'SELECT pos.question_id, pos.party_id, pos.stance, pos.justification, pos.source_label, ' +
+      "pos.source_url, DATE_FORMAT(pos.source_date, '%Y-%m-%d') AS source_date " +
+      'FROM positions pos JOIN questions q ON q.id = pos.question_id ' +
+      'JOIN quiz_parties qp ON qp.quiz_id = q.quiz_id AND qp.party_id = pos.party_id ' +
+      'WHERE q.quiz_id = ? ORDER BY q.sort_order, pos.party_id',
+    [quizId],
+  );
+  return {
+    quiz,
+    parties: parties.map((row) => ({ id: row.id, name: row.name })),
+    positions: positions.map((row) => ({
+      questionId: row.question_id,
+      partyId: row.party_id,
+      stance: row.stance,
+      justification: row.justification,
+      source: { label: row.source_label, url: row.source_url, date: row.source_date },
+    })),
+  };
+}
+
+async function getPositions(quizId) {
+  return db.transaction((tx) => readPositions(tx, quizId));
+}
+
+// Saves the stances of one question. input: { version, positions: [{ partyId, stance, justification,
+// source }], removedPartyIds }, validated. Every stored stance of a party of the quiz must be either sent or
+// named as removed: a form that lost a party must not delete its stance silently.
+async function savePositions(quizId, questionId, { version, positions, removedPartyIds }) {
+  return db.transaction(async (tx) => {
+    const { refusal, published } = await lockQuiz(tx, quizId, version);
+    if (refusal) return refusal;
+
+    const { quiz, positions: storedPositions } = await readPositions(tx, quizId);
+    const questionIds = quiz.questions.map((question) => question.id);
+    const stored = new Set(
+      storedPositions.filter((row) => row.questionId === questionId).map((row) => row.partyId),
+    );
+    const sent = new Set(positions.map((position) => position.partyId));
+    const removed = new Set(removedPartyIds);
+    const valid =
+      questionIds.includes(questionId) &&
+      [...sent].every((partyId) => quiz.partyIds.includes(partyId) && !removed.has(partyId)) &&
+      [...removed].every((partyId) => stored.has(partyId)) &&
+      [...stored].every((partyId) => sent.has(partyId) || removed.has(partyId));
+    if (!valid) return { status: 'invalid_request' };
+
+    // A published quiz always meets the publication rule, and only a removal can break it.
+    if (published && removed.size > 0) {
+      const kept = storedPositions.filter(
+        (row) => row.questionId !== questionId || !removed.has(row.partyId),
+      );
+      const added = positions.map(({ partyId }) => ({ questionId, partyId }));
+      const problems = publishProblems({
+        questionIds,
+        partyIds: quiz.partyIds,
+        stances: [...kept, ...added],
+      });
+      if (problems.length > 0) return { status: 'last_stance', problems };
+    }
+
+    if (removed.size > 0) {
+      await tx.query('DELETE FROM positions WHERE question_id = ? AND party_id IN (?)', [
+        questionId,
+        removedPartyIds,
+      ]);
+    }
+    for (const { partyId, stance, justification, source } of positions) {
+      const values = [stance, justification, source.label, source.url, source.date];
+      if (stored.has(partyId)) {
+        await tx.query(
+          'UPDATE positions SET stance = ?, justification = ?, source_label = ?, source_url = ?, ' +
+            'source_date = ? WHERE question_id = ? AND party_id = ?',
+          [...values, questionId, partyId],
+        );
+      } else {
+        await tx.query(
+          'INSERT INTO positions (stance, justification, source_label, source_url, source_date, ' +
+            'question_id, party_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [...values, questionId, partyId],
+        );
+      }
+    }
+    await tx.query('UPDATE quizzes SET version = version + 1, updated_at = NOW() WHERE id = ?', [
+      quizId,
+    ]);
+    return { status: 'ok', ...(await readPositions(tx, quizId)) };
+  });
+}
+
+// --------------------------------------------------------------- parties
+
+// The unique key decides what counts as the same name (it ignores case, for example).
+async function refuseDuplicate(run) {
+  try {
+    return await run();
+  } catch (error) {
+    if (error?.code === DUPLICATE_KEY) return { status: 'duplicate' };
+    throw error;
+  }
+}
+
+async function createParty(name) {
+  return refuseDuplicate(async () => {
+    const [inserted] = await db.write('INSERT INTO parties (name) VALUES (?)', [name]);
+    return { status: 'ok', party: { id: inserted.insertId, name } };
+  });
+}
+
+// A party is shared by all quizzes, so the new name shows in each of them at once.
+async function renameParty(id, name) {
+  return refuseDuplicate(() =>
+    db.transaction(async (tx) => {
+      const [[row]] = await tx.query('SELECT id FROM parties WHERE id = ? FOR UPDATE', [id]);
+      if (!row) return { status: 'not_found' };
+      await tx.query('UPDATE parties SET name = ? WHERE id = ?', [name, id]);
+      return { status: 'ok', party: { id, name } };
+    }),
+  );
+}
+
+module.exports = {
+  listQuizzes,
+  listParties,
+  getQuiz,
+  createQuiz,
+  saveQuiz,
+  setPublished,
+  getPositions,
+  savePositions,
+  createParty,
+  renameParty,
+};

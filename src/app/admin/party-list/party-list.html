@@ -1,0 +1,127 @@
+<ng-template #sendError let-at>
+  @if (saveError(); as problem) {
+    @if (problem.at === at) {
+      <p class="notice error" role="alert" data-testid="save-error">
+        {{ problem.message }}
+        @if (problem.login) {
+          <a href="/logowanie" target="_blank" rel="noopener">Zaloguj się w nowej karcie</a>
+        }
+      </p>
+    }
+  }
+</ng-template>
+
+<section aria-labelledby="parties-heading">
+  <p><a routerLink="/admin/quizy">Wszystkie quizy</a></p>
+  <h1 id="parties-heading">Partie</h1>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="meta" role="status">Wczytywanie…</p>
+    }
+    @case ('unauthenticated') {
+      <app-admin-denied reason="unauthenticated" />
+    }
+    @case ('forbidden') {
+      <app-admin-denied reason="forbidden" />
+    }
+    @case ('error') {
+      <p class="notice error" role="alert" data-testid="load-error">
+        {{ error() }}
+        <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+      </p>
+    }
+    @default {
+      <p class="lead">
+        Wszystkie quizy korzystają z tej samej listy partii. Partii nie można usunąć, można tylko
+        zmienić jej nazwę.
+      </p>
+
+      <form [formGroup]="addForm" (ngSubmit)="add()" novalidate data-testid="add-form">
+        <div class="field">
+          @let nameError = addError();
+          <label for="new-party">Nazwa nowej partii</label>
+          <input
+            id="new-party"
+            type="text"
+            formControlName="name"
+            autocomplete="off"
+            aria-describedby="new-party-error"
+            [readonly]="saving() === 'add'"
+            [attr.aria-invalid]="!!nameError"
+          />
+          @if (nameError) {
+            <p class="field-error" id="new-party-error">{{ nameError }}</p>
+          }
+        </div>
+        <ng-container *ngTemplateOutlet="sendError; context: { $implicit: 'add' }" />
+        <button type="submit" class="button primary" data-action="add">
+          {{ saving() === 'add' ? 'Dodawanie…' : 'Dodaj partię' }}
+        </button>
+      </form>
+      <p role="status" data-testid="save-status">{{ savedMessage() }}</p>
+
+      <h2>Lista partii ({{ parties().length }})</h2>
+      <ul class="parties">
+        @for (party of parties(); track party.id) {
+          <li class="card" data-testid="party" [id]="'party-' + party.id">
+            @let open = renaming();
+            @if (open && open.party.id === party.id) {
+              <form [formGroup]="open.form" (ngSubmit)="rename()" novalidate>
+                <div class="field">
+                  @let renameError = errorOf(open.form.controls.name, limits.partyName);
+                  <label for="rename-party">Nowa nazwa partii {{ party.name }}</label>
+                  <input
+                    id="rename-party"
+                    type="text"
+                    formControlName="name"
+                    autocomplete="off"
+                    aria-describedby="rename-party-hint rename-party-error"
+                    [readonly]="saving() === 'rename'"
+                    [attr.aria-invalid]="!!renameError"
+                  />
+                  <p class="hint" id="rename-party-hint">
+                    Nowa nazwa pojawi się od razu we wszystkich quizach, także opublikowanych.
+                    Zapisane wyniki zachowają starą nazwę.
+                  </p>
+                  @if (renameError) {
+                    <p class="field-error" id="rename-party-error">{{ renameError }}</p>
+                  }
+                </div>
+                <ng-container *ngTemplateOutlet="sendError; context: { $implicit: 'rename' }" />
+                <div class="actions">
+                  <button type="submit" class="button primary" data-action="save-name">
+                    {{ saving() === 'rename' ? 'Zapisywanie…' : 'Zapisz nazwę' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="link"
+                    data-action="cancel-rename"
+                    (click)="cancelRename()"
+                  >
+                    Anuluj
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <div class="row">
+                <span class="name">{{ party.name }}</span>
+                <button
+                  type="button"
+                  class="button"
+                  data-action="rename"
+                  [attr.aria-label]="'Zmień nazwę partii ' + party.name"
+                  (click)="startRename(party)"
+                >
+                  Zmień nazwę
+                </button>
+              </div>
+            }
+          </li>
+        } @empty {
+          <li data-testid="empty">Nie ma jeszcze żadnej partii.</li>
+        }
+      </ul>
+    }
+  }
+</section>

@@ -8,7 +8,15 @@ const MIN_QUESTIONS = 8;
 const MIN_PARTIES = 2;
 
 // Characters, as VARCHAR counts them. `description` and MAX_QUESTIONS are limits of the panel only.
-const LIMITS = { title: 200, description: 2000, text: 500, sourceLabel: 255, sourceUrl: 500 };
+const LIMITS = {
+  title: 200,
+  description: 2000,
+  text: 500,
+  sourceLabel: 255,
+  sourceUrl: 500,
+  justification: 1000,
+  partyName: 120,
+};
 const MAX_QUESTIONS = 100;
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
@@ -21,10 +29,11 @@ function isIsoDate(value) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+// new URL() also accepts "https:sejm.gov.pl", which as a link would lead to a page of our own site.
 function isHttpUrl(value) {
   try {
-    const { protocol } = new URL(value);
-    return protocol === 'http:' || protocol === 'https:';
+    new URL(value);
+    return /^https?:\/\//i.test(value);
   } catch {
     return false;
   }

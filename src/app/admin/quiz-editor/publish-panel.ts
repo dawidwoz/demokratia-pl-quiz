@@ -50,7 +50,7 @@ export class PublishPanel {
   protected readonly problems = computed(() =>
     this.quiz().problems.map((problem) => problemMessage(problem, this.quiz(), this.parties())),
   );
-  /** Stances cannot be added in the panel until S-06. */
+  /** Stances are entered on their own page (quiz-stances). */
   protected readonly lacksStances = computed(() =>
     this.quiz().problems.some(({ code }) => code.endsWith('_without_stance')),
   );

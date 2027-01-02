@@ -48,7 +48,7 @@ Wyborca szukający partii zgodnej ze swoimi poglądami nie ma dobrego sposobu, b
 | S-03 | account-registration-login      | założyć konto i się zalogować                                                | F-01                                  | FR-001                            | done |
 | S-04 | save-quiz-result                | zapisać swój wynik na koncie i zobaczyć go ponownie (tylko ja)               | S-01, S-03                            | FR-005                            | done |
 | S-05 | admin-quiz-management           | jako admin dodać i zmienić quiz z pytaniami, źródłem i wagą                  | S-01, S-03                            | FR-009                            | done |
-| S-06 | admin-party-positions           | jako admin dodać i zmienić stanowisko partii ze źródłem i uzasadnieniem      | S-05                                  | FR-010                            | proposed |
+| S-06 | admin-party-positions           | jako admin dodać i zmienić stanowisko partii ze źródłem i uzasadnieniem      | S-05                                  | FR-010                            | in-progress |
 | S-07 | account-deletion                | usunąć swoje konto razem ze wszystkimi wynikami                              | S-04                                  | FR-001, FR-005                    | proposed |
 | S-08 | result-image-export             | wyeksportować swój wynik jako obraz PNG                                      | S-01, S-03                            | FR-008                            | proposed |
 
@@ -186,10 +186,10 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 - **Parallel with:** S-02, S-04, S-07, S-08
 - **Blockers:** —
 - **Unknowns:**
-  - Jakie są kryteria weryfikacji stanowisk z deklaracji (PRD Open Question 1)? — Owner: user. Block: no.
-  - Czy admin wpisuje gotowe stanowisko klubu, czy wynik głosowania (liczby głosów), z którego system wyznacza większość, wstrzymanie lub brak stanowiska? — Owner: user. Block: no.
+  - Jakie są kryteria weryfikacji stanowisk z deklaracji (PRD Open Question 1)? — Rozstrzygnięte 2027-01-02: tylko wyraźna wypowiedź partii w danej sprawie, z linkiem do źródła.
+  - Czy admin wpisuje gotowe stanowisko klubu, czy wynik głosowania (liczby głosów), z którego system wyznacza większość, wstrzymanie lub brak stanowiska? — Rozstrzygnięte 2027-01-02: admin wpisuje gotowe stanowisko; panel przypomina zasadę większości, ale jej nie sprawdza.
 - **Risk:** Tu rozstrzyga się neutralność wobec partii; wycinek jest po S-05, bo stanowiska odnoszą się do pytań.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-07: Użytkownik usuwa konto
 
@@ -232,7 +232,7 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 
 ## Open Roadmap Questions
 
-1. **Jakie są kryteria weryfikacji stanowisk partii z deklaracji (FR-010)?** — Niepodane; ryzyko subiektywności interpretacji deklaracji. Owner: user. Block: S-06.
+1. **Jakie są kryteria weryfikacji stanowisk partii z deklaracji (FR-010)?** — Rozstrzygnięte 2027-01-02 (zmiana `admin-party-positions`): liczy się tylko wyraźna wypowiedź partii w danej sprawie, z linkiem do źródła; bez niej partia nie ma stanowiska. Owner: user. Block: — (rozstrzygnięte).
 2. **Jakie są kryteria doboru pytań i partii do quizu?** — Niepodane w danych wejściowych. Owner: user. Block: publikacja (zob. pytanie 13).
 3. **Jaki jest stan testów, dokumentacji i repozytoriów demokratia.pl?** — Nieznany; demokratia.pl nie ma mechanizmu logowania ani kont (konta z FR-001 to nowa praca, nie reuse). Owner: user. Block: roadmap-wide (informacyjnie).
 4. **Jak użytkownik zakłada konto / loguje się i jak nadawana jest rola admina?** — Rozstrzygnięte: rejestracja i logowanie (adres e-mail + hasło, potwierdzenie, reset) 2026-11-22; rolę admina, także pierwszemu adminowi, nadaje skrypt uruchamiany z GitHub Actions (2027-01-01). Owner: user. Block: — (rozstrzygnięte).

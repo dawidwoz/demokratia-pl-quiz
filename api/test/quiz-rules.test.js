@@ -24,10 +24,14 @@ test('text is required and its limit counts characters, not UTF-16 units', () =>
 });
 
 test('a URL is optional, http(s) only and limited', () => {
-  for (const value of [undefined, null, 'https://sejm.gov.pl/a', 'http://x.pl']) {
+  for (const value of [undefined, null, 'https://sejm.gov.pl/a', 'http://x.pl', 'HTTPS://x.pl']) {
     assert.equal(checkUrl(value), null);
   }
-  for (const value of ['', 'sejm.gov.pl', 'javascript:alert(1)', 'ftp://x.pl', 7]) {
+  for (const value of ['', 'sejm.gov.pl', 'https://', 'javascript:alert(1)', 'ftp://x.pl', 7]) {
+    assert.equal(checkUrl(value), 'invalid_url');
+  }
+  // new URL() accepts these, but as a link they lead to a page of our own site.
+  for (const value of ['https:sejm.gov.pl/x', 'https:/sejm.gov.pl/x']) {
     assert.equal(checkUrl(value), 'invalid_url');
   }
   const base = 'https://x.pl/';

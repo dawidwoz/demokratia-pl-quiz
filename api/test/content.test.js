@@ -165,6 +165,14 @@ test('every position needs a known party, a basis, a stance, a justification and
   assertError(doc, /this party already has a position on this question/);
 });
 
+test('a party name is limited to 120 characters', () => {
+  const doc = validDoc();
+  doc.parties[0].name = 'ż'.repeat(121);
+  assertError(doc, /name: must be at most 120 characters/);
+  doc.parties[0].name = 'ż'.repeat(120);
+  assert.deepEqual(validateContent(doc).errors, []);
+});
+
 test('a justification is limited to 1000 characters', () => {
   const doc = validDoc();
   doc.questions[0].positions[0].justification = 'ż'.repeat(1001);

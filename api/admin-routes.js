@@ -1,12 +1,17 @@
 'use strict';
 
-// HTTP layer for /api/admin/* (change admin-quiz-management, S-05): quiz management for admins.
+// HTTP layer for /api/admin/* (changes admin-quiz-management, S-05, and admin-party-positions, S-06):
+// quizzes, party stances and parties, for admins.
 //   GET  /api/admin/quizzes                  all quizzes, drafts included
 //   POST /api/admin/quizzes                  create a draft
 //   GET  /api/admin/quizzes/:id              one quiz as the panel edits it
 //   POST /api/admin/quizzes/:id              save the whole quiz
 //   POST /api/admin/quizzes/:id/publish      (and /unpublish)
+//   GET  /api/admin/quizzes/:id/positions    every stance of the quiz's parties
+//   POST /api/admin/quizzes/:id/questions/:questionId/positions   save the stances of one question
 //   GET  /api/admin/parties                  the parties a quiz can use
+//   POST /api/admin/parties                  add a party
+//   POST /api/admin/parties/:id              rename a party
 // The logic lives in admin-service.js. Checks run before the body is read, in this order: route,
 // same-origin (POST, see auth-routes.js for the CSRF rules), logged in, admin role, same user (POST, see
 // results-routes.js). Every response is `Cache-Control: no-store`. Errors log a short code only.
@@ -21,7 +26,13 @@ const ROUTES = [
   { path: /^\/api\/admin\/quizzes\/([1-9]\d{0,8})$/, GET: 'getQuiz', POST: 'saveQuiz' },
   { path: /^\/api\/admin\/quizzes\/([1-9]\d{0,8})\/publish$/, POST: 'publish' },
   { path: /^\/api\/admin\/quizzes\/([1-9]\d{0,8})\/unpublish$/, POST: 'unpublish' },
-  { path: /^\/api\/admin\/parties$/, GET: 'listParties' },
+  { path: /^\/api\/admin\/quizzes\/([1-9]\d{0,8})\/positions$/, GET: 'getPositions' },
+  {
+    path: /^\/api\/admin\/quizzes\/([1-9]\d{0,8})\/questions\/([1-9]\d{0,8})\/positions$/,
+    POST: 'savePositions',
+  },
+  { path: /^\/api\/admin\/parties$/, GET: 'listParties', POST: 'createParty' },
+  { path: /^\/api\/admin\/parties\/([1-9]\d{0,8})$/, POST: 'renameParty' },
 ];
 const METHODS = ['GET', 'POST'];
 
@@ -32,7 +43,8 @@ function findRoute(method, pathname) {
   for (const route of ROUTES) {
     const match = route.path.exec(pathname);
     if (match && route[method]) {
-      return { action: route[method], id: match[1] ? Number(match[1]) : null };
+      const [id, questionId] = [match[1], match[2]].map((value) => (value ? Number(value) : null));
+      return { action: route[method], id, questionId };
     }
   }
   return null;
@@ -93,7 +105,12 @@ function createAdminRoutes({ service, currentUser }) {
 
     let result;
     try {
-      result = await service[route.action]({ user, id: route.id, body });
+      result = await service[route.action]({
+        user,
+        id: route.id,
+        questionId: route.questionId,
+        body,
+      });
     } catch (error) {
       return unavailable(res, error);
     }

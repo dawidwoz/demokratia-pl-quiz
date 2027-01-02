@@ -113,7 +113,9 @@ function validateContent(doc, options = {}) {
       else if (partyIds.has(party.id)) fail(`${path}.id`, `duplicate party id ${party.id}`);
       else partyIds.add(party.id);
       if (!isText(party.name)) return fail(`${path}.name`, 'is required');
-      if (textLength(party.name) > 120) fail(`${path}.name`, 'must be at most 120 characters');
+      if (textLength(party.name) > LIMITS.partyName) {
+        fail(`${path}.name`, `must be at most ${LIMITS.partyName} characters`);
+      }
       const key = nameKey(party.name);
       if (names.has(key)) {
         fail(
@@ -175,10 +177,7 @@ function validateContent(doc, options = {}) {
           fail(`${pPath}.stance`, `must be one of: ${POSITION_STANCES.join(', ')}`);
         }
 
-        if (!isText(position.justification)) fail(`${pPath}.justification`, 'is required');
-        else if (textLength(position.justification) > 1000) {
-          fail(`${pPath}.justification`, 'must be at most 1000 characters');
-        }
+        requireText(position.justification, LIMITS.justification, `${pPath}.justification`);
         checkSource(position.source, `${pPath}.source`);
 
         let derived = null;

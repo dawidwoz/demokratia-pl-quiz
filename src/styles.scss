@@ -195,7 +195,9 @@ button.link {
     font-weight: 600;
   }
 
-  input:not([type='checkbox']) {
+  input:not([type='checkbox']),
+  textarea,
+  select {
     display: block;
     width: 100%;
     min-height: 2.75rem;
@@ -209,6 +211,10 @@ button.link {
     &[aria-invalid='true'] {
       border-color: var(--error-text);
     }
+  }
+
+  textarea {
+    resize: vertical;
   }
 
   &.checkbox {

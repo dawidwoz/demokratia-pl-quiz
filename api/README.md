@@ -86,22 +86,31 @@ A logged-in user can save a quiz result, list their saved results, open one and 
 
 For accounts with the role `admin`, which is read on every request, so revoking it works at once. All responses are `Cache-Control: no-store`; bodies are JSON (at most 512 KiB).
 
-| Method and path                                        | Body                                             | Result                                                                                             |
-| ------------------------------------------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `GET /api/admin/quizzes`                               | -                                                | `200 {"quizzes": [{id, title, published, questionCount, partyCount, updatedAt}]}`, drafts included |
-| `GET /api/admin/parties`                               | -                                                | `200 {"parties": [{id, name}]}`                                                                    |
-| `GET /api/admin/quizzes/:id`                           | -                                                | `200 {"quiz": AdminQuiz}` or `404`                                                                 |
-| `POST /api/admin/quizzes`                              | `{title, description, partyIds, questions}`      | `201 {"quiz": AdminQuiz}`, a draft                                                                 |
-| `POST /api/admin/quizzes/:id`                          | the same plus `version` and `removedQuestionIds` | `200 {"quiz": AdminQuiz}`; saves the whole quiz or nothing                                         |
-| `POST /api/admin/quizzes/:id/publish` and `/unpublish` | `{version}`                                      | `200 {"quiz": AdminQuiz}`                                                                          |
+| Method and path                                               | Body                                             | Result                                                                                                              |
+| ------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/admin/quizzes`                                      | -                                                | `200 {"quizzes": [{id, title, published, questionCount, partyCount, updatedAt}]}`, drafts included                  |
+| `GET /api/admin/parties`                                      | -                                                | `200 {"parties": [{id, name}]}`                                                                                     |
+| `GET /api/admin/quizzes/:id`                                  | -                                                | `200 {"quiz": AdminQuiz}` or `404`                                                                                  |
+| `POST /api/admin/quizzes`                                     | `{title, description, partyIds, questions}`      | `201 {"quiz": AdminQuiz}`, a draft                                                                                  |
+| `POST /api/admin/quizzes/:id`                                 | the same plus `version` and `removedQuestionIds` | `200 {"quiz": AdminQuiz}`; saves the whole quiz or nothing                                                          |
+| `POST /api/admin/quizzes/:id/publish` and `/unpublish`        | `{version}`                                      | `200 {"quiz": AdminQuiz}`                                                                                           |
+| `GET /api/admin/quizzes/:id/positions`                        | -                                                | `200 {"quiz": AdminQuiz, "parties": [{id, name}], "positions": [Position]}`, only the parties of the quiz; or `404` |
+| `POST /api/admin/quizzes/:id/questions/:questionId/positions` | `{version, positions, removedPartyIds}`          | the same as above; saves all stances of one question or nothing                                                     |
+| `POST /api/admin/parties`                                     | `{name}`                                         | `201 {"party": {id, name}}`                                                                                         |
+| `POST /api/admin/parties/:id`                                 | `{name}`                                         | `200 {"party": {id, name}}`, or `404`                                                                               |
 
 A question is `{id (null = new), text, weight, source: {label, url, date}}`; array order is quiz order. `AdminQuiz` adds `id`, `published`, `version`, `updatedAt`, `stanceCount` per question and `problems` (why it cannot be published).
 
-Errors: `401 unauthenticated`, `403 forbidden` (no role) or `csrf_rejected`, `409 account_changed` (POST must carry `X-Quiz-User`, as for `/api/results`), `409 quiz_changed` (`version` is not the current one), `422 invalid_quiz` with `errors: [{path, reason}]`, `422 quiz_published`, `422 not_publishable` with `problems`, `400 invalid_request`, `413 payload_too_large`, `429 rate_limited` (120 writes per user per hour), `503 unavailable`.
+A `Position` is `{questionId, partyId, stance, justification, source: {label, url, date}}`, sent without `questionId`. `stance` is `za`, `przeciw` or `wstrzymuje`; a party without a stance has no entry.
 
-- **Publication rule** (`quiz-rules.js`): at least 8 questions and 2 parties, each question has a stance of at least one party of the quiz, and each party has a stance on at least one question. In a published quiz the questions and parties are fixed; text, sources, weights and order can change. A draft is `404` on every public endpoint.
+Errors: `401 unauthenticated`, `403 forbidden` (no role) or `csrf_rejected`, `409 account_changed` (POST must carry `X-Quiz-User`, as for `/api/results`), `409 quiz_changed` (`version` is not the current one), `422 invalid_quiz` with `errors: [{path, reason}]`, `422 quiz_published`, `422 not_publishable` or `last_stance` with `problems`, `422 invalid_party` with `errors` (the name is `required`, `too_long` or `duplicate`), `400 invalid_request`, `413 payload_too_large`, `429 rate_limited` (120 writes per user per hour), `503 unavailable`.
+
+- **Publication rule** (`quiz-rules.js`): at least 8 questions and 2 parties, each question has a stance of at least one party of the quiz, and each party has a stance on at least one question. In a published quiz the questions and parties are fixed; text, sources, weights, order and stances can change. A draft is `404` on every public endpoint.
 - **Saving keeps stances.** Questions are updated by id. Only questions named in `removedQuestionIds` are deleted, together with their stances; a stored question that is neither sent nor named makes the save fail.
-- **Not possible here:** deleting a quiz, adding parties or stances (roadmap S-06), managing roles.
+- **Saving stances.** A stored stance that is neither sent nor named in `removedPartyIds` makes the save fail. In a published quiz the last stance of a question or of a party cannot be removed (`last_stance`). An error path such as `positions.2.source.url` counts the positions that were sent.
+- **The admin enters the finished stance.** The API does not know the vote counts and does not check the majority rule (`content/README.md`).
+- **Renaming a party** shows in every quiz at once; saved results keep the old name.
+- **Not possible here:** deleting a quiz or a party, managing roles.
 
 ### Granting the admin role
 

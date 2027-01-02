@@ -11,7 +11,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription, forkJoin, of } from 'rxjs';
 
@@ -24,12 +24,12 @@ import {
   INVALID_FIELDS,
   LIMITS,
   MAX_QUESTIONS,
-  fieldMessage,
   isUncertain,
   readFieldErrors,
   saveMessage,
 } from '../admin-messages';
 import { AdminQuestion, AdminQuiz } from '../admin.models';
+import { errorOf } from '../form-fields';
 import { HasUnsavedChanges } from '../unsaved-changes.guard';
 import { PublishPanel } from './publish-panel';
 import {
@@ -56,7 +56,7 @@ type State = 'loading' | 'ready' | 'unauthenticated' | 'forbidden' | 'not-found'
   selector: 'app-quiz-editor',
   imports: [AdminDenied, NgTemplateOutlet, PublishPanel, ReactiveFormsModule, RouterLink],
   templateUrl: './quiz-editor.html',
-  styleUrl: './quiz-editor.scss',
+  styleUrls: ['../question-cards.scss', './quiz-editor.scss'],
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
 })
 export class QuizEditor implements HasUnsavedChanges {
@@ -76,6 +76,7 @@ export class QuizEditor implements HasUnsavedChanges {
   /** Whose session the form was loaded with. */
   protected readonly userId = signal(0);
   protected readonly limits = LIMITS;
+  protected readonly errorOf = errorOf;
   protected readonly maxQuestions = MAX_QUESTIONS;
   protected readonly state = signal<State>('loading');
   protected readonly error = signal('');
@@ -304,12 +305,6 @@ export class QuizEditor implements HasUnsavedChanges {
         else if (!stored && isUncertain(problem)) this.remedy.set('list');
       },
     });
-  }
-
-  /** The message for a field, or '' while it is fine or has not been visited yet. */
-  protected errorOf(control: AbstractControl, max?: number): string {
-    const reason: unknown = control.touched ? control.errors?.['reason'] : undefined;
-    return typeof reason === 'string' ? fieldMessage(reason, max) : '';
   }
 
   /** Shows a stored quiz (or an empty form) as unchanged; open cards stay open. */

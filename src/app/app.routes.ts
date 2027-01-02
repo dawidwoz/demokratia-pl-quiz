@@ -67,6 +67,19 @@ export const routes: Routes = [
       import('./admin/quiz-preview/quiz-preview').then((file) => file.QuizPreview),
     title: 'Podgląd quizu – panel admina | Z kim mi po drodze',
   },
+  {
+    path: 'admin/quizy/:id/stanowiska',
+    loadComponent: () =>
+      import('./admin/quiz-stances/quiz-stances').then((file) => file.QuizStances),
+    canDeactivate: [unsavedChangesGuard],
+    title: 'Stanowiska partii – panel admina | Z kim mi po drodze',
+  },
+  {
+    path: 'admin/partie',
+    loadComponent: () => import('./admin/party-list/party-list').then((file) => file.PartyList),
+    canDeactivate: [unsavedChangesGuard],
+    title: 'Partie – panel admina | Z kim mi po drodze',
+  },
   ...environment.devRoutes,
   { path: '**', redirectTo: '' },
 ];

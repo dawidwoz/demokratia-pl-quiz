@@ -17,7 +17,10 @@
       </p>
     }
     @default {
-      <p><a class="button primary" routerLink="/admin/quizy/nowy">Nowy quiz</a></p>
+      <p class="actions">
+        <a class="button primary" routerLink="/admin/quizy/nowy">Nowy quiz</a>
+        <a class="button" routerLink="/admin/partie">Partie</a>
+      </p>
       <ul class="quizzes">
         @for (quiz of quizzes(); track quiz.id) {
           <li class="card" data-testid="admin-quiz">

@@ -431,7 +431,9 @@ describe('QuizEditor', () => {
       'Pytanie 3 („Pytanie 13?”) nie ma stanowiska żadnej partii z quizu.',
       'Partia Gamma nie ma stanowiska w żadnym pytaniu.',
     ]);
-    expect(shown('stances-hint')).not.toBeNull();
+    expect(find('[data-testid="stances-hint"] a').getAttribute('href')).toBe(
+      '/admin/quizy/7/stanowiska',
+    );
     expect(button('publish').disabled).toBe(true);
   });
 
@@ -439,6 +441,7 @@ describe('QuizEditor', () => {
     create('7');
     load(stored({ problems: [{ code: 'too_few_questions' }] }));
     expect(shown('stances-hint')).toBeNull();
+    expect(shown('stances-link')?.getAttribute('href')).toBe('/admin/quizy/7/stanowiska');
   });
 
   it('publishes the version that was loaded, as the user of the page', () => {

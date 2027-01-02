@@ -51,7 +51,16 @@ export interface BarItem {
   pointX: number;
 }
 
-export type ImageItem = TextItem | BoxItem | BarItem;
+/** The logo (see ui/logo) in a square with its top left corner at `x`, `y`. */
+export interface MarkItem {
+  kind: 'mark';
+  x: number;
+  y: number;
+  size: number;
+  colour: ImageColour;
+}
+
+export type ImageItem = TextItem | BoxItem | BarItem | MarkItem;
 
 export interface ImageLayout {
   width: number;
@@ -70,6 +79,9 @@ const GAP = 32;
 
 /** Sizes of the route line, in the proportions of route-line.scss (16px point, 4px line, 8px stop). */
 export const BAR = { point: 28, line: 7, stop: 14 };
+
+/** Lower than a line of the brand, so the logo does not make the image higher. */
+const MARK = { size: 40, gap: 12 };
 
 const BRAND: ImageFont = { size: 32, weight: 700 };
 const TITLE: ImageFont = { size: 48, weight: 700 };
@@ -105,7 +117,15 @@ export function layoutResultImage(content: ResultImageContent, measure: MeasureT
   };
 
   const full = WIDTH - 2 * MARGIN;
-  text(content.brand, MARGIN, full, BRAND, '--accent');
+  items.push({
+    kind: 'mark',
+    x: MARGIN,
+    y: y + (BRAND.size * LINE_HEIGHT - MARK.size) / 2,
+    size: MARK.size,
+    colour: '--accent',
+  });
+  const brandIndent = MARK.size + MARK.gap;
+  text(content.brand, MARGIN + brandIndent, full - brandIndent, BRAND, '--accent');
   y += 12;
   text(content.title, MARGIN, full, TITLE, '--text');
   y += 12;

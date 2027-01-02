@@ -1,5 +1,6 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 
+import { LOGO_MARK } from '../logo/logo-mark';
 import { ResultImageContent } from './result-image-content';
 import {
   BAR,
@@ -8,6 +9,7 @@ import {
   IMAGE_COLOURS,
   ImageColour,
   ImageFont,
+  MarkItem,
   TextItem,
   layoutResultImage,
 } from './result-image-layout';
@@ -46,6 +48,7 @@ export class ResultImageSaver {
     for (const item of layout.items) {
       if (item.kind === 'text') drawText(context, item, css(item.font), palette);
       else if (item.kind === 'box') drawBox(context, item, palette);
+      else if (item.kind === 'mark') drawMark(context, item, palette);
       else drawBar(context, item, palette);
     }
 
@@ -109,6 +112,30 @@ function drawBox(context: CanvasRenderingContext2D, item: BoxItem, palette: Pale
     context.strokeStyle = palette[item.border];
     context.stroke();
   }
+}
+
+/** The same shape as ui/logo, scaled from its own square to the size of the item. */
+function drawMark(context: CanvasRenderingContext2D, item: MarkItem, palette: Palette): void {
+  const { size, route, ring, start } = LOGO_MARK;
+  context.save();
+  context.translate(item.x, item.y);
+  context.scale(item.size / size, item.size / size);
+  context.strokeStyle = palette[item.colour];
+  context.fillStyle = palette[item.colour];
+
+  context.lineCap = 'round';
+  context.lineWidth = route.width;
+  context.stroke(new Path2D(route.d));
+
+  context.beginPath();
+  context.arc(ring.x, ring.y, ring.radius, 0, 2 * Math.PI);
+  context.lineWidth = ring.width;
+  context.stroke();
+
+  context.beginPath();
+  context.arc(start.x, start.y, start.radius, 0, 2 * Math.PI);
+  context.fill();
+  context.restore();
 }
 
 /** Same parts as route-line.scss: the whole route, a stop at its end, the part travelled and the point. */

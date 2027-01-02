@@ -308,24 +308,24 @@ Bez zmian w bazie i API. Zmiana trafia na produkcję przy ręcznym wdrożeniu. C
 
 #### Automated
 
-- [x] 2.1 Build przechodzi, a `dist/z-kim-mi-po-drodze/browser/` zawiera trzy pliki ikon: `npm run build`
-- [x] 2.2 Nagłówki plików potwierdzają rozmiary: ICO 32 i 16, PNG 180×180
+- [x] 2.1 Build przechodzi, a `dist/z-kim-mi-po-drodze/browser/` zawiera trzy pliki ikon: `npm run build` — 1bfb687
+- [x] 2.2 Nagłówki plików potwierdzają rozmiary: ICO 32 i 16, PNG 180×180 — 1bfb687
 
 #### Manual
 
-- [x] 2.3 Karta w Chrome lub Edge oraz w Firefoksie pokazuje nowy znak, na jasnym i ciemnym pasku kart
-- [x] 2.4 `apple-touch-icon.png` ma równy margines i pełne tło
+- [x] 2.3 Karta w Chrome lub Edge oraz w Firefoksie pokazuje nowy znak, na jasnym i ciemnym pasku kart — 1bfb687
+- [x] 2.4 `apple-touch-icon.png` ma równy margines i pełne tło — 1bfb687
 
 ### Phase 3: Logo na obrazie wyniku
 
 #### Automated
 
-- [ ] 3.1 Testy układu i rysowania przechodzą: `npm run test:app`
+- [x] 3.1 Testy układu i rysowania przechodzą: `npm run test:app`
 
 #### Manual
 
-- [ ] 3.2 Pobrany obraz ma ostry znak przed nazwą, w jasnym i ciemnym motywie
-- [ ] 3.3 Wysokość obrazu i reszta układu są takie jak przed zmianą
+- [x] 3.2 Pobrany obraz ma ostry znak przed nazwą, w jasnym i ciemnym motywie
+- [x] 3.3 Wysokość obrazu i reszta układu są takie jak przed zmianą
 
 ### Phase 4: Strażnik, podgląd i zasada
 

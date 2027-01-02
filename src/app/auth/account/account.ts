@@ -12,7 +12,12 @@ import {
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { deleteAccountMessage, isOutcomeUnknown, readProblem } from '../auth-messages';
+import {
+  OUTCOME_UNKNOWN,
+  deleteAccountMessage,
+  isOutcomeUnknown,
+  readProblem,
+} from '../auth-messages';
 import { AuthState } from '../auth-state';
 import { AuthUser } from '../auth.models';
 
@@ -44,7 +49,10 @@ export class Account {
   protected readonly error = signal<string | null>(null);
   /** About the session or the outcome; stays when the page switches to another user or to signed out. */
   protected readonly notice = signal<string | null>(null);
-  /** The answer was lost, so the account may or may not exist any more. */
+  /**
+   * An answer was lost, so the shown account may or may not exist any more. Kept until the server answers
+   * clearly or another user is shown: a retry for a deleted account gets 401, like an ended session.
+   */
   protected readonly outcomeUnknown = signal(false);
 
   constructor() {
@@ -66,7 +74,6 @@ export class Account {
     const { password } = this.form.getRawValue();
     this.error.set(null);
     this.notice.set(null);
-    this.outcomeUnknown.set(false);
     this.submitting.set(true);
     this.auth.deleteAccount(password, user.id).subscribe({
       next: () => {
@@ -81,7 +88,10 @@ export class Account {
 
   private fail(error: unknown): void {
     const problem = readProblem(error);
-    const message = deleteAccountMessage(problem);
+    const maybeDeleted =
+      isOutcomeUnknown(problem) || (problem.status === 401 && this.outcomeUnknown());
+    const message = maybeDeleted ? OUTCOME_UNKNOWN : deleteAccountMessage(problem);
+    this.outcomeUnknown.set(maybeDeleted);
     this.form.reset();
     this.submitting.set(false);
     if (problem.status === 401 || problem.code === 'account_changed') {
@@ -89,7 +99,6 @@ export class Account {
       this.auth.refresh(); // the page then follows whoever is signed in now
     } else if (isOutcomeUnknown(problem)) {
       this.notice.set(message);
-      this.outcomeUnknown.set(true);
       this.auth.recheck();
     } else {
       this.error.set(message);
@@ -101,6 +110,7 @@ export class Account {
     if (user?.id !== this.shown()?.id) {
       this.form.reset();
       this.error.set(null);
+      if (user) this.outcomeUnknown.set(false);
     }
     this.shown.set(user);
   }

@@ -179,6 +179,44 @@ describe('Account', () => {
     expect(el.querySelector('form')).toBeNull();
   });
 
+  it('a retry refused with 401 after a lost answer still says the account may be gone', () => {
+    submit();
+    http.expectOne(URL).error(new ProgressEvent('error'));
+    http.expectOne(ME).error(new ProgressEvent('error')); // still offline: the page keeps the form
+    fixture.detectChanges();
+    submit();
+    refuse(401, 'unauthenticated');
+    answerMe(null);
+    expect(text('account-notice')).toContain('Nie udało się potwierdzić');
+    expect(text('account-notice')).toContain('Jeśli nie możesz się już zalogować');
+    expect(text('account-notice')).not.toContain('Sesja wygasła');
+    expect(el.querySelector('a[href="/logowanie"]')).not.toBeNull();
+  });
+
+  it('a clear refusal after a lost answer settles it: the account still exists', () => {
+    submit();
+    http.expectOne(URL).error(new ProgressEvent('error'));
+    answerMe(jan);
+    submit('nope');
+    refuse(403, 'wrong_password');
+    submit();
+    refuse(401, 'unauthenticated');
+    answerMe(null);
+    expect(text('account-notice')).toContain('Sesja wygasła');
+    expect(text('account-notice')).not.toContain('Jeśli nie możesz');
+  });
+
+  it('a lost answer about one account says nothing about the next one', () => {
+    submit();
+    http.expectOne(URL).error(new ProgressEvent('error'));
+    answerMe(ewa);
+    submit();
+    refuse(401, 'unauthenticated');
+    answerMe(null);
+    expect(text('account-notice')).toContain('Sesja wygasła');
+    expect(text('account-notice')).not.toContain('Jeśli nie możesz');
+  });
+
   it('a change to another user clears the typed password and the last error', () => {
     submit('nope');
     refuse(403, 'wrong_password');

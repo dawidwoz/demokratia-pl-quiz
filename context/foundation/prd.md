@@ -40,7 +40,7 @@ Pierwszy przepływ MVP (zablokowany przez użytkownika):
 2. Wybór quizu
 3. Rozwiązanie quizu (co najmniej 8 pytań, bez górnego limitu)
 4. Otrzymanie wyniku
-5. (opcjonalnie) Założenie konta, by wyeksportować plik graficzny z rezultatem
+5. (opcjonalnie) Pobranie pliku graficznego z rezultatem, także bez konta (zmiana 2027-01-02, zob. FR-008)
 6. (opcjonalnie) Zapisanie wyniku quizu na koncie
 7. (opcjonalnie) Porównanie wyniku z innymi uczestnikami, jeśli użytkownik jest zarejestrowany
 
@@ -73,6 +73,7 @@ Pierwszy przepływ MVP (zablokowany przez użytkownika):
 ### Konta
 - FR-001: User can register an account and log in. Priority: must-have
   > Socrates: Counter-argument considered: "konto odstrasza niezdecydowanego wyborcę." Resolution: FR bez zmian; konto pozostaje opcjonalne dla quizu (quiz bez konta, konto tylko do zapisu/eksportu/porównania).
+  > Zmiana (S-08, 2027-01-02): eksport nie wymaga już konta, zob. FR-008.
 
 ### Quiz i wynik
 - FR-002: User (including anonymous) can take a quiz chosen from a list of quizzes. Priority: must-have
@@ -82,7 +83,7 @@ Pierwszy przepływ MVP (zablokowany przez użytkownika):
 - FR-004: Everyone can see the source for a question. Priority: must-have
   > Socrates: Counter-argument considered: "wymuszanie źródła blokuje dodawanie pytań." Resolution: FR bez zmian; zgodne z guardrailem (każde stanowisko ma źródło).
 
-### Zapis, porównanie, eksport (wymagają konta)
+### Zapis i porównanie (wymagają konta), eksport (bez konta)
 - FR-005: Logged-in user can save their quiz result. Priority: must-have
   > Socrates: Counter-argument considered: "wynik bez odpowiedzi jest bezużyteczny po czasie." Resolution: FR bez zmian; zapis odpowiedzi to osobny FR-006 (nice-to-have).
 - FR-006: Logged-in user can save their quiz result together with their answers. Priority: nice-to-have
@@ -90,8 +91,9 @@ Pierwszy przepływ MVP (zablokowany przez użytkownika):
 - FR-007: Logged-in user can compare their results (agreement with parties) with others (stats). Priority: nice-to-have
   > Socrates: Counter-argument considered: "porównanie wymaga zapisanych odpowiedzi i zgody na prywatność." Resolution: FR zmieniony — porównanie dotyczy wyników (zgodności z partiami), nie odpowiedzi (wcześniej: "compare their answers with others"). Zasady prywatności porównań nadal otwarte.
   > Harmonogram (2026-10-03): priorytet obniżony z must-have do nice-to-have, aby zmieścić się w terminie 4 XI.
-- FR-008: Logged-in user can export their result as a PNG image. Priority: nice-to-have
+- FR-008: User (including anonymous) can export their result as a PNG image. Priority: nice-to-have
   > Socrates: Counter-argument considered: "eksport za kontem odstrasza chętnych do udostępnienia." Resolution: FR bez zmian; wymóg konta zachowany (zgodnie z wcześniejszą decyzją o modelu dostępu).
+  > Zmiana (S-08, 2027-01-02): decyzją użytkownika eksport nie wymaga konta (wcześniej: "Logged-in user"). Dane z obrazu są już na ekranie, a zalogowanie się na stronie wyniku kasuje ten wynik. Obraz powstaje w przeglądarce i nie trafia na serwer.
 
 ### Admin
 - FR-009: Admin can add and modify quizzes. Priority: must-have
@@ -134,7 +136,7 @@ Aplikacja liczy dla każdej partii ważoną zgodność między odpowiedziami uż
 Dwie role: **użytkownik** i **admin**.
 
 - Quiz jest dostępny **bez konta** (anonimowo).
-- **Konto jest potrzebne**, aby: zapisywać swoje wyniki, eksportować wyniki do obrazów oraz (opcjonalnie) porównywać się z innymi.
+- **Konto jest potrzebne**, aby: zapisywać swoje wyniki oraz (opcjonalnie) porównywać się z innymi. Eksport wyniku do obrazu nie wymaga konta (S-08, 2027-01-02).
 - **Admin** zarządza pytaniami i stanowiskami partii ze wskazaniem źródła.
 - Rolę admina, także pierwszemu adminowi, nadaje i odbiera tylko skrypt `api/scripts/set-admin.js`, uruchamiany na produkcji ręcznym workflow GitHub „Set admin role” (S-05, 2027-01-01). Panel nie zarządza rolami. Może to zrobić każdy, kto ma prawo uruchamiać workflow w repozytorium; zastępuje to w MVP zasadę „rolę nadają inni administratorzy” z 2026-11-03.
 - Rejestracja i logowanie (decyzja 2026-11-22, zmiana `account-registration-login`): adres e-mail i hasło, adres potwierdzany linkiem z wiadomości, reset hasła linkiem, sesja w ciasteczku HttpOnly.

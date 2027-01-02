@@ -50,7 +50,7 @@ Wyborca szukający partii zgodnej ze swoimi poglądami nie ma dobrego sposobu, b
 | S-05 | admin-quiz-management           | jako admin dodać i zmienić quiz z pytaniami, źródłem i wagą                  | S-01, S-03                            | FR-009                            | done |
 | S-06 | admin-party-positions           | jako admin dodać i zmienić stanowisko partii ze źródłem i uzasadnieniem      | S-05                                  | FR-010                            | done |
 | S-07 | account-deletion                | usunąć swoje konto razem ze wszystkimi wynikami                              | S-04                                  | FR-001, FR-005                    | done |
-| S-08 | result-image-export             | wyeksportować swój wynik jako obraz PNG                                      | S-01, S-03                            | FR-008                            | proposed |
+| S-08 | result-image-export             | wyeksportować swój wynik jako obraz PNG                                      | S-01, S-03                            | FR-008                            | in-progress |
 
 ## Streams
 
@@ -205,7 +205,7 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 
 ### S-08: Użytkownik eksportuje wynik jako obraz
 
-- **Outcome:** user can jako zalogowany wyeksportować swój wynik jako obraz PNG.
+- **Outcome:** user can wyeksportować swój wynik jako obraz PNG, także bez konta (zmiana FR-008, 2027-01-02).
 - **Change ID:** result-image-export
 - **PRD refs:** FR-008
 - **Prerequisites:** S-01, S-03
@@ -213,7 +213,7 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Nice-to-have z przepływu MVP (krok 5); ostatni w kolejności i pierwszy do przeniesienia do `## Parked`, jeśli moc przerobowa zawiedzie.
-- **Status:** proposed
+- **Status:** in-progress
 
 ## Backlog Handoff
 

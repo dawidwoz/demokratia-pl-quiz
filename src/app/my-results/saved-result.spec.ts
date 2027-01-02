@@ -8,6 +8,7 @@ import { watchStorageWrites } from '../../testing/storage-watch';
 import { AuthState } from '../auth/auth-state';
 import { AuthUser } from '../auth/auth.models';
 import { SavedResult } from '../quiz.models';
+import { ResultImageSaver } from '../ui/result-image/result-image-saver';
 import { SavedResultPage } from './saved-result';
 
 const saved: SavedResult = {
@@ -79,6 +80,22 @@ describe('SavedResultPage', () => {
     );
   });
 
+  it('exports the saved result with the date it was saved', async () => {
+    const saver = TestBed.inject(ResultImageSaver);
+    const create = vi.spyOn(saver, 'create').mockResolvedValue(new Blob(['png']));
+    const download = vi.spyOn(saver, 'download').mockReturnValue();
+    http.expectOne(url(7)).flush({ result: saved });
+    fixture.detectChanges();
+    click('[data-action="export-image"]');
+    await fixture.whenStable();
+    const content = create.mock.calls[0][0];
+    expect(content.title).toBe('Sejm X kadencji');
+    expect(content.date).toBe('Wynik zapisany 29.11.2026');
+    expect(content.answers).toBe('Twoje odpowiedzi: 12 z 20 pytań');
+    expect(content.parties.map((party) => party.value)).toEqual(['75%', 'brak danych']);
+    expect(download).toHaveBeenCalledTimes(1);
+  });
+
   it('says the result was not found on 404, with a way back', () => {
     http.expectOne(url(7)).flush({ status: 'not_found' }, { status: 404, statusText: 'NF' });
     fixture.detectChanges();
@@ -126,6 +143,7 @@ describe('SavedResultPage', () => {
     fixture.detectChanges();
     expect(el.querySelectorAll('[data-testid="party"]')).toHaveLength(0);
     expect(el.querySelector('[data-testid="login-required"]')).not.toBeNull();
+    expect(el.querySelector('[data-action="export-image"]')).toBeNull();
   });
 
   it('says the result was NOT deleted when another account turned out to be signed in', () => {

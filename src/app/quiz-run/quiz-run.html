@@ -85,6 +85,14 @@
           }
         </section>
       </div>
+      <app-result-image
+        [quizTitle]="quiz.title"
+        [parties]="result.parties"
+        [answered]="result.answered"
+        [total]="result.total"
+        [date]="resultDate()"
+        [isSample]="quiz.isSample"
+      />
       @if (auth.ready()) {
         @if (auth.user()) {
           <section class="card save" aria-labelledby="save-heading" data-testid="save-panel">

@@ -402,13 +402,13 @@ One password hash per attempt, in the same queue as login (2 at once, 20 waiting
 
 #### Automated
 
-- [x] 3.1 The whole test suite passes, including the check that both `TERMS_VERSION` values match: `npm test`
-- [x] 3.2 The go-live guard passes after the review: `node scripts/check-go-live.mjs`
-- [x] 3.3 Production build succeeds after the version change: `npm run build`
+- [x] 3.1 The whole test suite passes, including the check that both `TERMS_VERSION` values match: `npm test` — b699161
+- [x] 3.2 The go-live guard passes after the review: `node scripts/check-go-live.mjs` — b699161
+- [x] 3.3 Production build succeeds after the version change: `npm run build` — b699161
 
 #### Manual
 
-- [x] 3.4 The owner has read and approved both texts and the confirmation mail, and the effective date is right
+- [x] 3.4 The owner has read and approved both texts and the confirmation mail, and the effective date is right — b699161
 - [ ] 3.5 The pull request contains phases 1 to 3 together and its CI run is green
 
 ### Phase 4: Release and production check

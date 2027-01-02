@@ -3,7 +3,7 @@ project: "Z kim mi po drodze"
 version: 1
 status: approved
 created: 2026-11-03
-updated: 2027-01-01
+updated: 2027-01-02
 prd_version: 1
 main_goal: speed
 top_blocker: capacity
@@ -47,7 +47,7 @@ Wyborca szukający partii zgodnej ze swoimi poglądami nie ma dobrego sposobu, b
 | S-02 | result-position-justification   | zobaczyć, dlaczego partia ma dane stanowisko (uzasadnienie, źródło, data)    | S-01                                  | FR-003, FR-004                    | done     |
 | S-03 | account-registration-login      | założyć konto i się zalogować                                                | F-01                                  | FR-001                            | done |
 | S-04 | save-quiz-result                | zapisać swój wynik na koncie i zobaczyć go ponownie (tylko ja)               | S-01, S-03                            | FR-005                            | done |
-| S-05 | admin-quiz-management           | jako admin dodać i zmienić quiz z pytaniami, źródłem i wagą                  | S-01, S-03                            | FR-009                            | in-progress |
+| S-05 | admin-quiz-management           | jako admin dodać i zmienić quiz z pytaniami, źródłem i wagą                  | S-01, S-03                            | FR-009                            | done |
 | S-06 | admin-party-positions           | jako admin dodać i zmienić stanowisko partii ze źródłem i uzasadnieniem      | S-05                                  | FR-010                            | proposed |
 | S-07 | account-deletion                | usunąć swoje konto razem ze wszystkimi wynikami                              | S-04                                  | FR-001, FR-005                    | proposed |
 | S-08 | result-image-export             | wyeksportować swój wynik jako obraz PNG                                      | S-01, S-03                            | FR-008                            | proposed |
@@ -175,7 +175,7 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
   - Czy wagi pytań wpływają na neutralność wobec partii (PRD Open Question 6)? — Rozstrzygnięte 2027-01-01: domyślnie 2, a 1 lub 3 tylko ze względu na skutki dla obywateli.
 - **Scope note:** admin wybiera partie spośród istniejących. Nowe partie i stanowiska należą do S-06, więc quizu utworzonego w panelu nie da się opublikować przed S-06.
 - **Risk:** Zastępuje treść zasianą w S-01; pierwszy wycinek z rolą admina, więc kontrola dostępu musi być poprawna od razu.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-06: Admin dodaje i zmienia stanowiska partii
 
@@ -267,3 +267,4 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 - **S-02: zobaczyć, dlaczego partia ma dane stanowisko (uzasadnienie, źródło, data)** — Archived 2026-11-22 → `context/archive/2026-11-21-result-position-justification/`. Lesson: —.
 - **S-03: założyć konto i się zalogować** — Archived 2026-11-22 → `context/archive/2026-11-22-account-registration-login/`. Lesson: —.
 - **S-04: zapisać swój wynik na koncie i zobaczyć go ponownie (tylko ja)** — Archived 2026-12-28 → `context/archive/2026-11-29-save-quiz-result/`. Lesson: —.
+- **S-05: jako admin dodać i zmienić quiz wraz z pytaniami, źródłem pytania i wagą ważności (1–3)** — Archived 2027-01-02 → `context/archive/2027-01-01-admin-quiz-management/`. Lesson: —.

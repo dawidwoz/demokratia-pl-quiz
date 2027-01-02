@@ -8,7 +8,15 @@ const MIN_QUESTIONS = 8;
 const MIN_PARTIES = 2;
 
 // Characters, as VARCHAR counts them. `description` and MAX_QUESTIONS are limits of the panel only.
-const LIMITS = { title: 200, description: 2000, text: 500, sourceLabel: 255, sourceUrl: 500 };
+const LIMITS = {
+  title: 200,
+  description: 2000,
+  text: 500,
+  sourceLabel: 255,
+  sourceUrl: 500,
+  justification: 1000,
+  partyName: 120,
+};
 const MAX_QUESTIONS = 100;
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';

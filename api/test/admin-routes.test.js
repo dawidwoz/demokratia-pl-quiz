@@ -28,7 +28,12 @@ const ROUTES = [
   ['POST', '/api/admin/quizzes/1'],
   ['POST', '/api/admin/quizzes/1/publish'],
   ['POST', '/api/admin/quizzes/1/unpublish'],
+  ['GET', '/api/admin/quizzes/1/positions'],
+  ['POST', '/api/admin/quizzes/1/questions/2/positions'],
+  ['POST', '/api/admin/parties'],
+  ['POST', '/api/admin/parties/1'],
 ];
+const POSITIONS = '/api/admin/quizzes/7/questions/12/positions';
 
 const question = (extra = {}) => ({
   id: null,
@@ -45,6 +50,19 @@ const draft = (extra = {}) => ({
   ...extra,
 });
 const edit = (extra = {}) => ({ ...draft(), version: 3, removedQuestionIds: [], ...extra });
+const position = (extra = {}) => ({
+  partyId: 1,
+  stance: 'za',
+  justification: 'Klub był za.',
+  source: { label: 'Sejm', url: null, date: '2026-01-02' },
+  ...extra,
+});
+const stances = (extra = {}) => ({
+  version: 3,
+  positions: [position()],
+  removedPartyIds: [],
+  ...extra,
+});
 
 // Records every call; `next` is what a write answers.
 function createFakeAdminStore() {
@@ -63,6 +81,12 @@ function createFakeAdminStore() {
     createQuiz: method('createQuiz', () => store.next),
     saveQuiz: method('saveQuiz', () => store.next),
     setPublished: method('setPublished', () => store.next),
+    getPositions: method('getPositions', (id) =>
+      id === 1 ? { quiz: { id: 1 }, parties: [], positions: [] } : null,
+    ),
+    savePositions: method('savePositions', () => store.next),
+    createParty: method('createParty', () => store.next),
+    renameParty: method('renameParty', () => store.next),
   });
 }
 
@@ -184,7 +208,11 @@ test('unknown paths and methods are 404', async () => {
       ['DELETE', '/api/admin/quizzes/1'],
       ['GET', '/api/admin/quizzes/1/publish'],
       ['GET', '/api/admin/quizzes/0'],
-      ['POST', '/api/admin/parties'],
+      ['GET', '/api/admin/parties/1'],
+      ['POST', '/api/admin/parties/0'],
+      ['POST', '/api/admin/quizzes/1/positions'],
+      ['GET', '/api/admin/quizzes/1/questions/2/positions'],
+      ['POST', '/api/admin/quizzes/1/questions/0/positions'],
       ['GET', '/api/admin/'],
     ]) {
       assert.equal((await call(method, path)).status, 404, `${method} ${path}`);
@@ -401,6 +429,178 @@ test('the higher body limit applies to admin routes only', async () => {
   });
 });
 
+// --------------------------------------------------------------- stances
+
+test('the stances of a quiz are returned as stored, and an unknown quiz is 404', async () => {
+  await withAdmin(async ({ call }) => {
+    const found = await call('GET', '/api/admin/quizzes/1/positions');
+    assert.deepEqual(
+      [found.status, found.body],
+      [200, { quiz: { id: 1 }, parties: [], positions: [] }],
+    );
+    assert.equal((await call('GET', '/api/admin/quizzes/2/positions')).status, 404);
+  });
+});
+
+test('saving stances passes both ids and trimmed values on', async () => {
+  await withAdmin(async ({ call, store }) => {
+    store.next = { status: 'ok', quiz: { id: 7 }, parties: [], positions: [] };
+    const sent = stances({
+      positions: [
+        position({
+          justification: ' Bo tak. ',
+          source: { label: ' Sejm ', url: ' ', date: ' 2026-01-02 ' },
+          note: 'ignored',
+        }),
+        position({ partyId: 2, stance: 'wstrzymuje' }),
+      ],
+      removedPartyIds: [3],
+    });
+    const saved = await call('POST', POSITIONS, sent);
+    assert.deepEqual(
+      [saved.status, saved.body],
+      [200, { quiz: { id: 7 }, parties: [], positions: [] }],
+    );
+    assert.deepEqual(store.calls, [
+      [
+        'savePositions',
+        7,
+        12,
+        {
+          version: 3,
+          positions: [
+            position({ justification: 'Bo tak.' }),
+            position({ partyId: 2, stance: 'wstrzymuje' }),
+          ],
+          removedPartyIds: [3],
+        },
+      ],
+    ]);
+  });
+});
+
+test('stance values the admin can correct are 422 with the path of each one', async () => {
+  await withAdmin(async ({ call, store }) => {
+    const response = await call(
+      'POST',
+      POSITIONS,
+      stances({
+        positions: [
+          position({ justification: 'ż'.repeat(LIMITS.justification) }),
+          position({
+            partyId: 2,
+            justification: ' ',
+            source: { label: '', url: 'sejm.gov.pl', date: null },
+          }),
+          position({
+            partyId: 3,
+            justification: 'x'.repeat(LIMITS.justification + 1),
+            source: { label: 'Sejm', url: null, date: '2026-12-30' },
+          }),
+        ],
+      }),
+    );
+    assert.equal(response.status, 422);
+    assert.deepEqual(response.body, {
+      status: 'error',
+      code: 'invalid_quiz',
+      errors: [
+        { path: 'positions.1.justification', reason: 'required' },
+        { path: 'positions.1.source.label', reason: 'required' },
+        { path: 'positions.1.source.url', reason: 'invalid_url' },
+        { path: 'positions.1.source.date', reason: 'required' },
+        { path: 'positions.2.justification', reason: 'too_long' },
+        { path: 'positions.2.source.date', reason: 'future_date' },
+      ],
+    });
+    assert.deepEqual(store.calls, []);
+  });
+});
+
+test('stances of the wrong shape are 400', async () => {
+  await withAdmin(async ({ call, store }) => {
+    for (const body of [
+      [],
+      stances({ version: undefined }),
+      stances({ removedPartyIds: undefined }),
+      stances({ removedPartyIds: [3, 3] }),
+      stances({ positions: null }),
+      stances({ positions: [null] }),
+      stances({ positions: [position(), position()] }),
+      stances({ positions: [position({ partyId: '1' })] }),
+      stances({ positions: [position({ stance: 'brak' })] }),
+      stances({ positions: [position({ stance: undefined })] }),
+      stances({ positions: [position({ justification: null })] }),
+      stances({ positions: [position({ source: undefined })] }),
+    ]) {
+      const response = await call('POST', POSITIONS, body);
+      assert.deepEqual([response.status, response.body.code], [400, 'invalid_request']);
+    }
+    assert.deepEqual(store.calls, []);
+  });
+});
+
+test('each refusal of a stance save has its own status and code', async () => {
+  await withAdmin(async ({ call, store }) => {
+    for (const [next, status, code] of [
+      [{ status: 'quiz_changed' }, 409, 'quiz_changed'],
+      [{ status: 'invalid_request' }, 400, 'invalid_request'],
+      [{ status: 'not_found' }, 404, undefined],
+    ]) {
+      store.next = next;
+      const response = await call('POST', POSITIONS, stances());
+      assert.deepEqual([response.status, response.body.code], [status, code]);
+    }
+    const problems = [{ code: 'question_without_stance', questionId: 12 }];
+    store.next = { status: 'last_stance', problems };
+    const refused = await call('POST', POSITIONS, stances({ positions: [], removedPartyIds: [1] }));
+    assert.equal(refused.status, 422);
+    assert.deepEqual(refused.body, { status: 'error', code: 'last_stance', problems });
+  });
+});
+
+// --------------------------------------------------------------- parties
+
+test('a party is added and renamed with a trimmed name', async () => {
+  await withAdmin(async ({ call, store }) => {
+    store.next = { status: 'ok', party: { id: 9, name: 'Nowa' } };
+    const added = await call('POST', '/api/admin/parties', { name: ' Nowa ' });
+    assert.deepEqual([added.status, added.body], [201, { party: { id: 9, name: 'Nowa' } }]);
+    const renamed = await call('POST', '/api/admin/parties/9', { name: ' Nowa ' });
+    assert.deepEqual([renamed.status, renamed.body], [200, { party: { id: 9, name: 'Nowa' } }]);
+    assert.deepEqual(store.calls, [
+      ['createParty', 'Nowa'],
+      ['renameParty', 9, 'Nowa'],
+    ]);
+    store.next = { status: 'not_found' };
+    assert.equal((await call('POST', '/api/admin/parties/8', { name: 'Nowa' })).status, 404);
+  });
+});
+
+test('a party name that is missing, too long or taken is 422 at the name', async () => {
+  await withAdmin(async ({ call, store }) => {
+    store.next = { status: 'duplicate' };
+    for (const path of ['/api/admin/parties', '/api/admin/parties/9']) {
+      for (const [name, reason] of [
+        [' ', 'required'],
+        ['x'.repeat(LIMITS.partyName + 1), 'too_long'],
+        ['Nowa', 'duplicate'],
+      ]) {
+        const response = await call('POST', path, { name });
+        assert.equal(response.status, 422);
+        assert.deepEqual(response.body, {
+          status: 'error',
+          code: 'invalid_party',
+          errors: [{ path: 'name', reason }],
+        });
+      }
+      for (const body of [[], {}, { name: 5 }]) {
+        assert.equal((await call('POST', path, body)).status, 400);
+      }
+    }
+  });
+});
+
 // ------------------------------------------------------- limits and errors
 
 test('writes are limited per admin, reads are not', async () => {
@@ -411,6 +611,14 @@ test('writes are limited per admin, reads are not', async () => {
       statuses.push((await call('POST', '/api/admin/quizzes', draft())).status);
     }
     assert.deepEqual(statuses, [201, 201, 429]);
+    // Every kind of write counts against the same limit.
+    for (const [path, body] of [
+      [POSITIONS, stances()],
+      ['/api/admin/parties', { name: 'Nowa' }],
+      ['/api/admin/parties/1', { name: 'Nowa' }],
+    ]) {
+      assert.equal((await call('POST', path, body)).status, 429, path);
+    }
     assert.equal((await call('GET', '/api/admin/quizzes')).status, 200);
   }, config);
 });

@@ -374,41 +374,41 @@ One password hash per attempt, in the same queue as login (2 at once, 20 waiting
 
 #### Automated
 
-- [x] 1.1 API tests pass: `npm run test:api` — 083316d
-- [x] 1.2 Real-SQL tests pass against a scratch database: `npm --prefix api run test:db` (also run by CI on the pull request) — 083316d
-- [x] 1.3 Formatting is clean on changed files: `npx prettier --check api` — 083316d
+- [x] 1.1 API tests pass: `npm run test:api` — 1952c24
+- [x] 1.2 Real-SQL tests pass against a scratch database: `npm --prefix api run test:db` (also run by CI on the pull request) — 1952c24
+- [x] 1.3 Formatting is clean on changed files: `npx prettier --check api` — 1952c24
 
 #### Manual
 
-- [x] 1.4 With the local API in `MAIL_TRANSPORT=console` mode, deleting a test account by request returns 200, prints the confirmation mail and leaves no row for that user in the four tables — 083316d
+- [x] 1.4 With the local API in `MAIL_TRANSPORT=console` mode, deleting a test account by request returns 200, prints the confirmation mail and leaves no row for that user in the four tables — 1952c24
 
 ### Phase 2: "Twoje konto" page
 
 #### Automated
 
-- [x] 2.1 App tests pass, including every page state and error above, the stale re-check and no storage writes: `npm run test:app` — 4ea9ad0
-- [x] 2.2 Style guard passes: `npm run test:ui` — 4ea9ad0
-- [x] 2.3 Production build succeeds: `npm run build` — 4ea9ad0
-- [x] 2.4 Formatting is clean on changed files: `npx prettier --check src` — 4ea9ad0
+- [x] 2.1 App tests pass, including every page state and error above, the stale re-check and no storage writes: `npm run test:app` — 1952c24
+- [x] 2.2 Style guard passes: `npm run test:ui` — 1952c24
+- [x] 2.3 Production build succeeds: `npm run build` — 1952c24
+- [x] 2.4 Formatting is clean on changed files: `npx prettier --check src` — 1952c24
 
 #### Manual
 
-- [x] 2.5 With the local app, a user with saved results deletes the account, sees the confirmation and can no longer log in; the same address can register again with an empty "Moje wyniki" — 4ea9ad0
-- [x] 2.6 A second tab that was signed in shows the signed-out header when it gets the focus — 4ea9ad0
-- [x] 2.7 A page left open for one account refuses to delete after another account logs in in a second tab — 4ea9ad0
-- [x] 2.8 The page and header look right in both themes, on a desktop and at 390px, and the form works with the keyboard only — 4ea9ad0
+- [x] 2.5 With the local app, a user with saved results deletes the account, sees the confirmation and can no longer log in; the same address can register again with an empty "Moje wyniki" — 1952c24
+- [x] 2.6 A second tab that was signed in shows the signed-out header when it gets the focus — 1952c24
+- [x] 2.7 A page left open for one account refuses to delete after another account logs in in a second tab — 1952c24
+- [x] 2.8 The page and header look right in both themes, on a desktop and at 390px, and the form works with the keyboard only — 1952c24
 
 ### Phase 3: Legal texts and project documents
 
 #### Automated
 
-- [x] 3.1 The whole test suite passes, including the check that both `TERMS_VERSION` values match: `npm test` — b699161
-- [x] 3.2 The go-live guard passes after the review: `node scripts/check-go-live.mjs` — b699161
-- [x] 3.3 Production build succeeds after the version change: `npm run build` — b699161
+- [x] 3.1 The whole test suite passes, including the check that both `TERMS_VERSION` values match: `npm test` — 1952c24
+- [x] 3.2 The go-live guard passes after the review: `node scripts/check-go-live.mjs` — 1952c24
+- [x] 3.3 Production build succeeds after the version change: `npm run build` — 1952c24
 
 #### Manual
 
-- [x] 3.4 The owner has read and approved both texts and the confirmation mail, and the effective date is right — b699161
+- [x] 3.4 The owner has read and approved both texts and the confirmation mail, and the effective date is right — 1952c24
 - [x] 3.5 The pull request contains phases 1 to 3 together and its CI run is green
 
 ### Phase 4: Release and production check

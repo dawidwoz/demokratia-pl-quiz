@@ -1,10 +1,10 @@
 ---
 change_id: account-deletion
 title: Account deletion
-status: implemented
+status: archived
 created: 2027-01-02
 updated: 2027-01-02
-archived_at: null
+archived_at: 2027-01-02T12:07:58Z
 ---
 
 ## Notes

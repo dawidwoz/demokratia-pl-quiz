@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The shape of src/app/ui/logo/logo-mark.ts in the light values of the accent tokens (src/styles.scss). -->
+  <rect width="32" height="32" rx="7" fill="#0f6470" />
+  <path d="M7 26C19 26 11 8 19.5 8" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+  <circle cx="24" cy="8" r="4.25" fill="none" stroke="#ffffff" stroke-width="3.5" />
+  <circle cx="7" cy="26" r="3.5" fill="#ffffff" />
+</svg>

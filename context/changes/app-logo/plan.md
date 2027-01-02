@@ -295,26 +295,26 @@ Bez zmian w bazie i API. Zmiana trafia na produkcję przy ręcznym wdrożeniu. C
 
 #### Automated
 
-- [x] 1.1 Testy aplikacji przechodzą, także nowe testy logo i marki: `npm run test:app`
-- [x] 1.2 Strażnik nie znajduje literałów kolorów: `npm run test:ui`
+- [x] 1.1 Testy aplikacji przechodzą, także nowe testy logo i marki: `npm run test:app` — 8268ebd
+- [x] 1.2 Strażnik nie znajduje literałów kolorów: `npm run test:ui` — 8268ebd
 
 #### Manual
 
-- [x] 1.3 Nagłówek przy 390 px ma nadal 97 px wysokości, a na komputerze 61 px (bez logowania)
-- [x] 1.4 Znak i nazwa są czytelne w obu motywach, a hover i fokus z klawiatury widać na obu
-- [x] 1.5 Nagłówek zalogowanej osoby i admina nie rozjeżdża się przy 390 px
+- [x] 1.3 Nagłówek przy 390 px ma nadal 97 px wysokości, a na komputerze 61 px (bez logowania) — 8268ebd
+- [x] 1.4 Znak i nazwa są czytelne w obu motywach, a hover i fokus z klawiatury widać na obu — 8268ebd
+- [x] 1.5 Nagłówek zalogowanej osoby i admina nie rozjeżdża się przy 390 px — 8268ebd
 
 ### Phase 2: Ikona karty i telefonu
 
 #### Automated
 
-- [ ] 2.1 Build przechodzi, a `dist/z-kim-mi-po-drodze/browser/` zawiera trzy pliki ikon: `npm run build`
-- [ ] 2.2 Nagłówki plików potwierdzają rozmiary: ICO 32 i 16, PNG 180×180
+- [x] 2.1 Build przechodzi, a `dist/z-kim-mi-po-drodze/browser/` zawiera trzy pliki ikon: `npm run build`
+- [x] 2.2 Nagłówki plików potwierdzają rozmiary: ICO 32 i 16, PNG 180×180
 
 #### Manual
 
-- [ ] 2.3 Karta w Chrome lub Edge oraz w Firefoksie pokazuje nowy znak, na jasnym i ciemnym pasku kart
-- [ ] 2.4 `apple-touch-icon.png` ma równy margines i pełne tło
+- [x] 2.3 Karta w Chrome lub Edge oraz w Firefoksie pokazuje nowy znak, na jasnym i ciemnym pasku kart
+- [x] 2.4 `apple-touch-icon.png` ma równy margines i pełne tło
 
 ### Phase 3: Logo na obrazie wyniku
 

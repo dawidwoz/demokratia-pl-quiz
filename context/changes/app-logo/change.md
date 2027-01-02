@@ -37,6 +37,15 @@ header logo from the route motif: a winding route from a start dot to a ring poi
 
 Plik ikony nie widzi tokenów, więc ma kolory na stałe: to jasna wartość `--accent` i `--accent-text`.
 
+### Pliki ikon
+
+`public/icon.svg` jest źródłem. Pliki rastrowe powstały z niego raz (2027-01-02, Edge bez okna) i trzeba je odświeżyć ręcznie po zmianie znaku lub `--accent`:
+
+1. Zmień `public/icon.svg`, żeby zgadzał się z `src/app/ui/logo/logo-mark.ts` i tokenami.
+2. Na stronie w przeglądarce wczytaj SVG do `Image` z atrybutami `width` i `height` równymi rozmiarowi docelowemu, narysuj na `canvas` i zapisz przez `toDataURL('image/png')`. Rozmiary: 16 i 32 px, tło przezroczyste.
+3. `favicon.ico`: nagłówek ICO z dwoma wpisami (32, potem 16), w każdym plik PNG z kroku 2.
+4. `apple-touch-icon.png`: canvas 180×180 wypełniony w całości `#0f6470` (każdy piksel nieprzezroczysty), a na nim znak bez kafla (SVG bez `rect`) w polu 140×140 od punktu (17, 21), żeby widoczny kształt miał równe marginesy (32 px po bokach, 30 px u góry i u dołu).
+
 ### Kandydaci na zarzuty (do potwierdzenia w `/10x-research`)
 
 1. Ikona karty to domyślny `favicon.ico` Angulara (`src/index.html:17`), bez wersji SVG i ikony na telefon: strony nie widać wśród kart.

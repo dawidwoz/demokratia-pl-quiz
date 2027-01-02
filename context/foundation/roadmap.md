@@ -9,7 +9,7 @@ main_goal: speed
 top_blocker: capacity
 milestone_id: voter-quiz-mvp
 milestone_seq: 1
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Z kim mi po drodze
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-01: MVP quizu zgodności z partiami** — Status: open
+**M-01: MVP quizu zgodności z partiami** — Status: done
 
 - **Intent:** Wyborca (także bez konta) przechodzi quiz i dostaje wynik zgodności z partiami liczony z udokumentowanych stanowisk, a admin może utrzymywać treść quizu; zalogowany użytkownik może zapisać wynik. Bez dat — kamień milowy jest ograniczony rezultatem.
 - **Source materials:** `context/foundation/prd.md` (v1)
@@ -259,7 +259,7 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 
 ## Milestone History
 
-(Brak — to pierwszy kamień milowy.)
+- **M-01: MVP quizu zgodności z partiami** (`voter-quiz-mvp`) — closed 2027-01-02. Wyborca bez konta przechodzi quiz, widzi zgodność z partiami wraz z uzasadnieniem i pobiera wynik jako obraz; zalogowany użytkownik zapisuje wynik i może usunąć konto, a admin utrzymuje treść quizu w panelu.
 
 ## Done
 

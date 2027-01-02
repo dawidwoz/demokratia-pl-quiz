@@ -13,6 +13,7 @@ import { AuthUser, LoginResponse, StatusResponse } from './auth.models';
 @Injectable({ providedIn: 'root' })
 export class AuthState {
   private readonly api = inject(AuthApi);
+  private refreshing: Subscription | null = null;
   private rechecking: Subscription | null = null;
 
   /** Compared by value, so hearing about the same user again does not make pages reload. */
@@ -23,7 +24,7 @@ export class AuthState {
   readonly ready = signal(false);
 
   refresh(): void {
-    this.api.me().subscribe({
+    this.refreshing = this.api.me().subscribe({
       next: (response) => {
         this.user.set(response.user);
         this.ready.set(true);
@@ -60,5 +61,16 @@ export class AuthState {
 
   logout(): Observable<StatusResponse> {
     return this.api.logout().pipe(tap(() => this.user.set(null)));
+  }
+
+  deleteAccount(password: string, userId: number): Observable<StatusResponse> {
+    return this.api.deleteAccount(password, userId).pipe(
+      tap(() => {
+        // An answer to an earlier question must not bring the deleted user back.
+        this.refreshing?.unsubscribe();
+        this.rechecking?.unsubscribe();
+        this.user.set(null);
+      }),
+    );
   }
 }

@@ -374,29 +374,29 @@ One password hash per attempt, in the same queue as login (2 at once, 20 waiting
 
 #### Automated
 
-- [x] 1.1 API tests pass: `npm run test:api`
-- [x] 1.2 Real-SQL tests pass against a scratch database: `npm --prefix api run test:db` (also run by CI on the pull request)
-- [x] 1.3 Formatting is clean on changed files: `npx prettier --check api`
+- [x] 1.1 API tests pass: `npm run test:api` — 083316d
+- [x] 1.2 Real-SQL tests pass against a scratch database: `npm --prefix api run test:db` (also run by CI on the pull request) — 083316d
+- [x] 1.3 Formatting is clean on changed files: `npx prettier --check api` — 083316d
 
 #### Manual
 
-- [x] 1.4 With the local API in `MAIL_TRANSPORT=console` mode, deleting a test account by request returns 200, prints the confirmation mail and leaves no row for that user in the four tables
+- [x] 1.4 With the local API in `MAIL_TRANSPORT=console` mode, deleting a test account by request returns 200, prints the confirmation mail and leaves no row for that user in the four tables — 083316d
 
 ### Phase 2: "Twoje konto" page
 
 #### Automated
 
-- [ ] 2.1 App tests pass, including every page state and error above, the stale re-check and no storage writes: `npm run test:app`
-- [ ] 2.2 Style guard passes: `npm run test:ui`
-- [ ] 2.3 Production build succeeds: `npm run build`
-- [ ] 2.4 Formatting is clean on changed files: `npx prettier --check src`
+- [x] 2.1 App tests pass, including every page state and error above, the stale re-check and no storage writes: `npm run test:app`
+- [x] 2.2 Style guard passes: `npm run test:ui`
+- [x] 2.3 Production build succeeds: `npm run build`
+- [x] 2.4 Formatting is clean on changed files: `npx prettier --check src`
 
 #### Manual
 
-- [ ] 2.5 With the local app, a user with saved results deletes the account, sees the confirmation and can no longer log in; the same address can register again with an empty "Moje wyniki"
-- [ ] 2.6 A second tab that was signed in shows the signed-out header when it gets the focus
-- [ ] 2.7 A page left open for one account refuses to delete after another account logs in in a second tab
-- [ ] 2.8 The page and header look right in both themes, on a desktop and at 390px, and the form works with the keyboard only
+- [x] 2.5 With the local app, a user with saved results deletes the account, sees the confirmation and can no longer log in; the same address can register again with an empty "Moje wyniki"
+- [x] 2.6 A second tab that was signed in shows the signed-out header when it gets the focus
+- [x] 2.7 A page left open for one account refuses to delete after another account logs in in a second tab
+- [x] 2.8 The page and header look right in both themes, on a desktop and at 390px, and the form works with the keyboard only
 
 ### Phase 3: Legal texts and project documents
 

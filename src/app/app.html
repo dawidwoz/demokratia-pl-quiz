@@ -7,7 +7,13 @@
           <a routerLink="/admin/quizy" data-testid="admin-link">Panel admina</a>
         }
         <a routerLink="/moje-wyniki" data-testid="my-results-link">Moje wyniki</a>
-        <span class="who" data-testid="user-email">{{ user.email }}</span>
+        <a
+          class="who"
+          routerLink="/konto"
+          data-testid="user-email"
+          [attr.aria-label]="'Twoje konto: ' + user.email"
+          >{{ user.email }}</a
+        >
         <button type="button" class="link" data-action="logout" (click)="logout()">Wyloguj</button>
       } @else {
         <a routerLink="/logowanie">Zaloguj się</a>

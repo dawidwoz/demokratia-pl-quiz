@@ -59,6 +59,15 @@ describe('AuthApi', () => {
     }
   });
 
+  it('names the shown account in a header and the password in the body when deleting it', () => {
+    api.deleteAccount('secret passphrase', 3).subscribe();
+    const req = http.expectOne(url('delete-account'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ password: 'secret passphrase' });
+    expect(req.request.headers.get('X-Quiz-User')).toBe('3');
+    req.flush({ status: 'ok' });
+  });
+
   it('covers resend, forgot password and logout', () => {
     api.resendVerification('jan@example.com').subscribe();
     api.forgotPassword('jan@example.com').subscribe();

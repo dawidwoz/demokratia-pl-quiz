@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
 import {
+  deleteAccountMessage,
   genericMessage,
   loginMessage,
   readProblem,
@@ -54,6 +55,25 @@ describe('auth messages', () => {
       expect(read(problem(429, 'rate_limited'))).toContain('Zbyt wiele prób');
       expect(read(problem(503, 'unavailable'))).toContain('Spróbuj ponownie');
       expect(read(problem(0))).toContain('połączyć się z serwerem');
+    }
+  });
+
+  it('maps the answers to deleting an account', () => {
+    expect(deleteAccountMessage(problem(403, 'wrong_password'))).toBe('Nieprawidłowe hasło.');
+    expect(deleteAccountMessage(problem(409, 'last_admin'))).toContain(
+      'jedyne konto administratora',
+    );
+    expect(deleteAccountMessage(problem(409, 'account_changed'))).toContain(
+      'zalogowano inne konto',
+    );
+    expect(deleteAccountMessage(problem(401, 'unauthenticated'))).toContain('Sesja wygasła');
+    expect(deleteAccountMessage(problem(429, 'rate_limited'))).toContain('Zbyt wiele prób');
+    expect(deleteAccountMessage(problem(403, 'csrf_rejected'))).toContain('Coś poszło nie tak');
+  });
+
+  it('does not claim anything about the account when the answer to deleting it was lost', () => {
+    for (const status of [0, 200, 500, 503, 504]) {
+      expect(deleteAccountMessage(problem(status))).toContain('Nie udało się potwierdzić');
     }
   });
 

@@ -50,7 +50,7 @@ describe('App', () => {
     expect(el.querySelector('[data-action="logout"]')).toBeNull();
   });
 
-  it('shows "Moje wyniki", the email and a logout button when signed in, and no sign-in links', () => {
+  it('shows "Moje wyniki", the email as a link to the account and a logout button when signed in, and no sign-in links', () => {
     auth.user.set({ id: 3, email: 'jan@example.com', role: 'user' });
     auth.ready.set(true);
     fixture.detectChanges();
@@ -62,7 +62,13 @@ describe('App', () => {
       a.getAttribute('href'),
       a.textContent?.trim(),
     ]);
-    expect(links).toEqual([['/moje-wyniki', 'Moje wyniki']]);
+    expect(links).toEqual([
+      ['/moje-wyniki', 'Moje wyniki'],
+      ['/konto', 'jan@example.com'],
+    ]);
+    expect(el.querySelector('a[href="/konto"]')?.getAttribute('aria-label')).toBe(
+      'Twoje konto: jan@example.com',
+    );
   });
 
   it('offers the admin panel to an admin only', () => {

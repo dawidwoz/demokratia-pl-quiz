@@ -1,0 +1,67 @@
+<section>
+  @if (deleted()) {
+    <h1 tabindex="-1">Konto zostało usunięte</h1>
+    <p data-testid="deleted">
+      Usunęliśmy konto i wszystkie zapisane wyniki. Potwierdzenie wysyłamy na adres e-mail tego
+      konta.
+    </p>
+    <p>Quiz działa także bez konta. <a routerLink="/">Zobacz quizy</a></p>
+  } @else {
+    <h1>Twoje konto</h1>
+
+    @if (notice(); as message) {
+      <p class="notice error" role="alert" data-testid="account-notice">
+        {{ message }}
+        @if (outcomeUnknown() && !shown()) {
+          Jeśli nie możesz się już zalogować na to konto, zostało usunięte.
+        }
+      </p>
+    }
+
+    @if (!auth.ready()) {
+      <p class="meta" role="status">Wczytywanie…</p>
+    } @else if (shown(); as user) {
+      <p>
+        Adres e-mail: <strong data-testid="account-email">{{ user.email }}</strong>
+      </p>
+
+      <h2>Usuń konto</h2>
+      <p id="account-consequences">
+        Usuniemy od razu Twoje konto i wszystkie zapisane wyniki. Tej operacji nie można cofnąć.
+        Kopie zapasowe dostawcy hostingu znikają w ciągu 31 dni.
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="account-password">Hasło do konta</label>
+          <input
+            id="account-password"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            aria-describedby="account-consequences"
+            [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+          />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="field-error" role="alert">Podaj hasło.</p>
+          }
+        </div>
+
+        @if (error(); as message) {
+          <p class="notice error" role="alert" data-testid="form-error">{{ message }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="button primary" [disabled]="submitting()">
+            {{ submitting() ? 'Usuwanie…' : 'Usuń konto na stałe' }}
+          </button>
+          <a routerLink="/zapomniane-haslo">Nie pamiętam hasła</a>
+        </div>
+      </form>
+    } @else {
+      <p class="notice" data-testid="login-required">
+        Aby zobaczyć swoje konto, zaloguj się. <a routerLink="/logowanie">Zaloguj się</a>
+      </p>
+    }
+  }
+</section>

@@ -5,10 +5,11 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthApi } from '../auth-api';
 import { genericMessage, loginMessage, readProblem } from '../auth-messages';
 import { AuthState } from '../auth-state';
+import { Banners } from '../../ui/banners/banners';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [Banners, ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
 })
 export class Login {

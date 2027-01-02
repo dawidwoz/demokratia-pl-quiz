@@ -1,16 +1,26 @@
-import { Component, DestroyRef, computed, inject, input, linkedSignal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
 
 import { PartyResult } from '../../quiz.models';
 import { resultImageContent } from './result-image-content';
 import { ResultImageSaver } from './result-image-saver';
 
-type State = 'idle' | 'working' | 'done' | 'failed';
+/** How the last export ended; null once a new one starts. */
+export type ImageOutcome = 'done' | 'failed' | null;
 
 let instances = 0;
 
 /**
  * "Pobierz obraz": downloads the result shown as a PNG. Works without an account, because everything on
- * the image is already on the page. The sentence under the button says what the file may reveal.
+ * the image is already on the page. The sentence under the button says what the file may reveal. The page
+ * shows the outcome among its banners.
  */
 @Component({
   selector: 'app-result-image',
@@ -31,6 +41,8 @@ export class ResultImage {
   readonly saved = input(false);
   readonly isSample = input(false);
 
+  readonly outcome = output<ImageOutcome>();
+
   /** Unique on the page: the developer preview shows many results at once. */
   protected readonly hintId = `result-image-hint-${++instances}`;
 
@@ -46,9 +58,9 @@ export class ResultImage {
     }),
   );
   /** Starts over when another result is shown. */
-  protected readonly state = linkedSignal<unknown, State>({
+  protected readonly working = linkedSignal<unknown, boolean>({
     source: this.content,
-    computation: () => 'idle',
+    computation: () => false,
   });
 
   constructor() {
@@ -56,18 +68,24 @@ export class ResultImage {
   }
 
   protected async save(): Promise<void> {
-    if (this.state() === 'working') return;
+    if (this.working()) return;
     const content = this.content();
     // The result may be gone by the time its image is ready, for example after signing out.
     const gone = () => this.destroyed || this.content() !== content;
-    this.state.set('working');
+    this.working.set(true);
+    this.outcome.emit(null);
     try {
       const image = await this.saver.create(content);
       if (gone()) return;
       this.saver.download(image);
-      this.state.set('done');
+      this.finish('done');
     } catch {
-      if (!gone()) this.state.set('failed');
+      if (!gone()) this.finish('failed');
     }
+  }
+
+  private finish(outcome: ImageOutcome): void {
+    this.working.set(false);
+    this.outcome.emit(outcome);
   }
 }

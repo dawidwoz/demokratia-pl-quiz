@@ -103,12 +103,31 @@ function paletteProblems() {
   return [...new Set(found)];
 }
 
+// A confirmation with its own buttons, not a banner.
+const NOT_BANNERS = ['data-testid="unpublish-warning"'];
+
+/** Every `.notice` of a template stands in <app-banners>, so all pages show banners in one place. */
+function strayBanners(file) {
+  const source = withoutComments(readFileSync(file, 'utf8'), true);
+  const found = [];
+  for (const match of source.matchAll(/<\w+[^>]*\sclass="(?:[^"]*\s)?notice(?:\s[^"]*)?"[^>]*>/g)) {
+    if (NOT_BANNERS.some((exception) => match[0].includes(exception))) continue;
+    const before = source.slice(0, match.index);
+    if (before.lastIndexOf('<app-banners') > before.lastIndexOf('</app-banners>')) continue;
+    found.push(`${file.replaceAll('\\', '/')}:${before.split('\n').length}`);
+  }
+  return found;
+}
+
 const files = readdirSync(path.join(root, 'app'), { recursive: true })
   .filter((name) => /\.(scss|html)$/.test(name))
   .map((name) => path.join(root, 'app', name))
   .sort();
 const literals = [TOKEN_FILE, ...files].flatMap(literalColours);
 const palette = paletteProblems();
+const stray = files
+  .filter((file) => file.endsWith('.html') && !file.includes('dev-preview'))
+  .flatMap(strayBanners);
 
 function report(heading, problems) {
   if (problems.length === 0) return;
@@ -118,7 +137,8 @@ function report(heading, problems) {
 
 report('UI token check failed: use a token from src/styles.scss for these colours:', literals);
 report('UI token check failed: fix the palette in src/styles.scss:', palette);
-if (literals.length + palette.length > 0) process.exit(1);
+report('UI token check failed: put these banners in <app-banners> under the page heading:', stray);
+if (literals.length + palette.length + stray.length > 0) process.exit(1);
 console.log(
-  `UI token check passed: ${files.length + 1} files without literal colours, palette readable.`,
+  `UI token check passed: ${files.length + 1} files without literal colours, palette readable, banners in place.`,
 );

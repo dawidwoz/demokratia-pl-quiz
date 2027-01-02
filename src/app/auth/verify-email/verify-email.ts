@@ -5,13 +5,14 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthApi } from '../auth-api';
 import { readProblem } from '../auth-messages';
 import { readFragmentToken } from '../fragment-token';
+import { Banners } from '../../ui/banners/banners';
 
 type State = 'loading' | 'ok' | 'invalid' | 'error';
 
 /** Landing page of the verification mail: `/weryfikacja#token=...`. */
 @Component({
   selector: 'app-verify-email',
-  imports: [RouterLink],
+  imports: [Banners, RouterLink],
   templateUrl: './verify-email.html',
 })
 export class VerifyEmail implements OnInit {

@@ -8,15 +8,19 @@
     <p>Quiz działa także bez konta. <a routerLink="/">Zobacz quizy</a></p>
   } @else {
     <h1>Twoje konto</h1>
-
-    @if (notice(); as message) {
-      <p class="notice error" role="alert" data-testid="account-notice">
-        {{ message }}
-        @if (outcomeUnknown() && !shown()) {
-          Jeśli nie możesz się już zalogować na to konto, zostało usunięte.
-        }
-      </p>
-    }
+    <app-banners>
+      @if (notice(); as message) {
+        <p class="notice error" role="alert" data-testid="account-notice">
+          {{ message }}
+          @if (outcomeUnknown() && !shown()) {
+            Jeśli nie możesz się już zalogować na to konto, zostało usunięte.
+          }
+        </p>
+      }
+      @if (error(); as message) {
+        <p class="notice error" role="alert" data-testid="form-error">{{ message }}</p>
+      }
+    </app-banners>
 
     @if (!auth.ready()) {
       <p class="meta" role="status">Wczytywanie…</p>
@@ -47,10 +51,6 @@
           }
         </div>
 
-        @if (error(); as message) {
-          <p class="notice error" role="alert" data-testid="form-error">{{ message }}</p>
-        }
-
         <div class="form-actions">
           <button type="submit" class="button primary" [disabled]="submitting()">
             {{ submitting() ? 'Usuwanie…' : 'Usuń konto na stałe' }}
@@ -59,9 +59,11 @@
         </div>
       </form>
     } @else {
-      <p class="notice" data-testid="login-required">
-        Aby zobaczyć swoje konto, zaloguj się. <a routerLink="/logowanie">Zaloguj się</a>
-      </p>
+      <app-banners>
+        <p class="notice" data-testid="login-required">
+          Aby zobaczyć swoje konto, zaloguj się. <a routerLink="/logowanie">Zaloguj się</a>
+        </p>
+      </app-banners>
     }
   }
 </section>

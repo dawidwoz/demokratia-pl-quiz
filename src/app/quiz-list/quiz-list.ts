@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 
 import { QuizApi } from '../quiz-api';
 import { QuizSummary } from '../quiz.models';
+import { Banners } from '../ui/banners/banners';
 
 @Component({
   selector: 'app-quiz-list',
-  imports: [RouterLink],
+  imports: [Banners, RouterLink],
   templateUrl: './quiz-list.html',
   styleUrl: './quiz-list.scss',
 })

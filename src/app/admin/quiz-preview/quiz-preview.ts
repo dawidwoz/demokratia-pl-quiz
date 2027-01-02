@@ -8,6 +8,7 @@ import { AuthState } from '../../auth/auth-state';
 import { AdminApi } from '../admin-api';
 import { AdminDenied } from '../admin-denied';
 import { AdminQuiz } from '../admin.models';
+import { Banners } from '../../ui/banners/banners';
 
 type State = 'loading' | 'ready' | 'unauthenticated' | 'forbidden' | 'not-found' | 'error';
 
@@ -17,7 +18,7 @@ type State = 'loading' | 'ready' | 'unauthenticated' | 'forbidden' | 'not-found'
  */
 @Component({
   selector: 'app-quiz-preview',
-  imports: [AdminDenied, DatePipe, RouterLink],
+  imports: [Banners, AdminDenied, DatePipe, RouterLink],
   templateUrl: './quiz-preview.html',
   styleUrl: './quiz-preview.scss',
 })

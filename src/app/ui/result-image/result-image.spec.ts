@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PartyResult } from '../../quiz.models';
-import { ResultImage } from './result-image';
+import { ImageOutcome, ResultImage } from './result-image';
 import { ResultImageSaver } from './result-image-saver';
 
 const parties: PartyResult[] = [{ id: 1, name: 'Alfa', percent: 75, counted: 8 }];
@@ -10,6 +10,7 @@ describe('ResultImage', () => {
   let fixture: ComponentFixture<ResultImage>;
   let el: HTMLElement;
   const png = new Blob(['png']);
+  let outcomes: ImageOutcome[];
   /** Settles the image being made. */
   let finish: { resolve: (image: Blob) => void; reject: () => void };
   const saver = {
@@ -38,6 +39,8 @@ describe('ResultImage', () => {
     TestBed.configureTestingModule({ providers: [{ provide: ResultImageSaver, useValue: saver }] });
     fixture = TestBed.createComponent(ResultImage);
     el = fixture.nativeElement;
+    outcomes = [];
+    fixture.componentInstance.outcome.subscribe((outcome) => outcomes.push(outcome));
     fixture.componentRef.setInput('quizTitle', 'Quiz');
     fixture.componentRef.setInput('parties', parties);
     fixture.componentRef.setInput('answered', 8);
@@ -64,19 +67,17 @@ describe('ResultImage', () => {
     );
     await settle(() => finish.resolve(png));
     expect(saver.download).toHaveBeenCalledExactlyOnceWith(png);
-    expect(el.querySelector('[role="status"]')?.textContent).toContain('Obraz gotowy');
+    expect(outcomes).toEqual([null, 'done']);
     expect(button().disabled).toBe(false);
   });
 
   it('says when the image could not be made and lets the user try again', async () => {
     press();
     await settle(() => finish.reject());
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
-      'Nie udało się utworzyć obrazu',
-    );
+    expect(outcomes).toEqual([null, 'failed']);
     expect(saver.download).not.toHaveBeenCalled();
     press();
-    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(outcomes).toEqual([null, 'failed', null]);
     await settle(() => finish.resolve(png));
     expect(saver.download).toHaveBeenCalledTimes(1);
   });
@@ -88,7 +89,7 @@ describe('ResultImage', () => {
     expect(button().disabled).toBe(false);
     await settle(() => finish.resolve(png));
     expect(saver.download).not.toHaveBeenCalled();
-    expect(el.querySelector('.notice')).toBeNull();
+    expect(outcomes).toEqual([null]);
   });
 
   it('does not download anything after it was destroyed', async () => {

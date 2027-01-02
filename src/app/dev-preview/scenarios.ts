@@ -15,8 +15,9 @@ export interface Scenario {
   load?: Reply | 'no-questions';
   submit?: Reply;
   save?: Reply;
-  /** Makes the image export never finish or fail; otherwise it works for real. */
-  image?: 'pending' | 'fail';
+  /** Makes the image export never finish, fail, or end without a file; otherwise it works for real. */
+  image?: 'pending' | 'fail' | 'done';
+  sample?: boolean;
   signedIn?: boolean;
   /** How many results of this quiz the signed-in user has saved already. */
   savedBefore?: number;
@@ -32,6 +33,7 @@ const toResult = [...answerAll, SUBMIT];
 
 export const SCENARIOS: Scenario[] = [
   { title: 'Pytanie pierwsze' },
+  { title: 'Pytanie quizu przykładowego', sample: true },
   { title: 'Zaznaczona odpowiedź, długie pytanie', clicks: [ANSWER, ANSWER, BACK] },
   { title: 'Ostatnie pytanie, wynik zablokowany', clicks: times(7, SKIP) },
   { title: 'Ostatnie pytanie, wynik dostępny', clicks: answerAll },
@@ -42,6 +44,7 @@ export const SCENARIOS: Scenario[] = [
   { title: 'Quiz nie istnieje', load: 404 },
   { title: 'Quiz bez pytań', load: 'no-questions' },
   { title: 'Wynik bez logowania', clicks: [...toResult, 'summary'], wide: true },
+  { title: 'Wynik quizu przykładowego', sample: true, clicks: toResult },
   { title: 'Wynik po zalogowaniu, bez zgody', signedIn: true, clicks: toResult },
   {
     title: 'Zgoda zaznaczona, limit zapisów',
@@ -63,5 +66,6 @@ export const SCENARIOS: Scenario[] = [
     clicks: [...toResult, CONSENT, SAVE],
   },
   { title: 'Tworzenie obrazu', image: 'pending', clicks: [...toResult, EXPORT] },
+  { title: 'Obraz gotowy', image: 'done', clicks: [...toResult, EXPORT] },
   { title: 'Błąd tworzenia obrazu', image: 'fail', clicks: [...toResult, EXPORT] },
 ];

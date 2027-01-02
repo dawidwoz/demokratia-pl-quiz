@@ -2,17 +2,26 @@
   <h1>Załóż konto</h1>
 
   @if (auth.user(); as user) {
-    <p class="notice" role="status">Jesteś zalogowany jako {{ user.email }}.</p>
+    <app-banners>
+      <p class="notice" role="status">Jesteś zalogowany jako {{ user.email }}.</p>
+    </app-banners>
   } @else if (sentTo(); as email) {
-    <div class="notice" role="status" data-testid="sent">
-      <p>
-        <strong>Sprawdź skrzynkę.</strong> Wysłaliśmy wiadomość na adres {{ email }}. Znajdziesz w
-        niej dalsze kroki: link potwierdzający albo informację, że konto już istnieje.
-      </p>
-      <p>Nie widzisz wiadomości? Zajrzyj do folderu ze spamem.</p>
-    </div>
+    <app-banners>
+      <div class="notice" role="status" data-testid="sent">
+        <p>
+          <strong>Sprawdź skrzynkę.</strong> Wysłaliśmy wiadomość na adres {{ email }}. Znajdziesz w
+          niej dalsze kroki: link potwierdzający albo informację, że konto już istnieje.
+        </p>
+        <p>Nie widzisz wiadomości? Zajrzyj do folderu ze spamem.</p>
+      </div>
+    </app-banners>
     <p><a routerLink="/logowanie">Przejdź do logowania</a></p>
   } @else {
+    <app-banners>
+      @if (error(); as message) {
+        <p class="notice error" role="alert" data-testid="form-error">{{ message }}</p>
+      }
+    </app-banners>
     <p class="lead">
       Konto jest opcjonalne: quiz działa bez niego. Konto przyda się, gdy będziesz chciał zapisać
       swój wynik.
@@ -65,10 +74,6 @@
         <p class="field-error" role="alert">
           Aby założyć konto, zaakceptuj Regulamin i Politykę Prywatności.
         </p>
-      }
-
-      @if (error(); as message) {
-        <p class="notice error" role="alert" data-testid="form-error">{{ message }}</p>
       }
 
       <div class="form-actions">

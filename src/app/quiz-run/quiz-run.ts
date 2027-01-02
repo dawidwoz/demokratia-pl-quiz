@@ -10,6 +10,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -28,9 +29,16 @@ import {
   SubmittedAnswer,
 } from '../quiz.models';
 import { ResultsApi } from '../results-api';
-import { ACCOUNT_CHANGED, SESSION_EXPIRED, saveMessage } from '../results-messages';
+import {
+  ACCOUNT_CHANGED,
+  IMAGE_FAILED,
+  IMAGE_READY,
+  SESSION_EXPIRED,
+  saveMessage,
+} from '../results-messages';
+import { Banners } from '../ui/banners/banners';
 import { PartyResults } from '../ui/party-results/party-results';
-import { ResultImage } from '../ui/result-image/result-image';
+import { ImageOutcome, ResultImage } from '../ui/result-image/result-image';
 import { RouteLine } from '../ui/route-line/route-line';
 
 /**
@@ -44,7 +52,7 @@ import { RouteLine } from '../ui/route-line/route-line';
  */
 @Component({
   selector: 'app-quiz-run',
-  imports: [DatePipe, PartyResults, ResultImage, RouteLine, RouterLink],
+  imports: [Banners, DatePipe, PartyResults, ResultImage, RouteLine, RouterLink],
   templateUrl: './quiz-run.html',
   styleUrl: './quiz-run.scss',
 })
@@ -74,6 +82,13 @@ export class QuizRun {
   protected readonly result = signal<QuizResult | null>(null);
   /** When the result arrived: the date on its image. */
   protected readonly resultDate = signal(new Date());
+  /** How the image export of this result ended. */
+  protected readonly imageOutcome = linkedSignal<unknown, ImageOutcome>({
+    source: this.result,
+    computation: () => null,
+  });
+  protected readonly imageReady = IMAGE_READY;
+  protected readonly imageFailed = IMAGE_FAILED;
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<string | null>(null);
 
@@ -266,6 +281,7 @@ export class QuizRun {
       next: (response) => {
         this.saving.set(false);
         this.savedId.set(response.result.id);
+        this.focus('[data-testid="saved"]'); // the save panel is gone
       },
       error: (error: unknown) => {
         this.saving.set(false);
@@ -317,7 +333,7 @@ export class QuizRun {
     if (!this.isLast()) this.index.update((value) => value + 1);
   }
 
-  /** The button just used is gone with its screen, so the focus moves to the new screen's heading. */
+  /** The button just used is gone, so the focus moves to what replaced it. */
   private focus(selector: string): void {
     afterNextRender(
       { read: () => this.page.querySelector<HTMLElement>(selector)?.focus() },

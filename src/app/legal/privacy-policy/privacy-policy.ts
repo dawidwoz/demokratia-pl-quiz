@@ -8,10 +8,11 @@ import {
   PRIVACY_CONTACT,
   TERMS_VERSION,
 } from '../legal.config';
+import { Banners } from '../../ui/banners/banners';
 
 @Component({
   selector: 'app-privacy-policy',
-  imports: [RouterLink],
+  imports: [Banners, RouterLink],
   templateUrl: './privacy-policy.html',
 })
 export class PrivacyPolicy {

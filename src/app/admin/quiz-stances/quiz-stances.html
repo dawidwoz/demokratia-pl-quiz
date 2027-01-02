@@ -25,37 +25,65 @@
       <app-admin-denied reason="forbidden" />
     }
     @case ('not-found') {
-      <p class="notice" data-testid="not-found">Nie znaleziono tego quizu.</p>
+      <app-banners>
+        <p class="notice" data-testid="not-found">Nie znaleziono tego quizu.</p>
+      </app-banners>
     }
     @case ('error') {
-      <p class="notice error" role="alert" data-testid="load-error">
-        {{ error() }}
-        <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
-      </p>
+      <app-banners>
+        <p class="notice error" role="alert" data-testid="load-error">
+          {{ error() }}
+          <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+        </p>
+      </app-banners>
     }
     @default {
       @if (data(); as data) {
         @let quiz = data.quiz;
+        <app-banners>
+          @if (saveError(); as message) {
+            <div class="notice error" role="alert" data-testid="save-error">
+              {{ message }}
+              @if (saveProblems().length > 0) {
+                <p>Po takim zapisie:</p>
+                <ul>
+                  @for (problem of saveProblems(); track $index) {
+                    <li>{{ problem }}</li>
+                  }
+                </ul>
+              }
+              @if (remedy() === 'login') {
+                <a href="/logowanie" target="_blank" rel="noopener">Zaloguj się w nowej karcie</a>
+              } @else if (remedy() === 'reload') {
+                <button type="button" class="link" data-action="discard" (click)="load()">
+                  Odrzuć moje zmiany i wczytaj ponownie
+                </button>
+              }
+            </div>
+          }
+          @if (quiz.published) {
+            <p class="notice" data-testid="published-note">
+              <strong>Ten quiz jest opublikowany.</strong> Zapisane zmiany od razu widać na stronie.
+              Każde pytanie i każda partia muszą mieć co najmniej jedno stanowisko.
+            </p>
+          }
+          @if (quiz.questions.length === 0 || data.parties.length === 0) {
+            <p class="notice" data-testid="empty">
+              {{
+                quiz.questions.length === 0
+                  ? 'Ten quiz nie ma jeszcze pytań.'
+                  : 'Ten quiz nie ma jeszcze partii.'
+              }}
+              <a [routerLink]="['/admin/quizy', quiz.id]">Uzupełnij go w edycji quizu</a>
+            </p>
+          }
+        </app-banners>
         <p class="lead">{{ quiz.title }}</p>
-        @if (quiz.published) {
-          <p class="notice" data-testid="published-note">
-            <strong>Ten quiz jest opublikowany.</strong> Zapisane zmiany od razu widać na stronie.
-            Każde pytanie i każda partia muszą mieć co najmniej jedno stanowisko.
-          </p>
-        } @else {
+        @if (!quiz.published) {
           <p class="meta" data-testid="draft-note">Wersja robocza: nie widać jej na stronie.</p>
         }
 
-        @if (quiz.questions.length === 0 || data.parties.length === 0) {
-          <p class="notice" data-testid="empty">
-            {{
-              quiz.questions.length === 0
-                ? 'Ten quiz nie ma jeszcze pytań.'
-                : 'Ten quiz nie ma jeszcze partii.'
-            }}
-            <a [routerLink]="['/admin/quizy', quiz.id]">Uzupełnij go w edycji quizu</a>
-          </p>
-        } @else {
+        @if (quiz.questions.length > 0 && data.parties.length > 0) {
           <h2>Pytania ({{ quiz.questions.length }})</h2>
           <ol class="questions">
             @for (question of quiz.questions; track question.id; let index = $index) {
@@ -222,28 +250,6 @@
                     }
                   </fieldset>
 
-                  @if (saveError(); as message) {
-                    <div class="notice error" role="alert" data-testid="save-error">
-                      {{ message }}
-                      @if (saveProblems().length > 0) {
-                        <p>Po takim zapisie:</p>
-                        <ul>
-                          @for (problem of saveProblems(); track $index) {
-                            <li>{{ problem }}</li>
-                          }
-                        </ul>
-                      }
-                      @if (remedy() === 'login') {
-                        <a href="/logowanie" target="_blank" rel="noopener"
-                          >Zaloguj się w nowej karcie</a
-                        >
-                      } @else if (remedy() === 'reload') {
-                        <button type="button" class="link" data-action="discard" (click)="load()">
-                          Odrzuć moje zmiany i wczytaj ponownie
-                        </button>
-                      }
-                    </div>
-                  }
                   <div class="form-actions">
                     <button
                       type="button"

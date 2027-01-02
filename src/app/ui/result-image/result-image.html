@@ -3,21 +3,12 @@
   class="button"
   data-action="export-image"
   [attr.aria-describedby]="hintId"
-  [disabled]="state() === 'working'"
+  [disabled]="working()"
   (click)="save()"
 >
-  {{ state() === 'working' ? 'Tworzenie obrazu…' : 'Pobierz obraz' }}
+  {{ working() ? 'Tworzenie obrazu…' : 'Pobierz obraz' }}
 </button>
 <p class="hint" [id]="hintId">
   Obraz powstaje w przeglądarce i nie trafia na serwer. Może ujawniać Twoje poglądy polityczne.
   Usunięcie wyniku lub konta nie usunie pobranego pliku.
 </p>
-@if (state() === 'done') {
-  <p class="notice" role="status" data-testid="image-ready">
-    Obraz gotowy. Szukaj go w pobranych plikach.
-  </p>
-} @else if (state() === 'failed') {
-  <p class="notice error" role="alert" data-testid="image-error">
-    Nie udało się utworzyć obrazu. Spróbuj ponownie.
-  </p>
-}

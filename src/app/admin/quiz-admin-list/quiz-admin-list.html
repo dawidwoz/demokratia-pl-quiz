@@ -11,10 +11,12 @@
       <app-admin-denied reason="forbidden" />
     }
     @case ('error') {
-      <p class="notice error" role="alert" data-testid="load-error">
-        {{ error() }}
-        <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
-      </p>
+      <app-banners>
+        <p class="notice error" role="alert" data-testid="load-error">
+          {{ error() }}
+          <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+        </p>
+      </app-banners>
     }
     @default {
       <p class="actions">

@@ -10,10 +10,11 @@ import {
   registerMessage,
 } from '../auth-messages';
 import { AuthState } from '../auth-state';
+import { Banners } from '../../ui/banners/banners';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [Banners, ReactiveFormsModule, RouterLink],
   templateUrl: './register.html',
 })
 export class Register {

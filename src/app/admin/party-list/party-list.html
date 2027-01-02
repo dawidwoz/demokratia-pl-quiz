@@ -1,16 +1,3 @@
-<ng-template #sendError let-at>
-  @if (saveError(); as problem) {
-    @if (problem.at === at) {
-      <p class="notice error" role="alert" data-testid="save-error">
-        {{ problem.message }}
-        @if (problem.login) {
-          <a href="/logowanie" target="_blank" rel="noopener">Zaloguj się w nowej karcie</a>
-        }
-      </p>
-    }
-  }
-</ng-template>
-
 <section aria-labelledby="parties-heading">
   <p><a routerLink="/admin/quizy">Wszystkie quizy</a></p>
   <h1 id="parties-heading">Partie</h1>
@@ -26,12 +13,24 @@
       <app-admin-denied reason="forbidden" />
     }
     @case ('error') {
-      <p class="notice error" role="alert" data-testid="load-error">
-        {{ error() }}
-        <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
-      </p>
+      <app-banners>
+        <p class="notice error" role="alert" data-testid="load-error">
+          {{ error() }}
+          <button type="button" class="link" (click)="load()">Spróbuj ponownie</button>
+        </p>
+      </app-banners>
     }
     @default {
+      <app-banners>
+        @if (saveError(); as problem) {
+          <p class="notice error" role="alert" data-testid="save-error">
+            {{ problem.message }}
+            @if (problem.login) {
+              <a href="/logowanie" target="_blank" rel="noopener">Zaloguj się w nowej karcie</a>
+            }
+          </p>
+        }
+      </app-banners>
       <p class="lead">
         Wszystkie quizy korzystają z tej samej listy partii. Partii nie można usunąć, można tylko
         zmienić jej nazwę.
@@ -54,7 +53,6 @@
             <p class="field-error" id="new-party-error">{{ nameError }}</p>
           }
         </div>
-        <ng-container *ngTemplateOutlet="sendError; context: { $implicit: 'add' }" />
         <button type="submit" class="button primary" data-action="add">
           {{ saving() === 'add' ? 'Dodawanie…' : 'Dodaj partię' }}
         </button>
@@ -88,7 +86,6 @@
                     <p class="field-error" id="rename-party-error">{{ renameError }}</p>
                   }
                 </div>
-                <ng-container *ngTemplateOutlet="sendError; context: { $implicit: 'rename' }" />
                 <div class="actions">
                   <button type="submit" class="button primary" data-action="save-name">
                     {{ saving() === 'rename' ? 'Zapisywanie…' : 'Zapisz nazwę' }}

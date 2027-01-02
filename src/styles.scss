@@ -129,6 +129,21 @@ h1 {
   }
 }
 
+// The page's banners, directly under its heading (ui/banners). Takes no room while there are none.
+app-banners {
+  display: grid;
+  gap: var(--space-2);
+
+  &:has(> *) {
+    margin-block: var(--space-3) var(--space-4);
+    scroll-margin-block: var(--space-4);
+  }
+
+  > .notice {
+    margin: 0;
+  }
+}
+
 .button {
   display: inline-block;
   min-height: 2.75rem;

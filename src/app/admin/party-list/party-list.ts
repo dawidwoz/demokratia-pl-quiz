@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -23,6 +22,7 @@ import { LIMITS, partyMessage, readFieldErrors } from '../admin-messages';
 import { AdminPartyResponse } from '../admin.models';
 import { errorOf, field, revalidateControls, setServerError, text } from '../form-fields';
 import { HasUnsavedChanges } from '../unsaved-changes.guard';
+import { Banners } from '../../ui/banners/banners';
 
 type State = 'loading' | 'ready' | 'unauthenticated' | 'forbidden' | 'error';
 
@@ -37,7 +37,7 @@ type NameForm = ReturnType<typeof nameForm>;
  */
 @Component({
   selector: 'app-party-list',
-  imports: [AdminDenied, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
+  imports: [Banners, AdminDenied, ReactiveFormsModule, RouterLink],
   templateUrl: './party-list.html',
   styleUrl: './party-list.scss',
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },

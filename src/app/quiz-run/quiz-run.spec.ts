@@ -7,6 +7,7 @@ import { environment } from '../../environments/environment';
 import { AuthState } from '../auth/auth-state';
 import { TERMS_VERSION } from '../legal/legal.config';
 import { Quiz, QuizResult, SavedResult } from '../quiz.models';
+import { ResultImageSaver } from '../ui/result-image/result-image-saver';
 import { QuizRun } from './quiz-run';
 
 const quiz: Quiz = {
@@ -438,6 +439,46 @@ describe('QuizRun', () => {
     third.flush({ ...quiz, id: 3 });
     fixture.detectChanges();
     expect(el.textContent).toContain('Pytanie 1 z 8');
+  });
+
+  describe('exporting the result as an image', () => {
+    const png = new Blob(['png']);
+    const exportButton = () => el.querySelector<HTMLButtonElement>('[data-action="export-image"]');
+    const showResult = () => {
+      for (let i = 0; i < 8; i++) answer('za');
+      click('[data-action="submit"]');
+      http.expectOne(`${environment.apiBaseUrl}/quizzes/1/result`).flush(result);
+      fixture.detectChanges();
+    };
+
+    it('is offered only with a result, before and after the API says nobody is signed in', () => {
+      expect(exportButton()).toBeNull();
+      showResult();
+      expect(exportButton()).not.toBeNull();
+      TestBed.inject(AuthState).ready.set(true);
+      fixture.detectChanges();
+      expect(exportButton()).not.toBeNull();
+    });
+
+    it('makes the image from the result shown, without a request or a storage write', async () => {
+      const saver = TestBed.inject(ResultImageSaver);
+      const create = vi.spyOn(saver, 'create').mockResolvedValue(png);
+      const download = vi.spyOn(saver, 'download').mockReturnValue();
+      showResult();
+      click('[data-action="export-image"]');
+      await fixture.whenStable();
+      const content = create.mock.calls[0][0];
+      expect(content.title).toBe('Quiz');
+      expect(content.sampleNote).not.toBeNull();
+      expect(content.date).toMatch(/^Wynik z \d{2}\.\d{2}\.\d{4}$/);
+      expect(content.parties.map((party) => [party.name, party.value])).toEqual([
+        ['Partia A', '63%'],
+        ['Partia B', 'brak danych'],
+      ]);
+      expect(download).toHaveBeenCalledWith(png);
+      expect(storageWrites).not.toHaveBeenCalled();
+      // afterEach checks that no request was sent.
+    });
   });
 
   describe('saving the result', () => {

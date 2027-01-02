@@ -4,6 +4,7 @@ const BACK = '[data-action="back"]';
 const SUBMIT = '[data-action="submit"]';
 const CONSENT = '[data-testid="save-consent"]';
 const SAVE = '[data-action="save"]';
+const EXPORT = '[data-action="export-image"]';
 
 /** What a faked request does: answers, never finishes, or fails with this HTTP status. */
 export type Reply = 'ok' | 'pending' | 404 | 503;
@@ -14,6 +15,8 @@ export interface Scenario {
   load?: Reply | 'no-questions';
   submit?: Reply;
   save?: Reply;
+  /** Makes the image export never finish or fail; otherwise it works for real. */
+  image?: 'pending' | 'fail';
   signedIn?: boolean;
   /** How many results of this quiz the signed-in user has saved already. */
   savedBefore?: number;
@@ -59,4 +62,6 @@ export const SCENARIOS: Scenario[] = [
     save: 503,
     clicks: [...toResult, CONSENT, SAVE],
   },
+  { title: 'Tworzenie obrazu', image: 'pending', clicks: [...toResult, EXPORT] },
+  { title: 'Błąd tworzenia obrazu', image: 'fail', clicks: [...toResult, EXPORT] },
 ];

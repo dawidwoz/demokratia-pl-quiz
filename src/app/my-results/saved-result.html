@@ -38,6 +38,14 @@
           przechowujemy, a treść quizu mogła się od tego czasu zmienić.
         </p>
         <app-party-results [parties]="result.parties" [answered]="result.answered" [saved]="true" />
+        <app-result-image
+          [quizTitle]="result.quizTitle"
+          [parties]="result.parties"
+          [answered]="result.answered"
+          [total]="result.total"
+          [date]="result.savedAt"
+          [saved]="true"
+        />
         @if (error(); as message) {
           <p class="notice error" role="alert" data-testid="delete-error">{{ message }}</p>
         }

@@ -10,3 +10,5 @@ archived_at: null
 ## Notes
 
 Roadmap: S-08 (`context/foundation/roadmap.md`), PRD refs FR-008.
+
+Image footer (owner request, 2027-01-02, replaces the order in `plan.md`): an invitation "Ciekawy swojego wyniku? / Sprawdź swoje poglądy już teraz quiz.demokratia.pl", with the disclaimer small in the bottom right corner.

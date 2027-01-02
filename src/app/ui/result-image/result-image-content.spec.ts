@@ -25,7 +25,11 @@ describe('resultImageContent', () => {
       sampleNote: null,
       savedNote: null,
       disclaimer: 'To orientacyjna wskazówka, a nie rekomendacja.',
-      address: 'quiz.demokratia.pl',
+      invitation: {
+        question: 'Ciekawy swojego wyniku?',
+        call: 'Sprawdź swoje poglądy już teraz',
+        address: 'quiz.demokratia.pl',
+      },
     });
   });
 

@@ -77,6 +77,9 @@ const BODY: ImageFont = { size: 30, weight: 400 };
 const NAME: ImageFont = { size: 34, weight: 700 };
 const VALUE: ImageFont = { size: 38, weight: 700 };
 const BASIS: ImageFont = { size: 26, weight: 400 };
+const QUESTION: ImageFont = { size: 34, weight: 700 };
+const LINK: ImageFont = { size: 30, weight: 700 };
+const SMALL: ImageFont = { size: 20, weight: 400 };
 
 /**
  * Places the content on an image of a fixed width; the height follows from the texts and the number of
@@ -169,10 +172,35 @@ export function layoutResultImage(content: ResultImageContent, measure: MeasureT
   card.height = y - card.y;
 
   y += GAP;
-  if (content.savedNote) text(content.savedNote, MARGIN, full, BASIS, '--muted');
-  text(content.disclaimer, MARGIN, full, BASIS, '--muted');
-  y += 8;
-  text(content.address, MARGIN, full, BODY, '--accent');
+  if (content.savedNote) {
+    text(content.savedNote, MARGIN, full, BASIS, '--muted');
+    y += 16;
+  }
+  const { question, call, address } = content.invitation;
+  text(question, MARGIN, full, QUESTION, '--text');
+  const callLine = y;
+  text(call, MARGIN, full, BODY, '--text');
+  // The address goes on the same line, in its own colour.
+  items.push({
+    kind: 'text',
+    text: address,
+    x: MARGIN + measure(`${call} `, BODY),
+    y: callLine + BODY.size * BASELINE,
+    align: 'left',
+    font: LINK,
+    colour: '--accent',
+  });
+  y += 16;
+  items.push({
+    kind: 'text',
+    text: content.disclaimer,
+    x: MARGIN + full,
+    y: y + SMALL.size * BASELINE,
+    align: 'right',
+    font: SMALL,
+    colour: '--muted',
+  });
+  y += SMALL.size * LINE_HEIGHT;
 
   const height = Math.ceil(y + MARGIN);
   const background: BoxItem = {

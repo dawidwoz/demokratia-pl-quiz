@@ -60,7 +60,7 @@ describe('layoutResultImage', () => {
 
   it('never lets a name run into the column of values, whatever the other values are', () => {
     const { items } = layout([party('N'.repeat(120), 5), party('Beta', null)]);
-    const values = texts(items).filter((item) => item.align === 'right');
+    const values = texts(items).filter((item) => ['5%', 'brak danych'].includes(item.text));
     const column = Math.min(...values.map((item) => edges(item)[0]));
     const name = texts(items).filter((item) => /^N+$/.test(item.text));
     expect(name.length).toBeGreaterThan(1);
@@ -70,11 +70,26 @@ describe('layoutResultImage', () => {
 
   it('places texts on the left from top to bottom without overlap', () => {
     const lines = texts(layout([party('Alfa', 50), party('Beta', null)]).items).filter(
-      (item) => item.align === 'left',
+      (item) => item.align === 'left' && item.text !== 'quiz.demokratia.pl',
     );
     for (let i = 1; i < lines.length; i++) {
       expect(lines[i].y - lines[i - 1].y).toBeGreaterThanOrEqual(lines[i].font.size);
     }
+  });
+
+  it('ends with the invitation, its address on the same line, and the disclaimer small in the corner', () => {
+    const { width, items } = layout([party('Alfa', 50)]);
+    const [question, call, address, disclaimer] = texts(items).slice(-4);
+    expect(question.text).toBe('Ciekawy swojego wyniku?');
+    expect(call.y).toBeGreaterThan(question.y);
+    expect(address.y).toBe(call.y);
+    expect(address.x).toBeGreaterThan(edges(call)[1]);
+    expect(disclaimer.text).toContain('orientacyjna wskazówka');
+    expect(disclaimer.align).toBe('right');
+    expect(width - disclaimer.x).toBe(question.x);
+    expect(disclaimer.y).toBeGreaterThan(address.y);
+    const sizes = texts(items).map((item) => item.font.size);
+    expect(disclaimer.font.size).toBe(Math.min(...sizes));
   });
 
   it('grows with the number of parties', () => {

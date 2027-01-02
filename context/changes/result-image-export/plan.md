@@ -245,18 +245,18 @@ No data migration and no API change. The change goes live with the usual manual 
 
 #### Automated
 
-- [x] 1.1 App tests pass, including the new content, layout and saver specs
-- [x] 1.2 Style guard passes
-- [x] 1.3 Production build passes without a budget warning
-- [x] 1.4 No literal colour in the new code
+- [x] 1.1 App tests pass, including the new content, layout and saver specs — ead6a9a
+- [x] 1.2 Style guard passes — ead6a9a
+- [x] 1.3 Production build passes without a budget warning — ead6a9a
+- [x] 1.4 No literal colour in the new code — ead6a9a
 
 ### Phase 2: Button and documents
 
 #### Automated
 
-- [ ] 2.1 All tests pass
-- [ ] 2.2 Production build passes without a budget warning
-- [ ] 2.3 Changed files are formatted
+- [x] 2.1 All tests pass
+- [x] 2.2 Production build passes without a budget warning
+- [x] 2.3 Changed files are formatted
 
 #### Manual
 

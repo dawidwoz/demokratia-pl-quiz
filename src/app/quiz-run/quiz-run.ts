@@ -30,6 +30,7 @@ import {
 import { ResultsApi } from '../results-api';
 import { ACCOUNT_CHANGED, SESSION_EXPIRED, saveMessage } from '../results-messages';
 import { PartyResults } from '../ui/party-results/party-results';
+import { ResultImage } from '../ui/result-image/result-image';
 import { RouteLine } from '../ui/route-line/route-line';
 
 /**
@@ -43,7 +44,7 @@ import { RouteLine } from '../ui/route-line/route-line';
  */
 @Component({
   selector: 'app-quiz-run',
-  imports: [DatePipe, PartyResults, RouteLine, RouterLink],
+  imports: [DatePipe, PartyResults, ResultImage, RouteLine, RouterLink],
   templateUrl: './quiz-run.html',
   styleUrl: './quiz-run.scss',
 })
@@ -71,6 +72,8 @@ export class QuizRun {
   protected readonly index = signal(0);
   protected readonly answers = signal<Record<number, Answer>>({});
   protected readonly result = signal<QuizResult | null>(null);
+  /** When the result arrived: the date on its image. */
+  protected readonly resultDate = signal(new Date());
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<string | null>(null);
 
@@ -226,6 +229,7 @@ export class QuizRun {
     this.submitting$ = this.api.submitAnswers(quiz.id, payload).subscribe({
       next: (result) => {
         this.result.set(result);
+        this.resultDate.set(new Date());
         this.submitting.set(false);
         this.focus('#result-heading');
       },

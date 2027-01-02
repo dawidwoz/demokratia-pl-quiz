@@ -33,8 +33,10 @@ export interface ResultImageContent {
   sampleNote: string | null;
   parties: ResultImageParty[];
   savedNote: string | null;
+  /** Invites whoever sees the image to take the quiz; the address follows the second line. */
+  invitation: { question: string; call: string; address: string };
+  /** Small, in the bottom right corner. */
   disclaimer: string;
-  address: string;
 }
 
 /**
@@ -57,8 +59,12 @@ export function resultImageContent(input: ResultImageInput): ResultImageContent 
       basis: basis(party, input),
     })),
     savedNote: input.saved ? 'Treść quizu mogła się zmienić od czasu zapisu.' : null,
+    invitation: {
+      question: 'Ciekawy swojego wyniku?',
+      call: 'Sprawdź swoje poglądy już teraz',
+      address: 'quiz.demokratia.pl',
+    },
     disclaimer: 'To orientacyjna wskazówka, a nie rekomendacja.',
-    address: 'quiz.demokratia.pl',
   };
 }
 

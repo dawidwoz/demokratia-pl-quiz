@@ -13,7 +13,9 @@ import { AuthState } from '../auth/auth-state';
 import { QuizApi } from '../quiz-api';
 import { QuizRun } from '../quiz-run/quiz-run';
 import { ResultsApi } from '../results-api';
+import { ResultImageSaver } from '../ui/result-image/result-image-saver';
 import { PreviewBackend } from './preview-backend';
+import { PreviewImageSaver } from './preview-image-saver';
 import { Scenario } from './scenarios';
 
 /** The real QuizRun on a faked backend, clicked through to the state the scenario names. */
@@ -35,6 +37,8 @@ import { Scenario } from './scenarios';
     { provide: QuizApi, useExisting: PreviewBackend },
     { provide: ResultsApi, useExisting: PreviewBackend },
     { provide: AuthState, useExisting: PreviewBackend },
+    PreviewImageSaver,
+    { provide: ResultImageSaver, useExisting: PreviewImageSaver },
   ],
 })
 export class PreviewTile implements OnInit {
@@ -46,6 +50,7 @@ export class PreviewTile implements OnInit {
   protected readonly playing = signal(true);
 
   private readonly backend = inject(PreviewBackend);
+  private readonly imageSaver = inject(PreviewImageSaver);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private destroyed = false;
 
@@ -61,6 +66,7 @@ export class PreviewTile implements OnInit {
   // Runs before the child QuizRun is created, so its first request already meets this scenario.
   ngOnInit(): void {
     this.backend.use(this.scenario());
+    this.imageSaver.use(this.scenario());
   }
 
   private async play(): Promise<void> {

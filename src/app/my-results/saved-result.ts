@@ -9,6 +9,7 @@ import { SavedResult } from '../quiz.models';
 import { ResultsApi } from '../results-api';
 import { LOGIN_REQUIRED, NOT_DELETED } from '../results-messages';
 import { PartyResults } from '../ui/party-results/party-results';
+import { ResultImage } from '../ui/result-image/result-image';
 
 type State = 'loading' | 'ready' | 'unauthenticated' | 'not-found' | 'error';
 
@@ -20,7 +21,7 @@ type State = 'loading' | 'ready' | 'unauthenticated' | 'not-found' | 'error';
  */
 @Component({
   selector: 'app-saved-result',
-  imports: [DatePipe, PartyResults, RouterLink],
+  imports: [DatePipe, PartyResults, ResultImage, RouterLink],
   templateUrl: './saved-result.html',
   styleUrl: './saved-result.scss',
 })

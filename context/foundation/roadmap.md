@@ -205,7 +205,7 @@ Co już jest w kodzie na dzień 2026-11-03 (zbadane automatycznie i potwierdzone
 
 ### S-08: Użytkownik eksportuje wynik jako obraz
 
-- **Outcome:** user can jako zalogowany wyeksportować swój wynik jako obraz PNG.
+- **Outcome:** user can wyeksportować swój wynik jako obraz PNG, także bez konta (zmiana FR-008, 2027-01-02).
 - **Change ID:** result-image-export
 - **PRD refs:** FR-008
 - **Prerequisites:** S-01, S-03

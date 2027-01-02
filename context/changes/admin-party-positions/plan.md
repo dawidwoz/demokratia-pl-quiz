@@ -333,13 +333,13 @@ No migration. Rolling back to the previous version leaves all entered data valid
 
 #### Automated
 
-- [x] 3.1 All tests pass: `npm test`
-- [x] 3.2 The app builds: `npm run build`
-- [x] 3.3 Changed files are formatted: `npx prettier --check --end-of-line auto src/app/admin api/README.md content/README.md`
+- [x] 3.1 All tests pass: `npm test` — 743bd1d
+- [x] 3.2 The app builds: `npm run build` — 743bd1d
+- [x] 3.3 Changed files are formatted: `npx prettier --check --end-of-line auto src/app/admin api/README.md content/README.md` — 743bd1d
 
 #### Manual
 
-- [x] 3.4 Using only the panel: add a party, create a quiz with 8 questions and that party, enter stances, publish it, take it and see the result
-- [x] 3.5 Adding a party whose name already exists shows a message at the field
-- [x] 3.6 A renamed party has the new name in the quiz, while an already saved result keeps the old name
-- [x] 3.7 The owner has read and accepted the new PRD wording
+- [x] 3.4 Using only the panel: add a party, create a quiz with 8 questions and that party, enter stances, publish it, take it and see the result — 743bd1d
+- [x] 3.5 Adding a party whose name already exists shows a message at the field — 743bd1d
+- [x] 3.6 A renamed party has the new name in the quiz, while an already saved result keeps the old name — 743bd1d
+- [x] 3.7 The owner has read and accepted the new PRD wording — 743bd1d

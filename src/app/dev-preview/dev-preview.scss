@@ -16,6 +16,15 @@
   margin: 0.75rem 0;
 }
 
+.logo {
+  width: var(--space-6);
+  color: var(--accent);
+
+  &.small {
+    width: var(--space-5);
+  }
+}
+
 .fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));

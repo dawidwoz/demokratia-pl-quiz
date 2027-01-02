@@ -2,7 +2,8 @@
  * The shape of the logo in a 32 by 32 square: a start, a route with a soft double bend and a ring at its
  * end. Everything in the app that draws the logo reads it from here; whoever draws it picks the colour.
  *
- * Keep this file free of imports, so that a script can load it in plain Node.
+ * Keep this file free of imports and of types other than `as const`: scripts/check-ui-tokens.mjs loads it as
+ * JavaScript to compare it with public/icon.svg.
  */
 export const LOGO_MARK = {
   size: 32,

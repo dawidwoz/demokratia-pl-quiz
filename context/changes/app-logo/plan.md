@@ -320,21 +320,21 @@ Bez zmian w bazie i API. Zmiana trafia na produkcję przy ręcznym wdrożeniu. C
 
 #### Automated
 
-- [x] 3.1 Testy układu i rysowania przechodzą: `npm run test:app`
+- [x] 3.1 Testy układu i rysowania przechodzą: `npm run test:app` — 134dd6f
 
 #### Manual
 
-- [x] 3.2 Pobrany obraz ma ostry znak przed nazwą, w jasnym i ciemnym motywie
-- [x] 3.3 Wysokość obrazu i reszta układu są takie jak przed zmianą
+- [x] 3.2 Pobrany obraz ma ostry znak przed nazwą, w jasnym i ciemnym motywie — 134dd6f
+- [x] 3.3 Wysokość obrazu i reszta układu są takie jak przed zmianą — 134dd6f
 
 ### Phase 4: Strażnik, podgląd i zasada
 
 #### Automated
 
-- [ ] 4.1 Strażnik przechodzi: `npm run test:ui`
-- [ ] 4.2 Strażnik odrzuca zmieniony kształt, zmieniony kolor i link do brakującego pliku (każdy przypadek sprawdzony na tymczasowej zmianie i cofnięty)
-- [ ] 4.3 Wszystkie testy i build przechodzą: `npm test`, `npm run build`
+- [x] 4.1 Strażnik przechodzi: `npm run test:ui`
+- [x] 4.2 Strażnik odrzuca zmieniony kształt, zmieniony kolor i link do brakującego pliku (każdy przypadek sprawdzony na tymczasowej zmianie i cofnięty)
+- [x] 4.3 Wszystkie testy i build przechodzą: `npm test`, `npm run build`
 
 #### Manual
 
-- [ ] 4.4 Macierz stanów z „Testing Strategy” jest obejrzana na podglądzie w obu motywach, na komputerze i przy 390 px
+- [x] 4.4 Macierz stanów z „Testing Strategy” jest obejrzana na podglądzie w obu motywach, na komputerze i przy 390 px

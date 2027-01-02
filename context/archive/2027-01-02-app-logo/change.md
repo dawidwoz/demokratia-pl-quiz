@@ -1,10 +1,10 @@
 ---
 change_id: app-logo
 title: Logo „łagodna fala” w nagłówku, na karcie przeglądarki i na obrazie wyniku
-status: implemented
+status: archived
 created: 2027-01-02
 updated: 2027-01-02
-archived_at: null
+archived_at: 2027-01-02T14:48:32Z
 ---
 
 ## Notes

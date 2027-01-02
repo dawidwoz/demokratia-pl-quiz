@@ -295,46 +295,46 @@ Bez zmian w bazie i API. Zmiana trafia na produkcję przy ręcznym wdrożeniu. C
 
 #### Automated
 
-- [x] 1.1 Testy aplikacji przechodzą, także nowe testy logo i marki: `npm run test:app` — 8268ebd
-- [x] 1.2 Strażnik nie znajduje literałów kolorów: `npm run test:ui` — 8268ebd
+- [x] 1.1 Testy aplikacji przechodzą, także nowe testy logo i marki: `npm run test:app` — 6edbe9c
+- [x] 1.2 Strażnik nie znajduje literałów kolorów: `npm run test:ui` — 6edbe9c
 
 #### Manual
 
-- [x] 1.3 Nagłówek przy 390 px ma nadal 97 px wysokości, a na komputerze 61 px (bez logowania) — 8268ebd
-- [x] 1.4 Znak i nazwa są czytelne w obu motywach, a hover i fokus z klawiatury widać na obu — 8268ebd
-- [x] 1.5 Nagłówek zalogowanej osoby i admina nie rozjeżdża się przy 390 px — 8268ebd
+- [x] 1.3 Nagłówek przy 390 px ma nadal 97 px wysokości, a na komputerze 61 px (bez logowania) — 6edbe9c
+- [x] 1.4 Znak i nazwa są czytelne w obu motywach, a hover i fokus z klawiatury widać na obu — 6edbe9c
+- [x] 1.5 Nagłówek zalogowanej osoby i admina nie rozjeżdża się przy 390 px — 6edbe9c
 
 ### Phase 2: Ikona karty i telefonu
 
 #### Automated
 
-- [x] 2.1 Build przechodzi, a `dist/z-kim-mi-po-drodze/browser/` zawiera trzy pliki ikon: `npm run build` — 1bfb687
-- [x] 2.2 Nagłówki plików potwierdzają rozmiary: ICO 32 i 16, PNG 180×180 — 1bfb687
+- [x] 2.1 Build przechodzi, a `dist/z-kim-mi-po-drodze/browser/` zawiera trzy pliki ikon: `npm run build` — 6edbe9c
+- [x] 2.2 Nagłówki plików potwierdzają rozmiary: ICO 32 i 16, PNG 180×180 — 6edbe9c
 
 #### Manual
 
-- [x] 2.3 Karta w Chrome lub Edge oraz w Firefoksie pokazuje nowy znak, na jasnym i ciemnym pasku kart — 1bfb687
-- [x] 2.4 `apple-touch-icon.png` ma równy margines i pełne tło — 1bfb687
+- [x] 2.3 Karta w Chrome lub Edge oraz w Firefoksie pokazuje nowy znak, na jasnym i ciemnym pasku kart — 6edbe9c
+- [x] 2.4 `apple-touch-icon.png` ma równy margines i pełne tło — 6edbe9c
 
 ### Phase 3: Logo na obrazie wyniku
 
 #### Automated
 
-- [x] 3.1 Testy układu i rysowania przechodzą: `npm run test:app` — 134dd6f
+- [x] 3.1 Testy układu i rysowania przechodzą: `npm run test:app` — 6edbe9c
 
 #### Manual
 
-- [x] 3.2 Pobrany obraz ma ostry znak przed nazwą, w jasnym i ciemnym motywie — 134dd6f
-- [x] 3.3 Wysokość obrazu i reszta układu są takie jak przed zmianą — 134dd6f
+- [x] 3.2 Pobrany obraz ma ostry znak przed nazwą, w jasnym i ciemnym motywie — 6edbe9c
+- [x] 3.3 Wysokość obrazu i reszta układu są takie jak przed zmianą — 6edbe9c
 
 ### Phase 4: Strażnik, podgląd i zasada
 
 #### Automated
 
-- [x] 4.1 Strażnik przechodzi: `npm run test:ui` — c0a6148
-- [x] 4.2 Strażnik odrzuca zmieniony kształt, zmieniony kolor i link do brakującego pliku (każdy przypadek sprawdzony na tymczasowej zmianie i cofnięty) — c0a6148
-- [x] 4.3 Wszystkie testy i build przechodzą: `npm test`, `npm run build` — c0a6148
+- [x] 4.1 Strażnik przechodzi: `npm run test:ui` — 6edbe9c
+- [x] 4.2 Strażnik odrzuca zmieniony kształt, zmieniony kolor i link do brakującego pliku (każdy przypadek sprawdzony na tymczasowej zmianie i cofnięty) — 6edbe9c
+- [x] 4.3 Wszystkie testy i build przechodzą: `npm test`, `npm run build` — 6edbe9c
 
 #### Manual
 
-- [x] 4.4 Macierz stanów z „Testing Strategy” jest obejrzana na podglądzie w obu motywach, na komputerze i przy 390 px — c0a6148
+- [x] 4.4 Macierz stanów z „Testing Strategy” jest obejrzana na podglądzie w obu motywach, na komputerze i przy 390 px — 6edbe9c

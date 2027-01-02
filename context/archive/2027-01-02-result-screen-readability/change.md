@@ -1,10 +1,10 @@
 ---
 change_id: result-screen-readability
 title: Czytelny ekran wyniku i jedno miejsce na komunikaty
-status: implemented
+status: archived
 created: 2027-01-02
 updated: 2027-01-02
-archived_at: null
+archived_at: 2027-01-02T14:48:33Z
 ---
 
 ## Notes

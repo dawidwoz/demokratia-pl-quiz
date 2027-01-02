@@ -82,10 +82,12 @@ export function isOutcomeUnknown(problem: ApiProblem): boolean {
   return problem.status < 400 || problem.status >= 500;
 }
 
+export const OUTCOME_UNKNOWN =
+  'Nie udało się potwierdzić, czy konto zostało usunięte. Spróbuj ponownie za chwilę.';
+
 export function deleteAccountMessage(problem: ApiProblem): string {
   // Before the shared messages: those would suggest that nothing happened.
-  if (isOutcomeUnknown(problem))
-    return 'Nie udało się potwierdzić, czy konto zostało usunięte. Spróbuj ponownie za chwilę.';
+  if (isOutcomeUnknown(problem)) return OUTCOME_UNKNOWN;
   if (problem.status === 401) return 'Sesja wygasła. Zaloguj się ponownie, aby usunąć konto.';
   switch (problem.code) {
     case 'wrong_password':

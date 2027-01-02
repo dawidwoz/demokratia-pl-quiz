@@ -39,7 +39,7 @@
 
       <form [formGroup]="addForm" (ngSubmit)="add()" novalidate data-testid="add-form">
         <div class="field">
-          @let addError = errorOf(addForm.controls.name, limits.partyName);
+          @let nameError = addError();
           <label for="new-party">Nazwa nowej partii</label>
           <input
             id="new-party"
@@ -48,10 +48,10 @@
             autocomplete="off"
             aria-describedby="new-party-error"
             [readonly]="saving() === 'add'"
-            [attr.aria-invalid]="!!addError"
+            [attr.aria-invalid]="!!nameError"
           />
-          @if (addError) {
-            <p class="field-error" id="new-party-error">{{ addError }}</p>
+          @if (nameError) {
+            <p class="field-error" id="new-party-error">{{ nameError }}</p>
           }
         </div>
         <ng-container *ngTemplateOutlet="sendError; context: { $implicit: 'add' }" />

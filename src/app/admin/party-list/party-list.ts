@@ -58,6 +58,8 @@ export class PartyList implements HasUnsavedChanges {
   /** By id. */
   protected readonly parties = signal<Party[]>([]);
   protected readonly addForm = nameForm();
+  /** Whether adding was tried since the last success: until then an empty field is no mistake. */
+  private readonly addTried = signal(false);
   /** The party being renamed, as stored, and its form. */
   protected readonly renaming = signal<{ party: Party; form: NameForm } | null>(null);
   /** Which form waits for the server. */
@@ -115,7 +117,13 @@ export class PartyList implements HasUnsavedChanges {
     });
   }
 
+  protected addError(): string {
+    const { name } = this.addForm.controls;
+    return this.addTried() || name.value.trim() !== '' ? errorOf(name, LIMITS.partyName) : '';
+  }
+
   protected add(): void {
+    this.addTried.set(true);
     this.send(
       'add',
       this.addForm,
@@ -123,6 +131,7 @@ export class PartyList implements HasUnsavedChanges {
       (party) => {
         this.parties.update((parties) => [...parties, party]);
         this.addForm.reset();
+        this.addTried.set(false);
         this.savedMessage.set(`Dodano partię ${party.name}. Można ją już wybrać w edycji quizu.`);
         this.focus('#new-party'); // ready for the next one
       },
@@ -188,7 +197,7 @@ export class PartyList implements HasUnsavedChanges {
     revalidateControls([name]); // drops the server's answer to the previous try
     const showInvalid = () => {
       name.markAsTouched();
-      this.focus('[aria-invalid="true"]');
+      this.focus(at === 'add' ? '#new-party' : '#rename-party'); // both may be marked
     };
     if (form.invalid) return showInvalid();
 

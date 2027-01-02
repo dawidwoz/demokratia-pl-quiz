@@ -144,6 +144,40 @@ describe('PartyList', () => {
     expect(el.querySelector('#new-party-error')).toBeNull();
   });
 
+  it('asks for a name only after an attempt to add, not when the empty field is left', async () => {
+    create();
+    const leave = () => {
+      find('#new-party').dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+    };
+    leave();
+    expect(el.querySelector('#new-party-error')).toBeNull();
+    type('#new-party', 'x'.repeat(121));
+    leave();
+    expect(find('#new-party-error').textContent).toContain('najwyżej 120');
+    type('#new-party', 'Gamma');
+    bound(send('add')).flush({ party: { id: 9, name: 'Gamma' } });
+    await fixture.whenStable();
+    leave();
+    expect(el.querySelector('#new-party-error')).toBeNull();
+    expect(find('#new-party').getAttribute('aria-invalid')).toBe('false');
+  });
+
+  it('moves the focus to the refused name, also when the add field is marked too', async () => {
+    create();
+    click('[data-action="add"]');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(find('#new-party'));
+    startRename(2);
+    type('#rename-party', 'alfa');
+    find('[data-action="save-name"]').focus();
+    fail(send('save-name', '/2'), 422, duplicate);
+    await fixture.whenStable();
+    expect(el.querySelectorAll('[aria-invalid="true"]').length).toBe(2);
+    expect(find('#rename-party-error').textContent).toBe('Partia o takiej nazwie już istnieje.');
+    expect(document.activeElement).toBe(find('#rename-party'));
+  });
+
   it('renames a party, saying first what that changes', async () => {
     create();
     startRename(2);

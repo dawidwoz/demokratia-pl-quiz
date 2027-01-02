@@ -8,9 +8,11 @@ import { LIMITS, fieldMessage } from './admin-messages';
 // Characters as the database counts them, not UTF-16 units.
 const length = (value: string) => Array.from(value).length;
 
+/** As isHttpUrl in api/quiz-rules.js: new URL() alone also accepts "https:sejm.gov.pl". */
 function isHttpUrl(value: string): boolean {
   try {
-    return ['http:', 'https:'].includes(new URL(value).protocol);
+    new URL(value);
+    return /^https?:\/\//i.test(value);
   } catch {
     return false;
   }

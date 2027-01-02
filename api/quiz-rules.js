@@ -29,10 +29,11 @@ function isIsoDate(value) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+// new URL() also accepts "https:sejm.gov.pl", which as a link would lead to a page of our own site.
 function isHttpUrl(value) {
   try {
-    const { protocol } = new URL(value);
-    return protocol === 'http:' || protocol === 'https:';
+    new URL(value);
+    return /^https?:\/\//i.test(value);
   } catch {
     return false;
   }

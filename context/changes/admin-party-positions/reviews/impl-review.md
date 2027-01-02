@@ -52,7 +52,7 @@ Checks run for this review, all passing: 229 app tests, 292 API tests, style gua
 - **Location**: api/quiz-rules.js, `isHttpUrl`; src/app/admin/form-fields.ts, `isHttpUrl`
 - **Detail**: `https:sejm.gov.pl/x` passes validation, but as a link it leads to a page on our own site. Confirmed with Node. Not a security problem: only http and https pass. The rule is older than this change, which now also uses it for stance sources.
 - **Fix**: Also require `//` after the scheme, in both places, with a test.
-- **Decision**: PENDING
+- **Decision**: FIXED (slashes required on the server and in the form, with tests)
 
 ### F4 — The list of parties can show an outdated name
 
@@ -66,7 +66,7 @@ Checks run for this review, all passing: 229 app tests, 292 API tests, style gua
   - Tradeoff: One more request in a rare case; two admins can still overwrite each other.
   - Confidence: HIGH — traced in the code.
   - Blind spot: Not reproduced in a browser.
-- **Decision**: PENDING
+- **Decision**: DISMISSED (owner, 2027-01-02)
 
 ### F5 — Focus is lost after some reloads of the stances page
 
@@ -76,7 +76,7 @@ Checks run for this review, all passing: 229 app tests, 292 API tests, style gua
 - **Location**: src/app/admin/quiz-stances/quiz-stances.ts, `load()`
 - **Detail**: "Odrzuć moje zmiany i wczytaj ponownie" removes the pressed button. Focus returns only if the open question still exists. If it was deleted elsewhere, or loading fails, focus is lost, against the focus rule in CLAUDE.md. Traced in the code, not reproduced.
 - **Fix**: Move focus to the page heading (`tabindex="-1"`) in those cases.
-- **Decision**: PENDING
+- **Decision**: DISMISSED (owner, 2027-01-02)
 
 ### F6 — Some promised tests are only partly there
 
@@ -86,7 +86,7 @@ Checks run for this review, all passing: 229 app tests, 292 API tests, style gua
 - **Location**: quiz-stances.spec.ts, party-list.spec.ts, api/test/admin-quiz-store.db.test.js
 - **Detail**: The plan promises each refusal on both pages. Untested: `account_changed` offering the login link, a network failure on the stances page, and 401/403 on the first load. Removing the last stance of a question in a draft is not tested either (of a party it is). The code for these cases was read and looks right.
 - **Fix**: Add these cases.
-- **Decision**: PENDING
+- **Decision**: DISMISSED (owner, 2027-01-02)
 
 ### F7 — Literal sizes in a stylesheet that is now shared
 
@@ -96,7 +96,7 @@ Checks run for this review, all passing: 229 app tests, 292 API tests, style gua
 - **Location**: src/app/admin/question-cards.scss:3-15
 - **Detail**: `1.2rem`, `0.75rem` and `1rem` instead of the tokens CLAUDE.md asks for. They were moved unchanged from quiz-editor.scss, but two pages use them now.
 - **Fix**: Replace them with tokens and check both pages.
-- **Decision**: PENDING
+- **Decision**: DISMISSED (owner, 2027-01-02)
 
 ## Notes, no action needed
 
